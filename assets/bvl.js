@@ -10,7 +10,8 @@ const $=(r,s)=>r.querySelector(s);
 /* Optional: one published tab per teacher, e.g. {"Ms. Driessen":"https://…&gid=0&single=true&output=csv","Ms. Bennett":"https://…&gid=123&single=true&output=csv"}. Students of a teacher without an entry use sheetUrl. */
 const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub";
 B.cfg.sheetUrls=B.cfg.sheetUrls||{"Ms. Driessen":PUB+"?gid=0&single=true&output=csv","Ms. Bennett":PUB+"?gid=1680221824&single=true&output=csv"};
-B.cfg.sheetUrl=B.cfg.sheetUrl||"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?output=csv";
+/* sheetUrl = the "Public Schedule" tab: used by visitors who are not signed in, and by anyone without a listed teacher */
+B.cfg.sheetUrl=B.cfg.sheetUrl||PUB+"?gid=479998738&single=true&output=csv";
 B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
 try{if(B.preview)sessionStorage.setItem("bvl:preview","1");else if(sessionStorage.getItem("bvl:preview"))B.preview=true}catch(e){}
