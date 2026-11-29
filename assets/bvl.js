@@ -8,7 +8,8 @@ const set=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v));return true}ca
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=(r,s)=>r.querySelector(s);
 /* Optional: one published tab per teacher, e.g. {"Ms. Driessen":"https://…&gid=0&single=true&output=csv","Ms. Bennett":"https://…&gid=123&single=true&output=csv"}. Students of a teacher without an entry use sheetUrl. */
-B.cfg.sheetUrls=B.cfg.sheetUrls||{};
+const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub";
+B.cfg.sheetUrls=B.cfg.sheetUrls||{"Ms. Driessen":PUB+"?gid=0&single=true&output=csv","Ms. Bennett":PUB+"?gid=1680221824&single=true&output=csv"};
 B.cfg.sheetUrl=B.cfg.sheetUrl||"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?output=csv";
 B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
@@ -149,7 +150,7 @@ function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;
 function pdate(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[1]-1,+m[2]);return null}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
  if(ix("id")<0)return null;
- rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase()}});return o}
+ rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
 let SQ=[],SL=false;
 B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)return;SL=true;
  const done=()=>{B.schedLoaded=true;SQ.splice(0).forEach(f=>f())},url=sUrl();if(!url||!window.fetch)return done();
@@ -175,8 +176,10 @@ const TH={
  body:()=>BG+'<path d="M42 64C18 48 20 26 33 26c6 0 9 4 9 7 0-3 3-7 9-7 13 0 15 22-9 38z" fill="#d6303f"/><path d="M14 44h14l5-9 7 18 5-9h16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 B.lens=(c,s,t)=>`<div class="lw" aria-hidden="true"><svg class="lin" viewBox="0 0 100 100"><defs><clipPath id="lc${s}"><circle cx="42" cy="42" r="32"/></clipPath></defs><g clip-path="url(#lc${s})">${(TH[t]||TH.cells)(c,s)}</g></svg><svg viewBox="0 0 100 100"><circle cx="42" cy="42" r="32" fill="none" stroke="${c}" stroke-width="6"/><path d="M66 66L92 92" stroke="${c}" stroke-width="10" stroke-linecap="round"/></svg></div>`;
-B.tiles=(el,items)=>{const seen=get("seen")||{},fresh=[];
- el.innerHTML=items.map((it,i)=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,c=it.color||COLORS[i%COLORS.length],open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);
+/* optional "order" column in the sheet: items sort by it (an item with no number keeps its place in the list; on a tie, numbered items go first) */
+B.tiles=(el,items0)=>{const seen=get("seen")||{},fresh=[];
+ const items=items0.map((it,i)=>{const r=B.row(it.id),n=r&&r.ord!==""?parseFloat(r.ord):NaN;return{it,i,n,k:isNaN(n)?i+1:n}}).sort((a,b)=>a.k-b.k||(isNaN(a.n)-isNaN(b.n))||a.i-b.i);
+ el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,c=it.color||COLORS[i%COLORS.length],open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);
   if(!open)return`<div class="tile locked" style="--c:${c}" aria-label="Not yet discovered">${B.lens(c,i+1,it.theme)}<div class="tt"><b>Not yet discovered</b></div></div>`;
   return`<a class="tile${isNew?" fresh":""}" style="--c:${c}" href="${it.url}">${B.lens(c,i+1,it.theme)}<div class="tt">${it.sub?`<small>${esc(it.sub)}</small>`:""}<b>${esc(ti)}</b>${ds?`<span>${esc(ds)}</span>`:""}</div></a>`}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
