@@ -7,6 +7,8 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return n
 const set=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=(r,s)=>r.querySelector(s);
+/* Optional: one published tab per teacher, e.g. {"Ms. Driessen":"https://…&gid=0&single=true&output=csv","Ms. Bennett":"https://…&gid=123&single=true&output=csv"}. Students of a teacher without an entry use sheetUrl. */
+B.cfg.sheetUrls=B.cfg.sheetUrls||{};
 B.cfg.sheetUrl=B.cfg.sheetUrl||"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?output=csv";
 B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
@@ -96,7 +98,7 @@ B.mountSignIn=(el,done)=>{const u=B.user();
  if(u){const p=B.profile();el.innerHTML=`<div class="bvl-box"><h3>Welcome back, ${esc(u.name.split(" ")[0])}!</h3><p class="bvl-s">Your progress is saving on this device. <a href="${ROOT}my-work.html">My work</a> · <button class="g" id="so">Sign out</button></p>
  <details ${p.teacher&&p.period?"":"open"}><summary><b>Profile settings:</b> <span id="ps0">${esc(p.teacher||"no teacher chosen")}, period ${esc(p.period||"?")}</span></summary><div class="bvl-fields"><select id="pt" aria-label="Teacher">${topts()}</select><select id="pp" aria-label="Class period">${popts()}</select><button id="ps">Save</button></div><div class="bvl-msg" id="pm" aria-live="polite"></div></details></div>`;
   $(el,"#pt").value=p.teacher;$(el,"#pp").value=p.period;
-  $(el,"#ps").onclick=()=>{const t=$(el,"#pt").value,pe=$(el,"#pp").value,m=$(el,"#pm");if(!t||!pe){m.textContent="Please choose a teacher and a period.";m.className="bvl-msg e";return}B.setProfile(t,pe);m.textContent="Saved!";m.className="bvl-msg k";$(el,"#ps0").textContent=t+", period "+pe};
+  $(el,"#ps").onclick=()=>{const t=$(el,"#pt").value,pe=$(el,"#pp").value,m=$(el,"#pm");if(!t||!pe){m.textContent="Please choose a teacher and a period.";m.className="bvl-msg e";return}const ch=t!==p.teacher&&Object.keys(B.cfg.sheetUrls).length;B.setProfile(t,pe);m.textContent=ch?"Saved! Loading your class schedule…":"Saved!";m.className="bvl-msg k";$(el,"#ps0").textContent=t+", period "+pe;if(ch)setTimeout(()=>location.reload(),600)};
   $(el,"#so").onclick=()=>{B.signOut();B.bar();B.mountSignIn(el,done)};return}
  el.innerHTML=`<div class="bvl-box"><h3>Sign in to save your progress</h3>
  <p class="bvl-s"><b>How saving works:</b> your name and PIN create a private save file inside this iPad's web browser. Nothing is uploaded to the internet or a cloud, and your teacher cannot see it. Your progress comes back when you reopen this site on the same iPad and browser. If you clear Safari's website data, use private browsing, or switch devices, it will not come with you, so use "Save progress file" at the end of an activity as a backup. Your teacher and class period are printed on your PDF; you can change them later in Profile settings. First time here? Type your name, choose your teacher and period, and make up a 4-number PIN you will remember.</p>
@@ -141,7 +143,8 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
 /* ---- reveal tiles ---- */
 const COLORS=["#1f7a8c","#d99a1e","#b5338a","#6a46ad","#2f8f6b","#c4572b","#3f78b5","#8a4fa8","#b5335a"];
 /* ---- release schedule: published Google Sheet (CSV). Falls back to the last saved copy, then to dates in units.js ---- */
-B.sched=(get("sched")||{}).o||{};B.schedLoaded=false;
+const sUrl=()=>{const p=B.profile&&B.profile();return(p&&p.teacher&&B.cfg.sheetUrls[p.teacher])||B.cfg.sheetUrl},sKey=()=>{const p=B.profile&&B.profile();return p&&p.teacher&&B.cfg.sheetUrls[p.teacher]?"sched:"+p.teacher:"sched"};
+B.sched=(get(sKey())||{}).o||{};B.schedLoaded=false;
 function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
 function pdate(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[1]-1,+m[2]);return null}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
@@ -149,9 +152,9 @@ function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows
  rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase()}});return o}
 let SQ=[],SL=false;
 B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)return;SL=true;
- const done=()=>{B.schedLoaded=true;SQ.splice(0).forEach(f=>f())},url=B.cfg.sheetUrl;if(!url||!window.fetch)return done();
+ const done=()=>{B.schedLoaded=true;SQ.splice(0).forEach(f=>f())},url=sUrl();if(!url||!window.fetch)return done();
  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000);
- fetch(url+(url.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(o){B.sched=o;set("sched",{t:Date.now(),o})}}).catch(()=>{}).then(()=>{clearTimeout(tm);done()})};
+ fetch(url+(url.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(o){B.sched=o;set(sKey(),{t:Date.now(),o})}}).catch(()=>{}).then(()=>{clearTimeout(tm);done()})};
 B.row=id=>id?B.sched[String(id).toLowerCase()]:null;
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
 B.released=it=>{if(B.preview)return true;const r=B.row(it.id);
