@@ -68,7 +68,7 @@ CH.WORDS={
  waste:{t:"Waste",d:"Leftovers the cell cannot use. The cell pushes them out.",p:"waste"},
  cv:{t:"Contractile vacuole",d:"A bubble that slowly fills with extra water, then squirts it out of the cell.",p:"cv"},
  divide:{t:"Cell division",d:"One cell splits to make two new cells.",p:"divide"},
- homeo:{t:"Homeostasis",d:"Keeping conditions inside the cell steady. You will learn more about this next!",p:"homeo"}};
+ homeo:{t:"Homeostasis",d:"Keeping the inside of a cell steady: enough energy, the right amount of water, and no build-up of waste.",p:"homeo"}};
 CH.WORD_ORDER=["obs","org","amoeba","uni","mem","nuc","cyto","pod","energy","fvac","digest","env","resp","waste","cv","divide","homeo"];
 const card=k=>{const w=CH.WORDS[k];return`<div class="wbc" data-say>${LAB.spkB()}<div class="wbp">${CH.pic(w.p)}</div><div><b>${w.t}</b><span>${w.d}</span></div></div>`};
 CH.wordBox=(host,keys,title)=>{const d=document.createElement("details");d.className="wbox";d.open=true;d.innerHTML=`<summary>📖 ${title||"Words for this part"}</summary><div class="wbg">${keys.map(card).join("")}</div>`;host.appendChild(d);return d};
