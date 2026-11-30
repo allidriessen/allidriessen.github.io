@@ -40,3 +40,34 @@ window.BVL_UNITS=[
  {n:9,title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
  ]}
 ];
+
+/* ===== DIVISIONS: the two buttons at the top of the home page =====
+   "honors" uses BVL_UNITS above. "bio" (on-level Biology) uses BVL_UNITS_BIO below.
+   Its pages live in the /bio/ folder, for example /bio/u3/home.html.
+   In the Google Sheet, on-level rows start with "bio/", for example bio/u3 or bio/u3/ch.
+   If a "bio/" row is missing from the sheet, the dates below are used. */
+window.BVL_DIVS=[
+ {id:"honors",title:"Honors Biology",sub:"Honors Biology units and activities"},
+ {id:"bio",title:"Biology",sub:"Biology units and activities"}
+];
+window.BVL_UNITS_BIO=[
+ {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
+ ]},
+ {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
+ ]},
+ {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
+  {key:"bio-ch",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/bio/u3/ch.html",release:"2026-11-30"}
+ ]},
+ {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
+ ]},
+ {n:5,title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
+ ]},
+ {n:6,title:"Inheritance and Variation: Passing and Changing Genes Through Generations",theme:"chromo",release:"2027-03-01",activities:[
+ ]},
+ {n:7,title:"Patterns of Heredity",theme:"punnett",release:"2027-03-22",activities:[
+ ]},
+ {n:8,title:"Natural Selection & Evolution of Populations",theme:"tree",release:"2027-04-12",activities:[
+ ]},
+ {n:9,title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
+ ]}
+];
