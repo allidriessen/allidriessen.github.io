@@ -59,7 +59,7 @@ CH.bench=cfg=>{
  const tabs=cfg.tabs,tb=$("tabs"),pg=$("pg");
  tb.innerHTML=tabs.map((t,j)=>`<button type="button" class="tabb" data-j="${j}"><b>${t.label}</b><span>${t.sub}</span></button>`).join("");
  const panels=tabs.map(t=>{const d=document.createElement("section");d.className="tabp";d.hidden=true;d.innerHTML=`<h3 class="sh">${t.label}: ${t.title}</h3>`;pg.appendChild(d);if(t.words)CH.wordBox(d,t.words);return d});
- function show(j){tabs.forEach((t,k)=>{panels[k].hidden=k!==j;tb.children[k].classList.toggle("on",k===j)});if(tabs[j].scene)api.scene(tabs[j].scene);try{sessionStorage.setItem("bioch:"+cfg.id+":tab",j)}catch(e){}$("wspane").scrollTo({top:0});api.tabIdx=j;if(tabs[j].onShow)tabs[j].onShow(api)}
+ function show(j){tabs.forEach((t,k)=>{panels[k].hidden=k!==j;tb.children[k].classList.toggle("on",k===j)});if(tabs[j].scene)api.scene(tabs[j].scene);try{sessionStorage.setItem(L.K+":"+cfg.id+":tab",j)}catch(e){}$("wspane").scrollTo({top:0});api.tabIdx=j;if(tabs[j].onShow)tabs[j].onShow(api)}
  tb.onclick=e=>{const b=e.target.closest(".tabb");if(b)show(+b.dataset.j)};
  api.show=show;
  /* "background" foldout helper */

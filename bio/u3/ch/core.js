@@ -1,14 +1,14 @@
 /* Biology (on-level) Cellular Homeostasis: worksheet widgets (choices, dropdown blanks, drag cards, pictures, read-aloud).
-   Copied from /u3/ch/core.js. Saves under its own key ("bioch") so it never mixes with the Honors activity.
+   Copied from /u3/ch/core.js. Saves under its own key ("bioch", or window.LAB_KEY if a page sets it) so activities never mix.
    Everything is saved in this browser (BVL.save) and printed to the PDF. Needs /assets/bvl.js first. */
 (function(){
-const K="bioch",B=()=>window.BVL;
+const K=window.LAB_KEY||"bioch",B=()=>window.BVL;
 const D=window.LAB_D={mc:{},ans:{},data:{},cap:{},pr:{},sig:"",done:{},order:[]};
 const L=window.LAB={D,K,items:[],part:""};
 L.load=()=>{const d=B()&&B().load(K);if(d){["mc","ans","data","cap","pr","done"].forEach(k=>D[k]=d[k]||{});D.order=d.order||[];D.sig=d.sig||""}};
 let tm;L.save=()=>{if(!B())return;clearTimeout(tm);tm=setTimeout(L.saveNow,250)};
 L.saveNow=()=>{if(!B())return;const sc=Object.values(D.mc).filter(q=>!q.pred),n=sc.filter(q=>q.d).length,w=Object.values(D.ans).filter(v=>v&&v.trim()).length;
- B().save(K,{title:"Cellular Homeostasis (Biology)",summary:n+" of "+sc.length+" questions answered, "+w+" written answers",mc:D.mc,ans:D.ans,data:D.data,cap:D.cap,pr:D.pr,done:D.done,order:D.order,sig:D.sig})};
+ B().save(K,{title:window.LAB_TITLE||"Cellular Homeostasis (Biology)",summary:n+" of "+sc.length+" questions answered, "+w+" written answers",mc:D.mc,ans:D.ans,data:D.data,cap:D.cap,pr:D.pr,done:D.done,order:D.order,sig:D.sig})};
 addEventListener("pagehide",()=>L.saveNow());document.addEventListener("visibilitychange",()=>{if(document.hidden)L.saveNow()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 L.esc=esc;

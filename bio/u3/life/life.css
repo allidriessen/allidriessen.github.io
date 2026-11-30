@@ -1,0 +1,19 @@
+/* A Day in the Life of a Cell: additions on top of /u3/ch/ch.css and /bio/u3/ch/bio.css */
+.watch{background:#f3f8ff;border:2px solid #b9c6ec;border-radius:14px;padding:6px 12px 8px;margin:10px 0}
+.watch .say{background:none;border:0;padding-top:4px}
+.watch ul{list-style:none;margin:4px 0 0;padding:0 0 0 50px}
+.watch li{display:flex;gap:10px;align-items:center;font-size:16.5px;padding:5px 0;color:#3d4466}
+.watch li.seen{color:#14803f;font-weight:700}
+.wbx,.nbx{flex:none;width:26px;height:26px;border:2.5px solid #9aa6cc;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;background:#fff}
+.watch li.seen .wbx{border-color:#14803f;background:#e3f6ea;color:#14803f}
+.wcnt{font-weight:700;color:#3a56a8;margin-left:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.notice .opt{display:flex;gap:10px;align-items:center}
+.notice .opt.sel .nbx{border-color:var(--teal);background:var(--teal);color:#fff}
+.cstat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15.5px}
+.cnow{margin-bottom:6px;line-height:1.4}
+.ebar{display:flex;align-items:center;gap:10px;font-weight:700}
+.etrk{flex:1;height:16px;border-radius:8px;background:#e6e9f2;overflow:hidden;border:1px solid #cfd7ee}
+.etrk i{display:block;height:100%;border-radius:8px;transition:width .4s}
+.ccnt{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:14.5px;color:#3d4466}
+.bridge{background:#fff8d6;border:2px solid #e6c84a;border-radius:14px;padding:12px 16px;margin:12px 0}
