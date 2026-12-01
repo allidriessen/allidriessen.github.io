@@ -12,7 +12,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
 .glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px 320px at 12% 6%,color-mix(in srgb,var(--teal) 22%,transparent),transparent 70%),radial-gradient(480px 300px at 88% 10%,color-mix(in srgb,var(--magenta) 18%,transparent),transparent 70%),radial-gradient(420px 260px at 60% 0%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%)}
 .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 20px}
-header{padding:64px 0 24px}
+header{padding:40px 0 24px}
+.brand{display:flex;align-items:center;gap:32px}.logo{display:block;width:clamp(150px,24vw,250px);height:auto;flex:none}.hd-t{flex:1;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:620px){.brand{flex-direction:column;text-align:center;gap:12px}.lead{margin-left:auto;margin-right:auto}}
 h1{margin:0;font-size:clamp(40px,8vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.02em}
 .lead{margin:16px 0 0;max-width:600px;font-size:clamp(17px,2.4vw,20px);color:var(--muted)}
 #signin{max-width:760px;margin-bottom:22px}
@@ -40,8 +43,13 @@ h1{margin:0;font-size:clamp(40px,8vw,76px);font-weight:800;line-height:1.02;lett
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
 <header>
-  <h1 id="st">Exploratory Biology</h1>
-  <p class="lead" id="ss">Explore, experiment, and investigate. New units appear as we discover them in class.</p>
+  <div class="brand">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark.png"><img class="logo" src="/assets/logo-light.png" alt="" width="250" height="286"></picture>
+    <div class="hd-t">
+      <h1 id="st" class="sr">Exploratory Biology</h1>
+      <p class="lead" id="ss">Explore, experiment, and investigate. New units appear as we discover them in class.</p>
+    </div>
+  </div>
 </header>
 <section id="signin" aria-label="Sign in"></section>
 <div id="err"></div>
