@@ -1,10 +1,61 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Exploratory Biology</title>
-<meta http-equiv="refresh" content="0;url=/home.html"><link rel="canonical" href="/home.html"><link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploratory Biology</title>
+<meta name="description" content="Interactive biology labs, simulations, and investigations where students explore first and discover big ideas.">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--ink:#1f1b2e;--muted:#6a647a;--card:#fff;--line:#e6e0d4;--teal:#1f7a8c;--magenta:#b5338a;--gold:#d99a1e;--shadow:0 1px 2px rgba(31,27,46,.06),0 8px 24px rgba(31,27,46,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#14111d;--ink:#f3f0fa;--muted:#a79fbd;--card:#1d1829;--line:#322b45;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px 320px at 12% 6%,color-mix(in srgb,var(--teal) 22%,transparent),transparent 70%),radial-gradient(480px 300px at 88% 10%,color-mix(in srgb,var(--magenta) 18%,transparent),transparent 70%)}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:36px 20px 56px;text-align:center}
+.logo{display:block;width:clamp(190px,34vw,300px);height:auto;margin:0 auto 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lead{margin:10px auto 0;max-width:620px;font-size:clamp(18px,2.6vw,22px);font-weight:600}
+.about{margin:12px auto 0;max-width:620px;color:var(--muted);font-size:clamp(16px,2.2vw,18px)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:34px 0 0;text-align:left}
+.door{display:flex;flex-direction:column;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 22px 20px;box-shadow:var(--shadow)}
+.door h2{margin:0;font-size:22px;font-weight:800}
+.door p{margin:0 0 12px;color:var(--muted);font-size:16px}
+.btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:999px;border:2px solid transparent;font:800 18px 'Open Sans',sans-serif;text-decoration:none;cursor:pointer}
+a.btn{background:var(--teal);color:#fff}
+a.btn:hover{filter:brightness(1.08)}
+a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.off{background:transparent;color:var(--muted);border:2px dashed var(--muted);cursor:not-allowed}
+.foot{margin-top:40px;color:var(--muted);font-size:14px}
+</style>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="shortcut icon" href="/assets/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Exploratory Biology">
 <link rel="manifest" href="/assets/site.webmanifest">
 </head>
-<body><p>Taking you to the <a href="/home.html">home page</a>…</p></body></html>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark.png"><img class="logo" src="/assets/logo-light.png" alt="" width="300" height="343"></picture>
+    <h1 class="sr">Exploratory Biology</h1>
+    <p class="lead">Explore, experiment, and investigate.</p>
+    <p class="about">Exploratory Biology is a growing collection of hands-on virtual labs and simulations. Students explore first, then discover the big ideas of biology for themselves.</p>
+  </header>
+  <main class="doors">
+    <section class="door" aria-labelledby="d1">
+      <h2 id="d1">RHS Students</h2>
+      <p>Your class's labs and activities. Sign in to save your work.</p>
+      <a class="btn" href="/rhs/">Go to RHS</a>
+    </section>
+    <section class="door" aria-labelledby="d2">
+      <h2 id="d2">Teachers &amp; Visitors</h2>
+      <p>An open library of labs and activities to explore and use.</p>
+      <button class="btn off" type="button" disabled aria-describedby="d2">Coming Soon</button>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -24,7 +24,7 @@ L.choice(q9,"p4.q9","9. Look at the pictures. What happens to the Na⁺ and K⁺
 /* sign + PDF */
 const fin=document.createElement("section");fin.className="box";main.appendChild(fin);
 const b=window.BVL;let sync=()=>{};
-if(!b||!b.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/home.html">home page</a> to create your PDF. (Your work is not saved until you sign in.)</p>'}
+if(!b||!b.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/rhs/">home page</a> to create your PDF. (Your work is not saved until you sign in.)</p>'}
 else{const p=b.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your teacher and period in Profile settings on the home page.");
  fin.innerHTML=`<h2>Download your worksheet as a PDF</h2><p class="note">The PDF includes your name, teacher and period, your labeled membrane, the vocabulary and definitions, your pictures of passive and active transport, your answers, your first-try score, and your signature. You can upload it to Schoology or open it in Notability.</p><p><b>Honor statement:</b> I completed this work myself, in my own words.</p><p class="note">Sign with your finger or Apple Pencil:</p><div id="sigw"></div><p class="fb bad" id="exm" aria-live="polite"></p><button class="wsblue" id="exb" disabled>⬇ Download PDF (you can upload this to Schoology)</button>`;
  const m=fin.querySelector("#exm"),btn=fin.querySelector("#exb");

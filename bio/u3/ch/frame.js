@@ -25,7 +25,7 @@ CH.init=cfg=>{const i=CH.idx(cfg.id),P=CH.PARTS[i];
  if(!CH.open(i))CH.gate(i);
  const hdr=`<header class="ph"><a href="${CH.HOME}">← Back to lesson home</a><div class="ey">${CH.EY}</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>`;
  const foot=`<div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="toast" id="toast" hidden></div>`;
- const notin=`<div id="notin" class="info" hidden><b>Not signed in.</b> You can try the activity, but your answers will not be saved and you cannot make a PDF. <a href="/home.html?d=bio">Sign in on the home page</a>.</div>`;
+ const notin=`<div id="notin" class="info" hidden><b>Not signed in.</b> You can try the activity, but your answers will not be saved and you cannot make a PDF. <a href="/rhs/?d=bio">Sign in on the home page</a>.</div>`;
  document.getElementById("shell").innerHTML=`<div class="wrap">`+hdr+notin+`<div id="wbtop"></div><main id="pg"></main>`+foot+`</div>`;
  if(window.BVL&&!BVL.user())document.getElementById("notin").hidden=false;
  CH.teacherKeys();

@@ -32,7 +32,7 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
 <header>
-  <a class="brandlink" href="/home.html"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="" width="64" height="73"></picture><span>← Home</span></a>
+  <a class="brandlink" href="/rhs/"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="" width="64" height="73"></picture><span>← Home</span></a>
   <p class="un" id="un"></p>
   <h1 id="ut"></h1>
 </header>
@@ -52,7 +52,7 @@ load("/assets/units.js",function(){
       document.getElementById("msg").innerHTML="";
       try{
         var U=BVL_UNITS.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in units.js");
-        if(!BVL.released({id:"u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/home.html">Back to home</a></p>';return}
+        if(!BVL.released({id:"u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/">Back to home</a></p>';return}
         var rw=BVL.row("u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");
         var A=(U.activities||[]).map(function(a){var o={};for(var k in a)o[k]=a[k];o.theme=a.theme||U.theme;o.id=a.id||("u"+N+"/"+a.key);return o});
