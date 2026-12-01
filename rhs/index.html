@@ -77,7 +77,7 @@ function start(){
       try{localStorage.setItem("bvl:div",div)}catch(e){}
       var draw=function(){
         var bio=div==="bio",list=bio?BVL_UNITS_BIO:BVL_UNITS,pre=bio?"bio/":"";
-        BVL.tiles(document.getElementById("grid"),list.map(function(u){return{id:pre+"u"+u.n,key:(bio?"bio-":"")+"unit"+u.n,sub:"Unit "+u.n,title:u.title,theme:u.theme,url:u.url||("/"+pre+"u"+u.n+"/rhs/"),release:u.release}}))};
+        BVL.tiles(document.getElementById("grid"),list.map(function(u){return{id:pre+"u"+u.n,key:(bio?"bio-":"")+"unit"+u.n,sub:"Unit "+u.n,title:u.title,theme:u.theme,url:u.url||("/"+pre+"u"+u.n+"/home.html"),release:u.release}}))};
       var dv=document.getElementById("divs");
       if(DIVS.length>1){dv.hidden=false;
         var paint=function(){dv.innerHTML=DIVS.map(function(d){return'<button type="button" class="divb" data-d="'+d.id+'" aria-pressed="'+(d.id===div)+'">'+d.title+'</button>'}).join("")};
