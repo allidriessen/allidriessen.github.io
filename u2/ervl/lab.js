@@ -220,6 +220,7 @@ note(p4,"During a high fever or acute illness, the autonomic nervous system shif
 L.write(p4,"w32","32. Based on what you learned about enzymes, explain why, if you are sick, you may experience stomach upset and nausea after a large and/or complex meal. Which experiment (3B–3E) is this an example of?",6);
 
 /* ============ finish: sign + PDF ============ */
+if(window.BVL&&BVL.selfCheck)BVL.selfCheck(main,"ervl",["Meet the molecules (Part 1)","Build the reaction (Part 2)","Investigation: what changes enzyme activity (Part 3)","How the enzyme and substrate fit together"]);
 const fin=document.createElement("section");fin.className="box sec";fin.id="fin";main.appendChild(fin);
 L.mountFinish=(host)=>{const b=window.BVL;
  if(!b||!b.user()){host.innerHTML='<h2>Download your worksheet</h2><p>Sign in on the <a href="/rhs/">home page</a> to create your PDF. (Your work on this page is not saved until you sign in.)</p>';return}

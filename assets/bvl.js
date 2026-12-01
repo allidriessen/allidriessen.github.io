@@ -117,12 +117,27 @@ B.mountSignIn=(el,done)=>{const u=B.user();
 /* ---- save and hand in panel ---- */
 /* clear ONE activity (key k, e.g. "ch") for the signed-in student; other activities are untouched */
 B.resetActivity=k=>{const u=B.user();if(!u)return false;B.noSave=true;const d=get("data:"+u.id)||{};
- const m=typeof k==="function"?k:x=>[].concat(k).some(e=>e.endsWith("*")?x.startsWith(e.slice(0,-1)):(x===e||x.startsWith("img:"+e+":")));
+ const m=typeof k==="function"?k:x=>[].concat(k).some(e=>e.endsWith("*")?x.startsWith(e.slice(0,-1)):(x===e||x==="sc:"+e||x.startsWith("img:"+e+":")));
  Object.keys(d).forEach(x=>{if(m(x))delete d[x]});return set("data:"+u.id,d)};
 B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML="";return}
  el.innerHTML=`<details class="bvl-rs" style="margin-top:14px;text-align:left"><summary style="cursor:pointer">Start this activity over</summary><p style="margin:8px 0">This clears your saved answers and progress for <b>${name}</b> only. Your work in other activities is not changed.</p><button type="button" class="bvl-rsb">Reset this activity</button></details>`;
  el.querySelector(".bvl-rsb").onclick=()=>{if(confirm("Clear ALL of your saved answers and progress for "+name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(k);location.reload()}}};
+/* ---- understanding self-check: 0-5 sliders, start UNSET, optional. Saved as its own record "sc:<key>" ---- */
+B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=(rec.v||[]).slice();
+ const sv=()=>{B.save("sc:"+key,{title:"Understanding self-check",summary:v.filter(x=>x!=null).length+" of "+rows.length+" rated",rows:rows,v:rows.map((_,i)=>v[i]==null?null:v[i])})};
+ const w=document.createElement("section");w.className="box bvl-sc";
+ w.innerHTML=`<style>.bvl-sc table{width:100%;border-collapse:collapse}.bvl-sc td{padding:8px 6px;border-top:1px solid #d6dcee;vertical-align:middle}.bvl-sc .scl{font-weight:700}.bvl-sc input[type=range]{width:100%;min-width:150px;height:34px}.bvl-sc .scv{width:84px;text-align:center;font-weight:800}.bvl-sc .un{opacity:.55}.bvl-sc .ends{display:flex;justify-content:space-between;font-size:12px;opacity:.8}.bvl-sc .clr{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px}</style>
+ <h2>How well do you understand each part?</h2><p class="note">Move each slider from <b>0</b> (I do not understand yet) to <b>5</b> (I get it!). This is for you. It is optional, and it will be printed on your PDF.</p>
+ <table>${rows.map((r,i)=>`<tr data-i="${i}"><td class="scl">${r}</td><td><input type="range" min="0" max="5" step="1" value="0" class="${v[i]==null?"un":""}" aria-label="${r.replace(/"/g,"")}: understanding from 0 to 5"><div class="ends"><span>0</span><span>5</span></div></td><td class="scv"></td></tr>`).join("")}</table>`;
+ host.appendChild(w);
+ w.querySelectorAll("tr").forEach(tr=>{const i=+tr.dataset.i,r=tr.querySelector("input"),o=tr.querySelector(".scv");
+  const show=()=>{if(v[i]==null){r.value=0;r.classList.add("un");o.innerHTML='<span class="un">not rated</span>'}else{r.value=v[i];r.classList.remove("un");o.innerHTML=v[i]+" / 5 <br><button type=\"button\" class=\"clr\">clear</button>";o.querySelector(".clr").onclick=()=>{v[i]=null;sv();show()}}};
+  const set=()=>{v[i]=+r.value;sv();show()};
+  r.addEventListener("input",set);r.addEventListener("pointerup",set);r.addEventListener("keyup",set);show()})};
+B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
+ const n=rec.rows.length;d.room(30+n*17);d.text("Understanding self-check (0 = I do not understand yet, 5 = I get it!)",{size:11,bold:true,color:[58,86,168],gap:3});
+ rec.rows.forEach((r,i)=>{const val=rec.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)};
 B.mountSavePanel=el=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML=`<div class="bvl-box"><h3>Save your work</h3><p>Sign in on the <a href="${ROOT}rhs/">home page</a> so your progress is saved on this iPad.</p></div>`;return}
  const d=get("data:"+u.id)||{},ks=Object.keys(d).filter(k=>!k.startsWith('img:'));

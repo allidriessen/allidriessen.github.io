@@ -22,6 +22,7 @@ const gd=document.createElement("div");gd.style.cssText="display:flex;gap:10px;f
 q9.insertAdjacentHTML("beforeend",'<p class="note"><b>Picture for question 9.</b> Left: pumps ON (ATP available): lots of K⁺ inside, lots of Na⁺ outside, steady. Right: pumps OFF (no ATP): the ions leak until the amounts are about equal. (You practiced this in 3B.)</p>');
 L.choice(q9,"p4.q9","9. Look at the pictures. What happens to the Na⁺ and K⁺ gradients if a cell runs out of ATP?",["The pumps stop, and the ions slowly leak toward equal amounts","The pumps speed up to make up for the missing ATP","The ions stop moving, so the gradients stay the same forever","The cell makes more Na⁺, so the gradient grows even larger"],0,{explain:"No ATP means no pumping. The ions keep leaking down their gradients, so the cell loses homeostasis.",onRight:upd});
 /* sign + PDF */
+if(window.BVL&&BVL.selfCheck)BVL.selfCheck(main,"ch",["Membrane structure (Part 1)","Passive transport (Part 2)","Active transport (Part 3)","How the membrane helps a cell keep homeostasis"]);
 const fin=document.createElement("section");fin.className="box";main.appendChild(fin);
 const b=window.BVL;let sync=()=>{};
 if(!b||!b.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/rhs/">home page</a> to create your PDF. (Your work is not saved until you sign in.)</p>'}

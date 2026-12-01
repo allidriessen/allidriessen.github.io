@@ -12,6 +12,7 @@ L.cloze(box,"p4.table",`<p>2. Complete the table.</p><table class="vt">${[["Diff
 L.choice(box,"p4.mem","3. How does the cell membrane help the cell keep homeostasis?",["It controls what goes in and out of the cell","It lets everything into the cell"],0,{hint:"Remember the gatekeeper from Part 1.",onRight:upd});
 L.choice(box,"p4.noatp","4. What would happen if a cell's pumps ran out of ATP?",["The pumps would stop, and Na⁺ and K⁺ would even out","The pumps would work even faster"],0,{hint:"Think back to Part 3, when you turned the pumps OFF.",onRight:upd});
 /* sign + PDF */
+if(window.BVL&&BVL.selfCheck)BVL.selfCheck(main,"bioch",["The cell membrane and homeostasis (Part 1)","Passive transport (Part 2)","Active transport (Part 3)","How the membrane helps a cell stay stable"]);
 const fin=document.createElement("section");fin.className="box";main.appendChild(fin);
 const b=window.BVL;
 if(!b||!b.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/rhs/?d=bio">home page</a> to make your PDF. (Your work is not saved until you sign in.)</p>'}

@@ -29,6 +29,8 @@ WS.box($("q2"),"p6q2",WS.PROMPT.p6q2,6);
 PG.hint($("q2"),"Need a hint? It's something that all cells have and is the instruction manual that controls cell function.");
 WS.box($("q3"),"p6q3",WS.PROMPT.p6q3,4);
 $("ex").innerHTML="";
+if(window.BVL&&BVL.selfCheck){const h=document.createElement("div");$("ex").parentNode.insertBefore(h,$("ex"));BVL.selfCheck(h,"cce",["Comparing healthy and cancer cells (Part 1)","Tumor growth stages and types (Part 2)","How structure relates to function (Part 3)","Histopathology: diagnosing tissue (Part 4)","What causes cancer (Part 6)"])}
+
 WS.mountExport($("ex"),"p6");
 if(window.BVL)BVL.mountSavePanel($("sv"));
 </script></body></html>
