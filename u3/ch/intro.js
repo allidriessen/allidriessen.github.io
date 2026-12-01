@@ -2,7 +2,7 @@
 (function(){
 const L=LAB,D=L.D,G=window.G,C=G.C,W=900,H=550;
 const main=CH.init({id:"intro",q:"What is homeostasis, and how do cells keep it going?"});
-main.innerHTML=`<div class="steps" id="steps"><span>1 · Digestive system</span><span>2 · Lumen &amp; cells</span><span>3 · A few cells</span><span>4 · The membrane</span></div>
+main.innerHTML=`<div class="steps" id="steps"><span>Intro A · Digestive system</span><span>Intro B · Lumen &amp; cells</span><span>Intro C · A few cells</span><span>Intro D · The membrane</span></div>
 <div id="stage"><canvas id="cv" aria-label="Zoomable picture"></canvas></div>
 <div id="prompt"></div>
 <div class="ctl" id="ctl" hidden>
@@ -159,7 +159,7 @@ function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now
  requestAnimationFrame(frame)}
 function draw(x){
  if(stage===0)view(x,()=>drawBody(x,T),cam);
- else if(stage===1||stage===2){view(x,()=>{drawTissue(x,T,stage===2&&wrongApical>=2);drawMols(x,T)},cam)}
+ else if(stage===1||stage===2){view(x,()=>{drawTissue(x,T,stage===2);drawMols(x,T)},cam)}
  else if(stage===4){G.memScene(x,T,{});drawIcons(x)}}
 /* small molecules wandering in the final membrane picture */
 const MI=[["glu",.5,.22,.1],["o2",.2,.3,.2],["na",.37,.14,.7],["h2o",.62,.28,.4],["co2",.8,.74,.9],["glu",.3,.78,.5],["h2o",.55,.84,.3],["k",.15,.8,.6]];
@@ -174,15 +174,18 @@ function go(kind,done){const now=performance.now();
 /* ---------- user interface ---------- */
 const steps=[...$("steps").children];
 function setSteps(){steps.forEach((s,i)=>{const cur=Math.min(stage===4?3:stage===3?2:stage,3);s.className=i<cur?"dn":i===cur?"on":""})}
-const say=t=>$("say").innerHTML=t,prompt=t=>$("prompt").innerHTML=t?`<div class="prompt">${t}</div>`:"";
+const say=t=>{$("say").innerHTML=t;$("say").style.display=t?"":"none"},prompt=t=>$("prompt").innerHTML=t?`<div class="prompt">${t}</div>`:"";
 const qsEl=$("qs"),actEl=$("act");
 function q0(){qsEl.innerHTML="";const b=document.createElement("div");b.className="box";b.innerHTML=`<h3 class="sh" style="margin-top:0">Homeostasis: a quick review</h3><p class="big"><b>Homeostasis</b> is the process living things use to keep their internal conditions <b>stable</b> (temperature, pH, water, nutrients) even when conditions outside change. A cell does this too. Its <b>cell membrane</b> controls what goes in and what goes out.</p><p class="big">Your <b>gastrointestinal (GI) system</b> is a long tube that breaks food down. Nutrients that are broken down must cross the lining of the <b>small intestine</b> to reach your blood. That is where we are headed.</p><div id="hq"></div>`;qsEl.appendChild(b);const h=b.querySelector("#hq");
- L.choice(h,"intro.homeo1","1. Which statement best describes homeostasis?",["Keeping inside conditions fairly steady when the outside changes","Making the inside of a cell exactly the same as the outside","Stopping every kind of change inside an organism","Making all of the energy that a cell needs from glucose"],0,{explain:"Stable inside, even when the outside changes."});
- L.choice(h,"intro.homeo2","2. Which is an example of a cell helping to maintain homeostasis?",["A membrane letting needed nutrients in and keeping others out","A cell growing larger and larger without any limit","A cell becoming exactly identical to all of its neighbors","A cell losing water until it shrivels and cannot work"],0,{explain:"Controlling what enters and leaves keeps the inside stable."})}
+ L.choice(h,"intro.homeo1","Intro Q1. Which statement best describes homeostasis?",["Keeping inside conditions fairly steady when the outside changes","Making the inside of a cell exactly the same as the outside","Stopping every kind of change inside an organism","Making all of the energy that a cell needs from glucose"],0,{explain:"Stable inside, even when the outside changes."});
+ L.choice(h,"intro.homeo2","Intro Q2. Which is an example of a cell helping to maintain homeostasis?",["A membrane letting needed nutrients in and keeping others out","A cell growing larger and larger without any limit","A cell becoming exactly identical to all of its neighbors","A cell losing water until it shrivels and cannot work"],0,{explain:"Controlling what enters and leaves keeps the inside stable."})}
 function homeoDone(){return D.mc["intro.homeo1"]&&D.mc["intro.homeo1"].d&&D.mc["intro.homeo2"]&&D.mc["intro.homeo2"].d}
 function s0(){stage=0;setSteps();foodInit();$("ctl").hidden=false;cam.s=1;cam.cx=W/2;cam.cy=H/2;cv.className="pt";
  say("<b>Zoomed out:</b> the digestive (GI) system inside the body. Food enters the <b>mouth</b>, travels down the <b>esophagus</b>, and is broken into smaller and smaller pieces in the <b>stomach</b> and <b>small intestine</b>. The <b>large intestine</b> absorbs water, and what is left leaves through the <b>rectum</b> and <b>anus</b>. The moving dots show food on its trip (watch them change as they are digested). Most nutrients are absorbed in the <b>small intestine</b>.");
- prompt("Answer the two review questions below. Then <b>click the small intestine</b> (the long coiled tube in the middle of the belly) to zoom in.");q0();actEl.innerHTML=""}
+ prompt("Answer the two review questions below. Then press <b>Zoom in on the organ</b> (or click the <b>small intestine</b>, the long coiled tube in the middle of the belly).");q0();
+ actEl.innerHTML=`<button type="button" class="pbtn" id="zorg" disabled>Zoom in on the organ →</button><span class="note" id="zonote">Answer both review questions to unlock.</span>`;
+ $("zorg").onclick=()=>{if($("zorg").disabled||stage!==0||tr)return;actEl.innerHTML="";go("body->tissue",s1)}}
+setInterval(()=>{const z=$("zorg");if(!z)return;const ok=homeoDone();z.disabled=!ok;$("zonote").textContent=ok?"":"Answer both review questions to unlock."},500);
 const NAMEHINT={Liver:"The liver makes bile that helps digest fat, but food does not pass through it.",Stomach:"The stomach starts digesting protein, but very few nutrients are absorbed there.","Large intestine (colon)":"The large intestine mostly absorbs water. Most nutrients are already absorbed before food gets here.",Mouth:"The mouth is where food enters. Teeth and saliva start breaking it up, but no nutrients are absorbed here.",Esophagus:"The esophagus is just a passageway that moves food to the stomach.",Rectum:"The rectum stores waste before it leaves the body."};
 cv.addEventListener("pointerdown",e=>{if(tr)return;const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,py=(e.clientY-b.top)/b.height*H;
  if(stage===0){const c=document.createElement("canvas").getContext("2d");let hit=null;
@@ -190,7 +193,7 @@ cv.addEventListener("pointerdown",e=>{if(tr)return;const b=cv.getBoundingClientR
   if(!hit&&Math.hypot((px-450)/50,(py-64)/60)<1)hit=OR.mouth;
   if(!hit){say("Click on one of the organs. The small intestine is the long coiled tube in the middle of the belly.");return}
   if(hit!==OR.small){say("<b>"+hit.name+".</b> "+(NAMEHINT[hit.name]||"")+" Try the <b>small intestine</b>, the long coiled tube in the middle of the belly.");return}
-  if(!homeoDone()){say("First answer the two review questions below, then click the small intestine.");L.flash("Answer the review questions first");return}
+  if(!homeoDone()){say("First answer the two review questions below, then click the small intestine or press Zoom in on the organ.");L.flash("Answer the review questions first");return}
   go("body->tissue",s1);return}
  if(stage===2){const m=cam,wx=(px-W/2)/m.s+m.cx,wy=(py-H/2)/m.s+m.cy;const ci=Math.floor((wx-CX0)/CW);
   if(ci<0||ci>=NC){say("Click on one of the cells.");return}
@@ -201,7 +204,7 @@ cv.addEventListener("pointerdown",e=>{if(tr)return;const b=cv.getBoundingClientR
   else if(wy>TOP&&wy<BOT&&(wx-x0<10||x0+CW-wx<10))say("That is the membrane between two neighboring cells. Find the membrane that borders the <b>lumen</b>.");
   else if(wy<TOP-26)say("That is the lumen itself (the open space), not a membrane. Click the cell's outline right at the edge of the lumen.");
   else say("That is the inside of the cell. Click on the cell's <b>outline</b> (the membrane) where it borders the lumen.");
-  if(wrongApical>=2)say($("say").innerHTML+" <i>(The correct membrane is now glowing yellow.)</i>")}});
+  }});
 cv.addEventListener("pointermove",e=>{if(stage!==2||tr)return;const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,py=(e.clientY-b.top)/b.height*H,wy=(py-H/2)/cam.s+cam.cy;cv.className=wy>=TOP-26&&wy<=TOP+10?"pt":""});
 /* stage 1 */
 let mbuilt=false;
@@ -214,17 +217,17 @@ function s1(){stage=1;setSteps();cam.s=1;cam.cx=W/2;cam.cy=H/2;cv.className="";i
  say("<b>Zoomed in:</b> the lumen (inside of the small intestine), a layer of intestinal cells, and a blood vessel underneath. Molecules are moving everywhere. <b>Tap the molecule buttons</b> to follow each one. Use <b>Pause</b> and <b>Speed</b> to watch more closely.");
  prompt("Follow at least <b>3 different molecules</b>, then answer the two questions below.");
  qsEl.innerHTML="";const b=document.createElement("div");b.className="box";b.innerHTML=`<h3 class="sh" style="margin-top:0">What did you notice?</h3><div id="oq"></div>`;qsEl.appendChild(b);const h=b.querySelector("#oq");
- L.choice(h,"intro.obs1","3. Which molecule is a waste product that moves out of the cells and into the blood?",["O₂","CO₂","Glucose","Amino acids"],1,{explain:"CO₂ is made by cellular respiration and leaves the cell."});
- L.choice(h,"intro.obs2","4. Starch, proteins and fats are far too big to be absorbed. What happens to them first?",["They are broken down into smaller molecules (glucose, amino acids, fatty acids)","They squeeze through the membrane whole","They are turned into O₂","They are pushed back up the esophagus"],0,{explain:"Enzymes at the cell surface chop them into small pieces that can be absorbed."});
+ L.choice(h,"intro.obs1","Intro Q3. Which molecule is a waste product that moves out of the cells and into the blood?",["O₂","CO₂","Glucose","Amino acids"],1,{explain:"CO₂ is made by cellular respiration and leaves the cell."});
+ L.choice(h,"intro.obs2","Intro Q4. Starch, proteins and fats are far too big to be absorbed. What happens to them first?",["They are broken down into smaller molecules (glucose, amino acids, fatty acids)","They squeeze through the membrane whole","They are turned into O₂","They are pushed back up the esophagus"],0,{explain:"Enzymes at the cell surface chop them into small pieces that can be absorbed."});
  actEl.innerHTML=`<button type="button" class="pbtn" id="zin" disabled>Zoom in on the cells →</button><span class="note" id="znote">Follow 3 molecules and answer both questions to unlock.</span>`;
- $("zin").onclick=()=>{if($("zin").disabled)return;actEl.innerHTML="";qsEl.innerHTML="";$("mb").hidden=true;$("ctl").hidden=false;sel.clear();go("tissue->cells",s2)};
+ $("zin").onclick=()=>{if($("zin").disabled)return;actEl.innerHTML="";qsEl.innerHTML="";say("");$("mb").hidden=true;$("ctl").hidden=false;sel.clear();go("tissue->cells",s2)};
  checkS1()}
 function checkS1(){const z=$("zin");if(!z)return;const ok=seen.size>=3&&D.mc["intro.obs1"]&&D.mc["intro.obs1"].d&&D.mc["intro.obs2"]&&D.mc["intro.obs2"].d;z.disabled=!ok&&!CH.teach();$("znote").textContent=ok?"":"Followed "+Math.min(seen.size,3)+" of 3 molecules"+(D.mc["intro.obs1"]&&D.mc["intro.obs1"].d&&D.mc["intro.obs2"]&&D.mc["intro.obs2"].d?"":"; answer both questions")+"."}
 setInterval(checkS1,600);
 /* stage 2: a few cells, find the lumen membrane */
 function s2(){stage=2;setSteps();cv.className="";
  say("<b>Three cells up close.</b> Each cell is wrapped in a <b>cell membrane</b>. The top of each cell has tiny finger-like folds called <b>microvilli</b> that give it more surface for absorbing nutrients. Molecules are still moving, so you can pause or change the speed.");
- prompt("Click on the part of a cell's <b>membrane that borders the lumen</b> (the side facing the food).")}
+ say("");prompt("Click on the cell's <b>outline</b> (the membrane) where it borders the lumen. <i>(The correct membrane is now glowing yellow.)</i>")}
 /* stage 4: the membrane close-up */
 function s4(){stage=4;setSteps();$("ctl").hidden=true;
  say("<b>This is the cell membrane, as close as we can see it.</b> It is made of two layers of molecules with many proteins set into them. Molecules in the lumen (above) cannot just walk into the cell (below). In Part 1 you will learn the names of these parts. In Parts 2 and 3 you will find out how molecules cross.");
