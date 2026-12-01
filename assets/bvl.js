@@ -12,6 +12,8 @@ const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l
 B.cfg.sheetUrls=B.cfg.sheetUrls||{"Ms. Driessen":PUB+"?gid=0&single=true&output=csv","Ms. Bennett":PUB+"?gid=1680221824&single=true&output=csv"};
 /* sheetUrl = the "Public Schedule" tab: used by visitors who are not signed in, and by anyone without a listed teacher */
 B.cfg.sheetUrl=B.cfg.sheetUrl||PUB+"?gid=479998738&single=true&output=csv";
+/* NEW single-sheet format: ONE published tab (File > Share > Publish to web > that tab > CSV) with a Public block, an Honors block (shared by both teachers) and a Biology block. Paste its link here and it replaces the per-teacher tabs above. Leave "" to keep using the old tabs. */
+B.cfg.scheduleUrl=B.cfg.scheduleUrl||"";
 B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
 try{if(B.preview)sessionStorage.setItem("bvl:preview","1");else if(sessionStorage.getItem("bvl:preview"))B.preview=true}catch(e){}
@@ -168,11 +170,19 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
 /* ---- reveal tiles ---- */
 const COLORS=["#1f7a8c","#d99a1e","#b5338a","#6a46ad","#2f8f6b","#c4572b","#3f78b5","#8a4fa8","#b5335a"];
 /* ---- release schedule: published Google Sheet (CSV). Falls back to the last saved copy, then to dates in units.js ---- */
-const sUrl=()=>{const p=B.profile&&B.profile();return(p&&p.teacher&&B.cfg.sheetUrls[p.teacher])||B.cfg.sheetUrl},sKey=()=>{const p=B.profile&&B.profile();return p&&p.teacher&&B.cfg.sheetUrls[p.teacher]?"sched:"+p.teacher:"sched"};
+const sUrl=()=>{if(B.cfg.scheduleUrl)return B.cfg.scheduleUrl;const p=B.profile&&B.profile();return(p&&p.teacher&&B.cfg.sheetUrls[p.teacher])||B.cfg.sheetUrl},sKey=()=>{if(B.cfg.scheduleUrl)return"sched2";const p=B.profile&&B.profile();return p&&p.teacher&&B.cfg.sheetUrls[p.teacher]?"sched:"+p.teacher:"sched"};
 B.sched=(get(sKey())||{}).o||{};B.schedLoaded=false;
 function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
 function pdate(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[1]-1,+m[2]);return null}
-function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
+const nh=x=>String(x||"").trim().toLowerCase().replace(/[^a-z]/g,"");
+/* new layout: row 1 has block labels (Public / Honors... / Biology...), row 2 has column names, then one row per ID */
+function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x,i)=>{if(i>=2&&String(x).trim())bl.push({i,k:/public/i.test(x)?"pub":/bio/i.test(x)&&!/honor/i.test(x)?"bio":"hon"})});
+ if(!bl.length||hd.indexOf("id")<0)return null;bl.forEach((b,j)=>{const end=j+1<bl.length?bl[j+1].i:hd.length;b.c={};for(let c=b.i;c<end;c++)if(hd[c]&&b.c[hd[c]]==null)b.c[hd[c]]=c});
+ const col=n=>hd.indexOf(n),o={};
+ rows.slice(2).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),e={v2:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),blk:{}};
+  bl.forEach(b=>{const q=n=>b.c[n]==null?"":String(r[b.c[n]]||"").trim();e.blk[b.k]={ord:q("order"),rel:q("releasedate"),close:q("closedate"),ov:q("override").toLowerCase()}});o[id]=e});return o}
+function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
+ if(rows.length>2&&nh(rows[1].join(" ")).indexOf("id")>=0&&rows[0].some((x,i)=>i>=3&&/public|honors|biology/i.test(x)))return ingest2(rows);const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
  if(ix("id")<0)return null;
  rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
 let SQ=[],SL=false;
@@ -180,13 +190,18 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  const done=()=>{B.schedLoaded=true;SQ.splice(0).forEach(f=>f())},url=sUrl();if(!url||!window.fetch)return done();
  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000);
  fetch(url+(url.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(o){B.sched=o;set(sKey(),{t:Date.now(),o})}}).catch(()=>{}).then(()=>{clearTimeout(tm);done()})};
-B.row=id=>id?B.sched[String(id).toLowerCase()]:null;
+/* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
+B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id];if(!e||!e.v2)return e||null;
+ const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
+ return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
 B.released=it=>{if(B.preview)return true;const r=B.row(it.id);
- if(r){if(r.ov==="hide")return false;if(r.ov==="open now")return true;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
+ if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;if(r.pub)return false;const a=pdate(r.rel);
+  if(a){const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
+  if(!r.v2)return false}
  return !it.release||new Date(it.release+"T00:00:00")<=new Date()};
 /* put at the top of a page that should be locked until released */
-B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p></div>'};chk();B.loadSchedule(chk)};
+B._ingest=ingest;B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p></div>'};chk();B.loadSchedule(chk)};
 const BG='<rect width="100" height="100" fill="#fbe6ee"/>';
 const TH={
  earth:()=>'<rect width="100" height="100" fill="#cfe9f7"/><circle cx="42" cy="42" r="27" fill="#3b82c4"/><path d="M28 34q8-8 15-1t3 9q-9 5-16 0z" fill="#4caf6a"/><path d="M46 48q9-3 13 4t-6 11q-9-3-7-15z" fill="#4caf6a"/>',
