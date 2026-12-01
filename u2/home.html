@@ -14,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Open Sans',syst
 .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 20px}
 header{padding:56px 0 28px}
 header a{color:var(--muted);font-weight:600;text-decoration:none}
+.brandlink{display:inline-flex;align-items:center;gap:14px;color:var(--muted);font-weight:600;text-decoration:none}.brandlink img{display:block;width:64px;height:auto}
 .un{margin:18px 0 0;color:var(--muted);font-weight:700;font-size:16px}
 h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.08;letter-spacing:-.02em}
 .grp{padding-bottom:30px}.grp h2{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:800}.gd{margin:2px 0 14px;color:var(--muted);font-weight:600}
@@ -31,7 +32,7 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
 <header>
-  <a href="/home.html">← Home</a>
+  <a class="brandlink" href="/home.html"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="" width="64" height="73"></picture><span>← Home</span></a>
   <p class="un" id="un"></p>
   <h1 id="ut"></h1>
 </header>
