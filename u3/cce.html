@@ -29,6 +29,7 @@ h1{margin:0;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:1.02}
 .foot{margin-top:26px;color:#fff;opacity:.6;font-size:13px}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
 .notice{background:rgba(255,255,255,.95);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:#241a38;font-size:15px}
+.bvl-rsb{background:#fff;color:#8d2f4f;border:2px solid #d96a8a;border-radius:10px;padding:8px 14px;font:700 14px "Open Sans",system-ui,sans-serif;cursor:pointer}
 </style><link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="shortcut icon" href="/assets/favicon.ico">
@@ -48,6 +49,7 @@ h1{margin:0;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:1.02}
 <div class="notice"><b>Your samples are unique to you.</b> The cells you examine and the numbers you work with are generated from your name, so your classmates will see different samples. Your answers and your PDF are your own work. Sign in on the home page so your progress and PDF can be saved.</div>
 <div class="grid" id="grid"></div>
 <p class="foot">Complete the parts in order. You will answer questions in each part and download a PDF of your work at the end.</p>
+<div id="rs" class="foot"></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script>
@@ -83,5 +85,5 @@ function cell(x,y,r,k,cancer){return cancer
  const b=document.getElementById("bg");b.setAttribute("viewBox","0 0 1000 700");b.setAttribute("preserveAspectRatio","xMidYMid slice");b.innerHTML=h})();
 function drawParts(){document.getElementById("grid").innerHTML=PARTS.map((p,i)=>{const n=i+1,u=LINKS[n],open=u&&(!window.BVL||BVL.released({id:"u3/cce/p"+n}));
  return `<div class="card" style="--c:${p[2]}"><div class="row"><svg class="dish" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fbe6ee" stroke="${p[2]}" stroke-width="4"/>${cell(32,32,17,n*2,n%2==0)}</svg><div><div class="part">Part ${n}</div><h2>${p[0]}</h2></div></div><p>${p[1]}</p>${open?`<a class="go" href="${u}">Open Part ${n} →</a>`:`<span class="go soon">${u?"Not yet discovered":"Coming soon"}</span>`}</div>`}).join("")}
-drawParts();if(window.BVL){BVL.guard("u3/cce");BVL.loadSchedule(drawParts)}
+drawParts();if(window.BVL){BVL.mountResetActivity(document.getElementById("rs"),x=>x.startsWith("cancer-cell-exploration-")||x==="cce-ws"||x.startsWith("img:sk:")||(x.startsWith("img:")&&!/^img:(ch|ervl|bioch|biolife):/.test(x)),"Cancer Cell Exploration");BVL.guard("u3/cce");BVL.loadSchedule(drawParts)}
 </script></body></html>

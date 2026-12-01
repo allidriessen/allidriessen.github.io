@@ -55,7 +55,7 @@ B.sigPad=(el,init,onCh)=>{el.innerHTML='<canvas style="width:100%;max-width:520p
  return{empty:()=>!ink,data:()=>{if(!ink)return"";const t=document.createElement("canvas");t.width=c.width;t.height=c.height;const q=t.getContext("2d");q.fillStyle="#fff";q.fillRect(0,0,t.width,t.height);q.drawImage(c,0,0);return t.toDataURL("image/jpeg",.8)}}};
 B.signOut=()=>{try{localStorage.removeItem(P+"current")}catch(e){}};
 B.load=k=>{const u=B.user();if(!u)return null;const d=get("data:"+u.id);return d&&d[k]||null};
-B.save=(k,v)=>{const u=B.user();if(!u)return false;const d=get("data:"+u.id)||{};d[k]={...v,t:Date.now()};return set("data:"+u.id,d)};
+B.save=(k,v)=>{const u=B.user();if(!u||B.noSave)return false;const d=get("data:"+u.id)||{};d[k]={...v,t:Date.now()};return set("data:"+u.id,d)};
 /* ---- backup ---- */
 B.pack=strip=>{const u=B.user();if(!u)return null;const us=B.users()[u.id]||{},d=get("data:"+u.id)||{};if(strip)Object.keys(d).forEach(k=>{if(k.startsWith("img:"))delete d[k]});return{v:1,id:u.id,name:u.name,h:us.h,teacher:us.teacher,period:us.period,data:d}};
 B.unpack=o=>{if(!o||o.v!==1||!o.id||!o.h)return false;const us=B.users();if(!us[o.id])us[o.id]={name:o.name,h:o.h,c:Date.now(),teacher:o.teacher,period:o.period};set("users",us);
@@ -116,7 +116,9 @@ B.mountSignIn=(el,done)=>{const u=B.user();
  $(el,"#brs").onclick=async()=>fin(await B.resetPin(v("#bf"),v("#bl"),v("#bn"),v("#bt")))};
 /* ---- save and hand in panel ---- */
 /* clear ONE activity (key k, e.g. "ch") for the signed-in student; other activities are untouched */
-B.resetActivity=k=>{const u=B.user();if(!u)return false;const d=get("data:"+u.id)||{};Object.keys(d).forEach(x=>{if(x===k||x.startsWith("img:"+k+":"))delete d[x]});return set("data:"+u.id,d)};
+B.resetActivity=k=>{const u=B.user();if(!u)return false;B.noSave=true;const d=get("data:"+u.id)||{};
+ const m=typeof k==="function"?k:x=>[].concat(k).some(e=>e.endsWith("*")?x.startsWith(e.slice(0,-1)):(x===e||x.startsWith("img:"+e+":")));
+ Object.keys(d).forEach(x=>{if(m(x))delete d[x]});return set("data:"+u.id,d)};
 B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML="";return}
  el.innerHTML=`<details class="bvl-rs" style="margin-top:14px;text-align:left"><summary style="cursor:pointer">Start this activity over</summary><p style="margin:8px 0">This clears your saved answers and progress for <b>${name}</b> only. Your work in other activities is not changed.</p><button type="button" class="bvl-rsb">Reset this activity</button></details>`;
