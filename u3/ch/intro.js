@@ -233,7 +233,7 @@ function s4(){stage=4;setSteps();$("ctl").hidden=true;
 /* controls */
 $("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"▶ Play":"❚❚ Pause"};
 $("spd").oninput=e=>{spd=+e.target.value;$("spv").textContent=spd+"×"};
-CH.nav(main,"intro",{label:"Next: Part 1, Membrane Structure →",hint:"Reach the membrane (zoom all the way in) to unlock Part 1."});
+CH.nav(main,"intro",{nonote:true,label:"Next: Part 1, Membrane Structure →",hint:"Reach the membrane (zoom all the way in) to unlock Part 1."});
 /* Next stays locked until all four intro questions are answered (even in teacher mode) */
 {const base=CH.sync,allQ=()=>["intro.homeo1","intro.homeo2","intro.obs1","intro.obs2"].every(k=>D.mc[k]&&D.mc[k].d);
  CH.sync=()=>{base();const b=document.getElementById("nxb");if(b&&!allQ()){b.disabled=true;document.getElementById("navfb").textContent="Answer all four questions (two now, two after you zoom into the cells) and reach the membrane to unlock Part 1."}};
