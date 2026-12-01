@@ -3,8 +3,8 @@
 const L=LAB,D=L.D,G=window.G,C=G.C,W=900,H=550;
 const main=CH.init({id:"intro",q:"What is homeostasis, and how do cells keep it going?"});
 main.innerHTML=`<div class="steps" id="steps"><span>1 · Digestive system</span><span>2 · Lumen &amp; cells</span><span>3 · A few cells</span><span>4 · The membrane</span></div>
-<div id="prompt"></div>
 <div id="stage"><canvas id="cv" aria-label="Zoomable picture"></canvas></div>
+<div id="prompt"></div>
 <div class="ctl" id="ctl" hidden>
  <button type="button" class="pbtn sm ghost" id="pz">❚❚ Pause</button>
  <label>Speed <input type="range" id="spd" min="0.25" max="3" step="0.25" value="1" aria-label="Speed"><b id="spv">1×</b></label>
