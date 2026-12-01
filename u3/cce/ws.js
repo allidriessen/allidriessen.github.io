@@ -104,6 +104,14 @@ function build(){const B_=B(),p=B_.profile(),d=new PDFDoc(),now=new Date();D._d=
  d.rule();
  d.text("Name: "+p.name+"     Teacher: "+p.teacher+"     Period: "+p.period,{size:11,bold:true,gap:1});
  d.text("Date: "+now.toLocaleDateString()+"     Submission ID: "+id,{size:10,gap:6});
+ let scored=0,first=0,answered=0;{const all=Object.keys(D.mc).filter(k=>/^(p[1245]|vp):/.test(k)&&!/^p1:q4:/.test(k));scored=all.length;first=all.filter(k=>D.mc[k].d&&!D.mc[k].w).length;answered=all.filter(k=>D.mc[k].d).length}
+ {d.room(140);const y0=d.y;d.box(54,y0,W_,122,[243,246,253],[58,86,168]);d.y+=8;
+  d.text(scored?"Score: "+first+" of "+scored+" correct on the first try  ("+answered+" of "+scored+" questions answered)":"Score: no scored questions yet",{size:13,bold:true,color:[36,26,56],x:62,gap:4});
+  d.text("Honor statement: I completed this work myself, using my own samples and my own words.",{size:10.5,bold:true,x:62,gap:4});
+  if(D.sig)d.image(D.sig,1040,300,170,62);else d.text("(No signature)",{size:10,x:62,gap:4});
+  d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,x:62,gap:2});
+  d.y=y0+122+10}
+ scored=0;first=0;answered=0;
  const pc=B_.pasteCount();
  const parts=[["Part 1: Comparison of Cell Structures and Features","p1",!!a1],["Part 2: Tumor Growth Stages and Types","p2",!!a2]];
  parts.forEach(([title,key,has])=>{if(!has&&!Object.keys(D.mc).some(k=>k.startsWith(key+":")))return;
@@ -153,12 +161,7 @@ function build(){const B_=B(),p=B_.profile(),d=new PDFDoc(),now=new Date();D._d=
  /* Part 6: predictions */
  if(D.ans.p6q1||D.ans.p6q2||D.ans.p6q3){banner("Part 6: Predictions: The Root Cause of Cancer");answers(d,["p6q1","p6q2","p6q3"]);d.gap(4)}
  /* score summary */
- const all=Object.keys(D.mc).filter(k=>/^(p[1245]|vp):/.test(k)&&!/^p1:q4:/.test(k)),tot=all.length,first=all.filter(k=>D.mc[k].d&&!D.mc[k].w).length,done=all.filter(k=>D.mc[k].d).length;
- d.gap(6);d.rule();if(tot)d.text("Multiple-choice summary: "+first+" of "+tot+" correct on the first try ("+done+" of "+tot+" answered).",{size:11,bold:true,gap:6});
- d.room(120);
- d.text("Honor statement: I completed this work myself, using my own samples and my own words.",{size:10.5,bold:true,gap:4});
- if(D.sig)d.image(D.sig,1040,300,170);else d.text("(No signature)",{size:10,gap:4});
- d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,gap:2});
+ d.gap(6);d.rule();
  if(pc>0)d.text("Note: "+pc+" attempt(s) to paste text were blocked while completing this worksheet.",{size:8.5,color:[110,110,110]});
  return{d,id,p}}
 const css=document.createElement("style");css.textContent=".wsblue{background:#1a73e8!important;color:#fff!important;border:0!important;font-size:16px!important}.wsblue[disabled]{background:#9db9e6!important;cursor:not-allowed}.wscheck li{margin:2px 0}.skb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.skc{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb;cursor:pointer;padding:0}.skc.on{box-shadow:0 0 0 3px #4b2e83}.skt,.sks{font:600 14px 'Open Sans',sans-serif;min-height:38px;padding:4px 10px;border:2px solid #4b2e83;border-radius:10px;background:#fff;color:#4b2e83;cursor:pointer}.skt.on{background:#4b2e83;color:#fff}";document.head.appendChild(css);

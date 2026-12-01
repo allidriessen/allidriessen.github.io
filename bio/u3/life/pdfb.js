@@ -13,6 +13,16 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  d.text("Name: "+p.name+"     Teacher: "+p.teacher+"     Period: "+p.period,{size:11,bold:true,gap:1});
  d.text("Date: "+now.toLocaleDateString()+"     Submission ID: "+id+(o.partial?"     (Progress copy through "+o.partial+")":""),{size:10,gap:6});
  let scored=0,first=0,answered=0;
+ ORDER.slice(0,upto+1).forEach(part=>{D.order.filter(i=>i.part===part&&i.t==="mc").forEach(it=>{const q=D.mc[it.id];if(!q||q.pred)return;scored++;if(q.d)answered++;if(q.d&&!q.w)first++})});
+ {d.room(o.partial?44:140);const y0=d.y;d.box(54,y0,W_,(o.partial?34:122),[243,246,253],[58,86,168]);d.y+=8;
+  d.text(scored?"Score: "+first+" of "+scored+" correct on the first try  ("+answered+" of "+scored+" questions answered)":"Score: no scored questions yet",{size:13,bold:true,color:[36,26,56],x:62,gap:4});
+  if(!o.partial){
+  d.text("Honor statement: I did this work myself.",{size:10.5,bold:true,x:62,gap:4});
+  if(D.sig)d.image(D.sig,1040,300,170,62);else d.text("(No signature)",{size:10,x:62,gap:4});
+  d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,x:62,gap:2});
+  }
+  d.y=y0+(o.partial?34:122)+10}
+ scored=0;first=0;answered=0;
  ORDER.slice(0,upto+1).forEach(part=>{
   const items=D.order.filter(i=>i.part===part);
   if(!items.length&&!IMGS[part])return;
@@ -29,10 +39,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  });
  d.gap(6);d.room(90);d.text("Word bank",{size:12,bold:true,color:[58,86,168],gap:3});
  CH.WORD_ORDER.forEach(k=>{const v=CH.WORDS[k];d.text(pt(v.t)+": "+pt(v.d),{size:10,x:62,w:W_-14,gap:3})});
- d.gap(6);d.rule();if(scored)d.text("Question summary: "+first+" of "+scored+" correct on the first try ("+answered+" of "+scored+" answered).",{size:11,bold:true,gap:6});
- if(!o.partial){d.room(120);d.text("Honor statement: I did this work myself.",{size:10.5,bold:true,gap:4});
-  if(D.sig)d.image(D.sig,1040,300,170);else d.text("(No signature)",{size:10,gap:4});
-  d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,gap:2})}
+ d.gap(6);d.rule();
  return{d,id,p}};
 CH.pdf=(msgEl,o)=>{if(!window.BVL||!BVL.user()){msgEl.className="fb bad";msgEl.textContent="Sign in on the home page first so your work can be saved and printed.";return}
  try{L.load();const r=CH.buildPdf(o),nm="Day-in-the-Life-of-a-Cell-"+r.p.name.replace(/\s+/g,"-")+".pdf";
