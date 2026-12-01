@@ -115,12 +115,18 @@ B.mountSignIn=(el,done)=>{const u=B.user();
  $(el,"#bfg").onclick=()=>{$(el,"#bfx").hidden=false};
  $(el,"#brs").onclick=async()=>fin(await B.resetPin(v("#bf"),v("#bl"),v("#bn"),v("#bt")))};
 /* ---- save and hand in panel ---- */
+/* clear ONE activity (key k, e.g. "ch") for the signed-in student; other activities are untouched */
+B.resetActivity=k=>{const u=B.user();if(!u)return false;const d=get("data:"+u.id)||{};Object.keys(d).forEach(x=>{if(x===k||x.startsWith("img:"+k+":"))delete d[x]});return set("data:"+u.id,d)};
+B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
+ if(!u){el.innerHTML="";return}
+ el.innerHTML=`<details class="bvl-rs" style="margin-top:14px;text-align:left"><summary style="cursor:pointer">Start this activity over</summary><p style="margin:8px 0">This clears your saved answers and progress for <b>${name}</b> only. Your work in other activities is not changed.</p><button type="button" class="bvl-rsb">Reset this activity</button></details>`;
+ el.querySelector(".bvl-rsb").onclick=()=>{if(confirm("Clear ALL of your saved answers and progress for "+name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(k);location.reload()}}};
 B.mountSavePanel=el=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML=`<div class="bvl-box"><h3>Save your work</h3><p>Sign in on the <a href="${ROOT}rhs/">home page</a> so your progress is saved on this iPad.</p></div>`;return}
  const d=get("data:"+u.id)||{},ks=Object.keys(d).filter(k=>!k.startsWith('img:'));
- el.innerHTML=`<div class="bvl-box"><h3>Save and hand in your work</h3><p class="bvl-s">Your progress saves automatically in this browser on this device. It has not been sent to your teacher; your answers go on your worksheet.</p>
+ el.innerHTML=`<div class="bvl-box"><h3>Save and hand in your work</h3><p class="bvl-s"><b>Erase ALL my work</b> (at the bottom) clears everything you have saved in every activity. To restart just one activity, use <b>Reset this activity</b> on that activity's home page.</p><p class="bvl-s">Your progress saves automatically in this browser on this device. It has not been sent to your teacher; your answers go on your worksheet.</p>
  <ul>${ks.map(k=>`<li><b>${esc(d[k].title||k)}</b>: ${esc(d[k].summary||"")}</li>`).join("")||"<li>No saved progress yet.</li>"}</ul>
- <div class="bvl-row"><button data-a="copy">Copy progress summary</button><button data-a="print">Print / save as PDF</button><button data-a="file">Save progress file</button><label class="bvl-btn">Load progress file<input type="file" accept=".json,application/json" hidden></label><button data-a="code">Get resume code</button><button class="g" data-a="reset">Start over</button></div>
+ <div class="bvl-row"><button data-a="copy">Copy progress summary</button><button data-a="print">Print / save as PDF</button><button data-a="file">Save progress file</button><label class="bvl-btn">Load progress file<input type="file" accept=".json,application/json" hidden></label><button data-a="code">Get resume code</button><button class="g" data-a="reset">Erase ALL my work</button></div>
  <textarea rows="3" placeholder="Resume code (starts with LB1.): copy it, or paste one here"></textarea><button class="g" data-a="load">Load resume code</button><div class="bvl-msg" aria-live="polite"></div>
  <details class="bvl-help"><summary>What do "Save" and "Load" progress file mean? How do I move my work to another device?</summary>
  <p><b>Your work lives on this device.</b> Everything you type, draw, and answer is saved inside this browser on this iPad or computer. If you use a different device, or clear your browser data, it will not be there.</p>
@@ -139,7 +145,7 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
   file(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(B.pack())],{type:"application/json"}));a.download="bio-lab-progress-"+u.id.replace(/\s+/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();m("Progress file saved to your downloads.","k")},
   code(){ta.value=B.code();ta.select();m("Resume code ready. Copy it and keep it somewhere safe.","k")},
   load(){if(B.unpack(B.decode(ta.value)))location.reload();else m("That code could not be read.","e")},
-  reset(){if(confirm("Erase all saved progress for "+u.name+" on this device?")){try{localStorage.removeItem(P+"data:"+u.id)}catch(e){}location.reload()}}};
+  reset(){if(confirm("Erase ALL saved work for "+u.name+" on this device, in EVERY activity? This cannot be undone.")){try{localStorage.removeItem(P+"data:"+u.id)}catch(e){}location.reload()}}};
  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=A[b.dataset.a]);
  $(el,"input[type=file]").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}if(B.unpack(o))location.reload();else m("That file could not be read.","e")};r.readAsText(f)}};
 /* ---- reveal tiles ---- */

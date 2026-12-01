@@ -92,10 +92,11 @@ G.memScene=(x,t,o)=>{o=o||{};const m=G.MEM,W=m.W,H=m.H,Y=m.Y,L=m.L,HR=m.HR,T=L+H
   x.lineTo(cx+46,bot-12);x.quadraticCurveTo(cx+46,bot,cx+34,bot);x.lineTo(cx-34,bot);x.quadraticCurveTo(cx-46,bot,cx-46,bot-12);x.closePath();x.fill();x.stroke();x.restore()}
  /* enzyme: surface protein with an active-site notch */
  {const cx=m.PX.en,top=Y-T-34,bot=Y+T+3;x.save();x.fillStyle=C.enz;x.strokeStyle=C.enzd;x.lineWidth=3;x.beginPath();
-  x.moveTo(cx-44,top+22);x.quadraticCurveTo(cx-44,top,cx-26,top);x.lineTo(cx-16,top);x.quadraticCurveTo(cx-10,top+4,cx-12,top+18);x.quadraticCurveTo(cx,top+34,cx+12,top+18);x.quadraticCurveTo(cx+10,top+4,cx+16,top);x.lineTo(cx+26,top);x.quadraticCurveTo(cx+44,top,cx+44,top+22);
+  x.moveTo(cx-44,top+22);x.quadraticCurveTo(cx-44,top,cx-26,top);x.lineTo(cx-15,top);x.lineTo(cx-15,top+9);x.lineTo(cx,top+27);x.lineTo(cx+15,top+9);x.lineTo(cx+15,top);x.lineTo(cx+26,top);x.quadraticCurveTo(cx+44,top,cx+44,top+22);
   x.lineTo(cx+44,bot-12);x.quadraticCurveTo(cx+44,bot,cx+32,bot);x.lineTo(cx-32,bot);x.quadraticCurveTo(cx-44,bot,cx-44,bot-12);x.closePath();x.fill();x.stroke();
-  /* substrate fitting the notch */
-  x.fillStyle="#fff3c0";x.strokeStyle="#b57d0b";x.lineWidth=2;x.beginPath();x.roundRect(cx-10,top-14+Math.sin(t*2)*2,20,16,5);x.fill();x.stroke();x.restore()}
+  /* substrate: the SAME shape as the active site (a pentagon with a point at the bottom), hovering just above it so the match is obvious */
+  {const oy=top-32+Math.sin(t*2)*2.5;x.lineJoin="round";x.fillStyle="#fff3c0";x.strokeStyle="#b57d0b";x.lineWidth=2.5;x.beginPath();x.moveTo(cx-14,oy);x.lineTo(cx-14,oy+9);x.lineTo(cx,oy+26);x.lineTo(cx+14,oy+9);x.lineTo(cx+14,oy);x.closePath();x.fill();x.stroke();}
+  x.restore()}
  return pw};
 (x,a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
 
