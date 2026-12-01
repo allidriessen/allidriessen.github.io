@@ -15,7 +15,7 @@ CH.bench=cfg=>{
  <div class="sctl" id="scb"></div><div id="srd"></div><div id="snote" class="note"></div></div></aside>
  <div id="wspane"><div class="wrap"><header class="ph"><a href="/u3/ch.html">← Back to lesson home</a><div class="ey">Honors Biology · Unit 3</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>
  <div id="chips"><button type="button" class="simtog" id="stog">Hide simulation</button></div>
- <div id="notin" class="info" hidden><b>Not signed in.</b> You can try the lab, but answers will not be saved and you cannot make a PDF. <a href="/home.html">Sign in on the home page</a>.</div>
+ <div id="notin" class="info" hidden><b>Not signed in.</b> You can try the lab, but answers will not be saved and you cannot make a PDF. <a href="/rhs/">Sign in on the home page</a>.</div>
  <div class="tabbar" id="tabs"></div><main id="pg"></main><div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div></div></div></div><div class="toast" id="toast" hidden></div>`;
  const $=id=>document.getElementById(id);
  if(window.BVL&&!BVL.user())$("notin").hidden=false;

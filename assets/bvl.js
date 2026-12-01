@@ -91,7 +91,7 @@ a.tile:hover,a.tile:focus-visible{transform:translateY(-3px);border-color:var(--
 document.head.appendChild(css);
 /* ---- top bar ---- */
 B.bar=()=>{if(window.BVL_NOBAR)return;let d=document.querySelector(".bvl-bar");if(!d){d=document.createElement("div");d.className="bvl-bar";document.body.appendChild(d)}
- const u=B.user();d.innerHTML=u?`<a href="${ROOT}home.html">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${ROOT}home.html">Home</a> Not signed in <a href="${ROOT}home.html">Sign in to save</a>`;
+ const u=B.user();d.innerHTML=u?`<a href="${ROOT}rhs/">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${ROOT}rhs/">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
  const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()}};
 /* ---- sign-in form ---- */
 const topts=()=>'<option value="">Teacher…</option>'+B.cfg.teachers.map(t=>`<option>${esc(t)}</option>`).join("");
@@ -116,7 +116,7 @@ B.mountSignIn=(el,done)=>{const u=B.user();
  $(el,"#brs").onclick=async()=>fin(await B.resetPin(v("#bf"),v("#bl"),v("#bn"),v("#bt")))};
 /* ---- save and hand in panel ---- */
 B.mountSavePanel=el=>{if(!el)return;const u=B.user();
- if(!u){el.innerHTML=`<div class="bvl-box"><h3>Save your work</h3><p>Sign in on the <a href="${ROOT}home.html">home page</a> so your progress is saved on this iPad.</p></div>`;return}
+ if(!u){el.innerHTML=`<div class="bvl-box"><h3>Save your work</h3><p>Sign in on the <a href="${ROOT}rhs/">home page</a> so your progress is saved on this iPad.</p></div>`;return}
  const d=get("data:"+u.id)||{},ks=Object.keys(d).filter(k=>!k.startsWith('img:'));
  el.innerHTML=`<div class="bvl-box"><h3>Save and hand in your work</h3><p class="bvl-s">Your progress saves automatically in this browser on this device. It has not been sent to your teacher; your answers go on your worksheet.</p>
  <ul>${ks.map(k=>`<li><b>${esc(d[k].title||k)}</b>: ${esc(d[k].summary||"")}</li>`).join("")||"<li>No saved progress yet.</li>"}</ul>
@@ -163,7 +163,7 @@ B.released=it=>{if(B.preview)return true;const r=B.row(it.id);
  if(r){if(r.ov==="hide")return false;if(r.ov==="open now")return true;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
  return !it.release||new Date(it.release+"T00:00:00")<=new Date()};
 /* put at the top of a page that should be locked until released */
-B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/home.html">Back to home</a></p></div>'};chk();B.loadSchedule(chk)};
+B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p></div>'};chk();B.loadSchedule(chk)};
 const BG='<rect width="100" height="100" fill="#fbe6ee"/>';
 const TH={
  earth:()=>'<rect width="100" height="100" fill="#cfe9f7"/><circle cx="42" cy="42" r="27" fill="#3b82c4"/><path d="M28 34q8-8 15-1t3 9q-9 5-16 0z" fill="#4caf6a"/><path d="M46 48q9-3 13 4t-6 11q-9-3-7-15z" fill="#4caf6a"/>',

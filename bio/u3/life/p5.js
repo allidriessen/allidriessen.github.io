@@ -23,7 +23,7 @@ const api=CH.bench({id:"p5",q:"What jobs does a cell do to stay alive?",scenes:S
   /* sign + PDF */
   const fin=document.createElement("section");fin.className="box";b.appendChild(fin);
   const bv=window.BVL;
-  if(!bv||!bv.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/home.html?d=bio">home page</a> to make your PDF. (Your work is not saved until you sign in.)</p>'}
+  if(!bv||!bv.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/rhs/?d=bio">home page</a> to make your PDF. (Your work is not saved until you sign in.)</p>'}
   else{const p=bv.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your teacher and period in Profile settings on the home page.");
    fin.innerHTML=`<h2>Download your worksheet as a PDF</h2><div class="say">${L.spkB()}<p>Your PDF has your name, your observations, your answers, your pictures, the word bank and your score. You can upload it to Schoology.</p><p><b>Honor statement:</b> I did this work myself.</p></div><p class="note">Sign your name with your finger or Apple Pencil:</p><div id="sigw"></div><p class="fb bad" id="exm" aria-live="polite"></p><button class="wsblue pbtn" id="exb" disabled>⬇ Download my PDF</button>`;
    const m=fin.querySelector("#exm"),btn=fin.querySelector("#exb");
