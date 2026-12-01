@@ -24,6 +24,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
   }
   d.y=y0+(o.partial?34:122)+10}
  scored=0;first=0;answered=0;
+ if(window.BVL&&BVL.pdfSelfCheck)BVL.pdfSelfCheck(d,"bioch",W_);
  ORDER.slice(0,upto+1).forEach(part=>{
   const items=D.order.filter(i=>i.part===part);
   if(!items.length&&!IMGS[part])return;

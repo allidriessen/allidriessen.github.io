@@ -20,6 +20,7 @@ L.buildPdf=()=>{const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=new Date(),i
   d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,x:62,gap:2});
   d.y=y0+122+10}
  scored=0;first=0;answered=0;
+ if(window.BVL&&BVL.pdfSelfCheck)BVL.pdfSelfCheck(d,"ervl",W_);
  L.items.forEach(it=>{
   if(it.part!==cur&&TITLES[it.part]){cur=it.part;banner(TITLES[cur])}
   if(SUBS[it.id||it.tid]){d.gap(4);d.text(SUBS[it.id||it.tid],{size:11.5,bold:true,color:[15,118,110],gap:3})}

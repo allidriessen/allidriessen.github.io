@@ -112,6 +112,7 @@ function build(){const B_=B(),p=B_.profile(),d=new PDFDoc(),now=new Date();D._d=
   d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:9.5,x:62,gap:2});
   d.y=y0+122+10}
  scored=0;first=0;answered=0;
+ if(window.BVL&&BVL.pdfSelfCheck)BVL.pdfSelfCheck(d,"cce",W_);
  const pc=B_.pasteCount();
  const parts=[["Part 1: Comparison of Cell Structures and Features","p1",!!a1],["Part 2: Tumor Growth Stages and Types","p2",!!a2]];
  parts.forEach(([title,key,has])=>{if(!has&&!Object.keys(D.mc).some(k=>k.startsWith(key+":")))return;
