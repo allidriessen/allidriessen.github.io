@@ -96,6 +96,8 @@ body.nosim .bench{grid-template-columns:1fr}body.nosim #simpane{display:none}
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Exploratory Biology">
 <link rel="manifest" href="/assets/site.webmanifest">
+<style>.bvl-rsb{background:#fff;color:#8d2f4f;border:2px solid #d96a8a;border-radius:10px;padding:8px 14px;font:700 14px "Open Sans",system-ui,sans-serif;cursor:pointer}
+</style>
 </head><body>
 <div class="bench"><aside id="simpane" aria-label="Simulator"><iframe id="simf" src="/u2/ervl/sim.html?bench=1" title="Catalase and H2O2 simulator"></iframe></aside>
 <div id="wspane"><div class="wrap">
@@ -103,6 +105,7 @@ body.nosim .bench{grid-template-columns:1fr}body.nosim #simpane{display:none}
 <div id="chips"></div>
 <div id="notin" class="info" hidden><b>Not signed in.</b> You can try the lab, but your answers will not be saved and you cannot make a PDF. <a href="/rhs/">Sign in on the home page</a>.</div>
 <main id="lab"></main>
+<div id="rs" style="max-width:1000px;margin:20px auto;padding:0 16px"></div>
 </div></div></div>
 <script src="/assets/bvl.js"></script>
 <script src="/assets/pdf.js"></script>
@@ -111,4 +114,5 @@ body.nosim .bench{grid-template-columns:1fr}body.nosim #simpane{display:none}
 <script src="/u2/ervl/enz.js"></script>
 <script src="/u2/ervl/lab.js"></script>
 <script src="/u2/ervl/pdfb.js"></script>
+<script>if(window.BVL)BVL.mountResetActivity(document.getElementById("rs"),"ervl","Enzymatic Reactions Virtual Lab")</script>
 </body></html>

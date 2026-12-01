@@ -25,6 +25,7 @@ h1{margin:0;font-size:clamp(32px,6.4vw,60px);font-weight:800;line-height:1.05}
 .soon{background:#e2e6f3;color:#6b749a;cursor:default}
 .dn{background:#14803f}
 .foot{margin-top:24px;color:#fff;opacity:.65;font-size:13px}
+.bvl-rsb{background:#fff;color:#8d2f4f;border:2px solid #d96a8a;border-radius:10px;padding:8px 14px;font:700 14px "Open Sans",system-ui,sans-serif;cursor:pointer}
 </style><link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="shortcut icon" href="/assets/favicon.ico">
@@ -44,6 +45,7 @@ h1{margin:0;font-size:clamp(32px,6.4vw,60px);font-weight:800;line-height:1.05}
 <div class="notice"><b>Do the five parts in order.</b> Each part opens when you finish the one before it. Sign in on the <a href="/rhs/?d=bio">home page</a> first so your answers and your PDF are saved. Look for the 🔊 buttons to hear any question read aloud, and the 📖 Word bank button for help with words.</div>
 <div class="grid" id="grid"></div>
 <p class="foot">You will download a PDF of your work at the end.</p>
+<div id="rs" class="foot"></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script src="/u3/ch/gfx.js"></script>
@@ -65,5 +67,5 @@ h1{margin:0;font-size:clamp(32px,6.4vw,60px);font-weight:800;line-height:1.05}
 function draw(){LAB.load();
  document.getElementById("grid").innerHTML=CH.PARTS.map((p,i)=>{const open=CH.open(i),done=CH.PARTS.some((q,j)=>j>=i&&LAB.D.done[q.id]);
   return `<div class="card" style="--c:${p.c}"><div class="row"><div class="num">${done?"✓":i+1}</div><div><h2>${p.t}</h2></div></div><p>${p.sub}</p>${open?`<a class="go ${done?"dn":""}" href="${p.u}">${done?"Review ":"Open "}${p.t.replace(/^Part \d: /,"")} →</a>`:`<span class="go soon">🔒 Finish the part before this one</span>`}</div>`}).join("")}
-draw();addEventListener("pageshow",draw);document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});if(window.BVL){BVL.guard(CH.GID,CH.REL);BVL.loadSchedule(draw)}
+draw();if(window.BVL)BVL.mountResetActivity(document.getElementById("rs"),"biolife","A Day in the Life of a Cell");addEventListener("pageshow",draw);document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});if(window.BVL){BVL.guard(CH.GID,CH.REL);BVL.loadSchedule(draw)}
 </script></body></html>
