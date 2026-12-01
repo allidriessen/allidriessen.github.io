@@ -168,7 +168,7 @@ function drawIcons(x){MI.forEach(([k,fx,fy,ph])=>{G.mol(x,k,fx*W+Math.sin(T*.9+p
 function go(kind,done){const now=performance.now();
  if(kind==="body->tissue"){const tx=450,ty=392;tr={t0:now,dur:2300,done,draw:u=>{if(u<.55){const e=ease(u/.55);view(ctx,()=>drawBody(ctx,T),{s:1+e*6,cx:W/2+(tx-W/2)*e,cy:H/2+(ty-H/2)*e});whiteout(ctx,(e-.55)*2.4)}
    else{const e=ease((u-.55)/.45);stage=1;view(ctx,()=>{drawTissue(ctx,T);drawMols(ctx,T)},{s:.4+.6*e,cx:W/2,cy:H/2});whiteout(ctx,1-e*1.4)}}}}
- else if(kind==="tissue->cells"){const a={...cam};tr={t0:now,dur:1300,done:()=>{cam.s=2;cam.cx=520;cam.cy=282},draw:u=>{const e=ease(u),c={s:a.s+(2-a.s)*e,cx:a.cx+(520-a.cx)*e,cy:a.cy+(282-a.cy)*e};stage=2;cam.s=c.s;cam.cx=c.cx;cam.cy=c.cy;view(ctx,()=>{drawTissue(ctx,T);drawMols(ctx,T)},c)}}}
+ else if(kind==="tissue->cells"){const a={...cam};tr={t0:now,dur:1300,done:()=>{cam.s=2;cam.cx=520;cam.cy=282;done&&done()},draw:u=>{const e=ease(u),c={s:a.s+(2-a.s)*e,cx:a.cx+(520-a.cx)*e,cy:a.cy+(282-a.cy)*e};stage=2;cam.s=c.s;cam.cx=c.cx;cam.cy=c.cy;view(ctx,()=>{drawTissue(ctx,T);drawMols(ctx,T)},c)}}}
  else if(kind==="cells->mem"){const tx=clickPt[0],ty=TOP;const a={...cam};tr={t0:now,dur:2400,done,draw:u=>{if(u<.6){const e=ease(u/.6),s=a.s+(16-a.s)*e;view(ctx,()=>{drawTissue(ctx,T);drawMols(ctx,T)},{s,cx:a.cx+(tx-a.cx)*e,cy:a.cy+(ty-a.cy)*e});whiteout(ctx,(e-.5)*2)}
    else{const e=ease((u-.6)/.4);stage=4;ctx.save();ctx.translate(W/2,H/2);ctx.scale(.55+.45*e,.55+.45*e);ctx.translate(-W/2,-H/2);G.memScene(ctx,T,{});drawIcons(ctx);ctx.restore();whiteout(ctx,1-e*1.3)}}}}}
 /* ---------- user interface ---------- */
@@ -182,10 +182,9 @@ function q0(){qsEl.innerHTML="";const b=document.createElement("div");b.classNam
 function homeoDone(){return D.mc["intro.homeo1"]&&D.mc["intro.homeo1"].d&&D.mc["intro.homeo2"]&&D.mc["intro.homeo2"].d}
 function s0(){stage=0;setSteps();foodInit();$("ctl").hidden=false;cam.s=1;cam.cx=W/2;cam.cy=H/2;cv.className="pt";
  say("<b>Zoomed out:</b> the digestive (GI) system inside the body. Food enters the <b>mouth</b>, travels down the <b>esophagus</b>, and is broken into smaller and smaller pieces in the <b>stomach</b> and <b>small intestine</b>. The <b>large intestine</b> absorbs water, and what is left leaves through the <b>rectum</b> and <b>anus</b>. The moving dots show food on its trip (watch them change as they are digested). Most nutrients are absorbed in the <b>small intestine</b>.");
- prompt("Answer the two review questions below. Then press <b>Zoom in on the organ</b> (or click the <b>small intestine</b>, the long coiled tube in the middle of the belly).");q0();
- actEl.innerHTML=`<button type="button" class="pbtn" id="zorg" disabled>Zoom in on the organ →</button><span class="note" id="zonote">Answer both review questions to unlock.</span>`;
- $("zorg").onclick=()=>{if($("zorg").disabled||stage!==0||tr)return;actEl.innerHTML="";go("body->tissue",s1)}}
-setInterval(()=>{const z=$("zorg");if(!z)return;const ok=homeoDone();z.disabled=!ok;$("zonote").textContent=ok?"":"Answer both review questions to unlock."},500);
+ prompt("Answer the two review questions below. Then <b>click the small intestine</b> (the long coiled tube in the middle of the belly) to zoom in.");q0();
+ actEl.innerHTML=`<div id="zonote" class="note" style="font-size:15px"></div>`}
+setInterval(()=>{const z=$("zonote");if(!z||stage!==0)return;z.innerHTML=homeoDone()?"<b>⬆ Scroll up to zoom into the organ.</b> Then click the small intestine (the long coiled tube in the middle of the belly).":"Answer both review questions first."},500);
 const NAMEHINT={Liver:"The liver makes bile that helps digest fat, but food does not pass through it.",Stomach:"The stomach starts digesting protein, but very few nutrients are absorbed there.","Large intestine (colon)":"The large intestine mostly absorbs water. Most nutrients are already absorbed before food gets here.",Mouth:"The mouth is where food enters. Teeth and saliva start breaking it up, but no nutrients are absorbed here.",Esophagus:"The esophagus is just a passageway that moves food to the stomach.",Rectum:"The rectum stores waste before it leaves the body."};
 cv.addEventListener("pointerdown",e=>{if(tr)return;const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,py=(e.clientY-b.top)/b.height*H;
  if(stage===0){const c=document.createElement("canvas").getContext("2d");let hit=null;
@@ -193,7 +192,7 @@ cv.addEventListener("pointerdown",e=>{if(tr)return;const b=cv.getBoundingClientR
   if(!hit&&Math.hypot((px-450)/50,(py-64)/60)<1)hit=OR.mouth;
   if(!hit){say("Click on one of the organs. The small intestine is the long coiled tube in the middle of the belly.");return}
   if(hit!==OR.small){say("<b>"+hit.name+".</b> "+(NAMEHINT[hit.name]||"")+" Try the <b>small intestine</b>, the long coiled tube in the middle of the belly.");return}
-  if(!homeoDone()){say("First answer the two review questions below, then click the small intestine or press Zoom in on the organ.");L.flash("Answer the review questions first");return}
+  if(!homeoDone()){say("First answer the two review questions below, then click the small intestine.");L.flash("Answer the review questions first");return}
   go("body->tissue",s1);return}
  if(stage===2){const m=cam,wx=(px-W/2)/m.s+m.cx,wy=(py-H/2)/m.s+m.cy;const ci=Math.floor((wx-CX0)/CW);
   if(ci<0||ci>=NC){say("Click on one of the cells.");return}
@@ -220,7 +219,7 @@ function s1(){stage=1;setSteps();cam.s=1;cam.cx=W/2;cam.cy=H/2;cv.className="";i
  L.choice(h,"intro.obs1","Intro Q3. Which molecule is a waste product that moves out of the cells and into the blood?",["O₂","CO₂","Glucose","Amino acids"],1,{explain:"CO₂ is made by cellular respiration and leaves the cell."});
  L.choice(h,"intro.obs2","Intro Q4. Starch, proteins and fats are far too big to be absorbed. What happens to them first?",["They are broken down into smaller molecules (glucose, amino acids, fatty acids)","They squeeze through the membrane whole","They are turned into O₂","They are pushed back up the esophagus"],0,{explain:"Enzymes at the cell surface chop them into small pieces that can be absorbed."});
  actEl.innerHTML=`<button type="button" class="pbtn" id="zin" disabled>Zoom in on the cells →</button><span class="note" id="znote">Follow 3 molecules and answer both questions to unlock.</span>`;
- $("zin").onclick=()=>{if($("zin").disabled)return;actEl.innerHTML="";qsEl.innerHTML="";say("");$("mb").hidden=true;$("ctl").hidden=false;sel.clear();go("tissue->cells",s2)};
+ $("zin").onclick=()=>{if($("zin").disabled)return;actEl.innerHTML="";qsEl.innerHTML="";say("");prompt("Click on the cell's <b>outline</b> (the membrane) where it borders the lumen. <i>(The correct membrane is now glowing yellow.)</i>");$("mb").hidden=true;$("ctl").hidden=false;sel.clear();go("tissue->cells",s2)};
  checkS1()}
 function checkS1(){const z=$("zin");if(!z)return;const ok=seen.size>=3&&D.mc["intro.obs1"]&&D.mc["intro.obs1"].d&&D.mc["intro.obs2"]&&D.mc["intro.obs2"].d;z.disabled=!ok&&!CH.teach();$("znote").textContent=ok?"":"Followed "+Math.min(seen.size,3)+" of 3 molecules"+(D.mc["intro.obs1"]&&D.mc["intro.obs1"].d&&D.mc["intro.obs2"]&&D.mc["intro.obs2"].d?"":"; answer both questions")+"."}
 setInterval(checkS1,600);
