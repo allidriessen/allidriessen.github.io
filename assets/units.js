@@ -24,8 +24,9 @@ window.BVL_UNITS=[
   {key:"ersbe",group:"sim",title:"Enzymatic Reactions Simulator: Build the Equation",desc:"",url:"/u2/ersbe.html",release:"2026-09-28"}
  ]},
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
-  {key:"cce",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/u3/cce.html",release:"2026-10-26"},
-  {key:"ch",title:"Cellular Homeostasis",desc:"",url:"/u3/ch.html",release:"2099-01-01"}   /* in development: set the real date when ready */
+  {key:"cce",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/u3/cce.html",release:"2026-10-26"},
+  {key:"ch",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/u3/ch.html",release:"2099-01-01"},   /* in development: set the real date when ready */
+  {key:"csds",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/u3/csds.html",release:"2099-01-01"}   /* set the real release date (or the Google Sheet row u3/csds) when ready */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
