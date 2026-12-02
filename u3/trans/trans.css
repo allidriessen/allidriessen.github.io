@@ -1,0 +1,17 @@
+.simonly .bench{grid-template-columns:1fr!important;grid-template-rows:1fr!important}.simonly #wspane,.simonly #stog,.simonly #chips{display:none!important}.simonly #simpane{border:0}
+.simonly #spin{display:flex;flex-direction:column;align-items:stretch;padding:4px 8px 4px;height:100%;overflow:hidden;gap:4px}
+.sobar{display:flex;flex-wrap:wrap;gap:4px;flex:none}.sobar .pbtn{font-size:12.5px;padding:4px 10px;min-height:34px}.sobar .pbtn.on{background:var(--teal);color:#fff}.sobar b{margin-right:3px}
+.sobody{display:flex;gap:10px;flex:1;min-height:0}.sol{flex:none;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}.sor{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px}
+.simonly .sor>*{flex:none}.simonly #stitle{font-size:13px;margin:0}.simonly .pbtn.sm{font-size:12px;padding:3px 9px;min-height:32px}.simonly #scb{margin:0;gap:4px}
+.simonly .sctl{gap:4px;margin:0;justify-content:center;flex-wrap:wrap;width:100%}.simonly .sol .sctl .pbtn{flex:none}.simonly .sctl label{font-size:12px}.simonly #sspd{width:70px}
+.simonly table.rd{font-size:12px}.simonly table.rd th,.simonly table.rd td{padding:2px 5px}.simonly table.rd img{width:18px;height:18px}
+.simonly #srd .info{font-size:12px;padding:5px 8px;margin:4px 0}.simonly #snote{font-size:11.5px;margin:0}
+@media(max-width:559px){.sobody{flex-direction:column;overflow-y:auto}.sol{flex:none}.sor{overflow:visible}}
+.simonly #shell{position:fixed;inset:44px 0 0 0}
+.trbar{position:fixed;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--card,#fff);border-bottom:2px solid var(--line,#d6dcee);z-index:30;font-family:'Open Sans',system-ui,sans-serif}
+.trbar a{color:var(--mut,#4a527a);font-weight:700;text-decoration:none;font-size:14px}.trbar b{font-size:15px}.trbar .pbtn{margin-left:auto}
+#zov{position:fixed;inset:44px 0 0 0;z-index:20;background:#eaf3ff;transition:opacity .6s}#zov.gone{opacity:0;pointer-events:none}
+#zov canvas{position:absolute;inset:0;width:100%;height:100%}
+#zov .zc{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;font-family:'Open Sans',system-ui,sans-serif}
+#zov .zc p{margin:0 0 10px;font-size:clamp(15px,2.2vw,20px);font-weight:700;color:#1c2140;text-shadow:0 1px 0 #fff}
+#zov .zc button{font:800 clamp(16px,2.4vw,22px) 'Open Sans',system-ui,sans-serif;padding:14px 26px;border-radius:14px;border:0;background:#3a56a8;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}

@@ -26,7 +26,9 @@ window.BVL_UNITS=[
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"cce",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/u3/cce.html",release:"2026-10-26"},
   {key:"ch",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/u3/ch.html",release:"2099-01-01"},   /* in development: set the real date when ready */
-  {key:"csds",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/u3/csds.html",release:"2099-01-01"}   /* set the real release date (or the Google Sheet row u3/csds) when ready */
+  {key:"csds",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/u3/csds.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row u3/csds) when ready */
+  {key:"memb",group:"sim",title:"Cell Membrane Structure & Function",desc:"Zoom from a whole cell into the phospholipid bilayer and its proteins, then practice matching terms to structures.",url:"/u3/memb.html",release:"2099-01-01"},   /* set u3/memb */
+  {key:"trans",group:"sim",title:"Membrane Transport Simulator",desc:"Review and practice passive and active transport in one place: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/u3/trans.html",release:"2099-01-01"}   /* set u3/trans */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
