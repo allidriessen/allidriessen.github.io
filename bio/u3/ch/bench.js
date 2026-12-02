@@ -10,7 +10,7 @@ CH.bench=cfg=>{
  const i=CH.idx(cfg.id);
  if(!CH.open(i))CH.gate(i);
  const sh=document.getElementById("shell");
- sh.innerHTML=`<div class="bench"><aside id="simpane" aria-label="Simulation"><div id="spin"><div class="stitle" id="stitle"></div><div id="cvw"><canvas id="sim" aria-label="Membrane transport simulation"></canvas></div>
+ sh.innerHTML=`<div class="bench"><aside id="simpane" aria-label="Simulation"><div id="spin"><div class="stitle" id="stitle"></div><div id="cvw" style="position:relative"><div id="spov" class="spov" hidden></div><canvas id="sim" aria-label="Membrane transport simulation"></canvas></div>
  <div class="sctl"><button type="button" class="pbtn sm ghost" id="spz">❚❚ Pause</button><label>Speed <input type="range" id="sspd" min="0.25" max="3" step="0.25" value="1" aria-label="Speed"><b id="sspv">1×</b></label><button type="button" class="pbtn sm ghost" id="srs">↺ Reset</button><button type="button" class="pbtn sm ghost" id="szm" hidden>🔍 Zoom in</button><button type="button" class="pbtn sm ghost" id="smd" hidden>👣 Step-by-step view</button></div>
  <div class="sctl" id="scb"></div><div id="srd"></div><div id="snote" class="note"></div></div></aside>
  <div id="wspane"><div class="wrap"><header class="ph"><a href="${CH.HOME}">← Back to lesson home</a><div class="ey">${CH.EY}</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>
@@ -40,7 +40,12 @@ CH.bench=cfg=>{
   if(sc.cfg){sim.load(sc.cfg())}else{sim.cfg=null;sim.ps=[]}
   if(sc.start)sc.start(sim,api);
   $("szm").hidden=!sc.zoom;$("szm").textContent=zin(sc);$("smd").hidden=!sc.step;$("smd").textContent="👣 Step-by-step view";
+  /* scenes with paused:true start paused; a message over the picture says what to do first */
+  api.unpauseUI();if(sc.paused){sim.paused=true;$("spz").textContent="▶ Play";api.pauseMsg(typeof sc.paused==="function"?sc.paused(sim,api):null)}
   btns();$("srd").hidden=!sc.cfg&&!sc.extra;fit();readout()};
+ api.pauseMsg=m=>{const o=$("spov");o.hidden=false;const go=!m;o.innerHTML=m||"Press <b>▶ Play</b> to start";o.classList.toggle("go",go);$("spz").classList.toggle("pulse",go)};
+ api.cue=m=>{if(!sim.paused)return;api.pauseMsg(null);if(m)$("spov").innerHTML=m;L.flash("Now press ▶ Play under the picture")};
+ api.unpauseUI=()=>{$("spov").hidden=true;$("spz").classList.remove("pulse")};
  $("scb").onclick=e=>{const b=e.target.closest(".sb");if(!b)return;const bt=cur().btns[+b.dataset.j];bt.fn(sim,api,b);readout.last=null;readout();btnState()};
  $("szm").onclick=()=>{const sc=cfg.scenes[api.cur],on=sim.zt<=1,z=sc.zoom;sim.setZoom(on,z.x,z.y,z.z);$("szm").textContent=on?"🔍 Zoom out":zin(sc)};
  $("smd").onclick=()=>{const sc=cfg.scenes[api.cur];api.sm=!api.sm;sim.focus=null;sim.paused=false;$("spz").textContent="❚❚ Pause";
@@ -50,8 +55,8 @@ CH.bench=cfg=>{
  (()=>{const c=$("sim");let dr=null;c.addEventListener("pointerdown",e=>{if(sim.zt<=1)return;dr=[e.clientX,e.clientY];c.setPointerCapture&&c.setPointerCapture(e.pointerId)});
   c.addEventListener("pointermove",e=>{if(!dr)return;const k=Sim.W/c.getBoundingClientRect().width/sim.zt;sim.panBy(-(e.clientX-dr[0])*k,-(e.clientY-dr[1])*k);dr=[e.clientX,e.clientY]});
   ["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,()=>{dr=null}));c.style.touchAction="pan-y"})();
- $("srs").onclick=()=>{const sc=cfg.scenes[api.cur];if(api.sm&&sc.step){sim.load(sc.step.cfg?sc.step.cfg():sc.cfg());sc.step.on(sim,api)}else if(sc.reset)sc.reset(sim,api);else if(sc.cfg)sim.load(sc.cfg());$("spz").textContent="❚❚ Pause";sim.paused=false;readout.last=null;readout()};
- $("spz").onclick=()=>{sim.paused=!sim.paused;$("spz").textContent=sim.paused?"▶ Play":"❚❚ Pause"};
+ $("srs").onclick=()=>{const sc=cfg.scenes[api.cur];if(api.sm&&sc.step){sim.load(sc.step.cfg?sc.step.cfg():sc.cfg());sc.step.on(sim,api)}else if(sc.reset)sc.reset(sim,api);else if(sc.cfg)sim.load(sc.cfg());$("spz").textContent="❚❚ Pause";sim.paused=false;api.unpauseUI();readout.last=null;readout()};
+ $("spz").onclick=()=>{sim.paused=!sim.paused;$("spz").textContent=sim.paused?"▶ Play":"❚❚ Pause";if(!sim.paused)api.unpauseUI()};
  $("sspd").oninput=e=>{sim.speed=+e.target.value;$("sspv").textContent=sim.speed+"×"};
  $("stog").onclick=()=>{document.body.classList.toggle("nosim");$("stog").textContent=document.body.classList.contains("nosim")?"Show simulation":"Hide simulation"};
  addEventListener("resize",fit);

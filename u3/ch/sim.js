@@ -86,6 +86,7 @@ class Sim{
  draw(){const x=this.x,r=this.cv.width/W;x.setTransform(r,0,0,r,0,0);if(this.custom){this.custom(x,this.T);return}const cf=this.cfg;if(!cf){x.clearRect(0,0,W,H);return}
   const z=this.z;x.save();if(z>1.001){const cx=Math.min(W-W/(2*z),Math.max(W/(2*z),this.zcc[0])),cy=Math.min(H-H/(2*z),Math.max(H/(2*z),this.zcc[1]));x.translate(W/2,H/2);x.scale(z,z);x.translate(-cx,-cy)}
   cf.regions.forEach((rg,i)=>{const t=i===0?0:this.mems[i-1].y,b=i===this.mems.length?H:this.mems[i].y;x.fillStyle=rg.col;x.fillRect(0,t,W,b-t)});
+  if(cf.under)cf.under(x,this.T,this); /* optional: draw scenery (for example blood cells) behind the molecules */
   cf.regions.forEach((rg,i)=>{const t=i===0?0:this.mems[i-1].y+TH,b=i===this.mems.length?H:this.mems[i].y-TH;x.font="800 15px 'Open Sans',sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillStyle="rgba(36,26,56,.7)";x.fillText(rg.name,12,i===0?18:t+18)});
   this.mems.forEach(m=>this.drawMem(x,m));
   (this.mt||[]).forEach((m,i)=>this.drawMito(x,m,i));

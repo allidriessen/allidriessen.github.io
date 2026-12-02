@@ -54,3 +54,8 @@ table.vt{border-collapse:collapse;width:100%;font-size:16px}.vt td{border:1px so
 .zctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
 .zbtn{font-size:18px;min-height:54px;padding:12px 22px}
 @media(max-width:600px){.jobs{grid-template-columns:1fr}.zsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* paused-at-start message over the simulation, and the pulsing Play button */
+.spov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:rgba(36,26,56,.88);color:#fff;font:700 17px 'Open Sans',sans-serif;line-height:1.4;padding:12px 18px;border-radius:14px;text-align:center;max-width:80%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.spov.go{background:rgba(20,128,63,.92)}
+@keyframes bpulse{0%,100%{box-shadow:0 0 0 0 rgba(20,128,63,.7)}50%{box-shadow:0 0 0 10px rgba(20,128,63,0)}}
+#spz.pulse{background:#14803f;border-color:#14803f;color:#fff;animation:bpulse 1.3s infinite}
