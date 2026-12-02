@@ -36,3 +36,21 @@ select.bl{font-size:16px;min-height:44px}
 .bigpic{font-size:52px;line-height:1;float:right;margin:0 0 6px 12px}
 .stp{font-size:15.5px}
 table.vt{border-collapse:collapse;width:100%;font-size:16px}.vt td{border:1px solid var(--line);padding:8px 10px;vertical-align:middle}
+/* Part 1: Introduction. Amoeba job clips and the body-to-membrane zoom */
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.jobc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.jobc h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:4px}
+.jobc canvas{display:block;width:100%;height:auto;border-radius:10px}
+.jobc p{margin:8px 0 2px;font-size:15.5px;line-height:1.5}
+.jnow{font-size:14px;color:#3a56a8;font-weight:700;min-height:20px}
+.bridge{background:#fff8d6;border:2px solid #e6c84a;border-radius:14px;padding:12px 16px;margin:12px 0}
+.zsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.zs{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13.5px;color:var(--mute);line-height:1.35}
+.zs b{display:block;font-size:15.5px;color:var(--ink)}
+.zs.on{background:var(--teal);border-color:var(--teal);color:#fff}.zs.on b{color:#fff}
+.zs.dn{border-color:var(--ok)}.zs.dn b::before{content:"✓ ";color:var(--ok)}
+#zstage{width:fit-content;max-width:100%;margin:8px auto;border:3px solid var(--line);border-radius:14px;overflow:hidden;line-height:0;background:#fff}
+#zcv{display:block}
+.zctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+.zbtn{font-size:18px;min-height:54px;padding:12px 22px}
+@media(max-width:600px){.jobs{grid-template-columns:1fr}.zsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,28 +1,39 @@
-/* Biology Summary: recap questions, signature and the PDF. */
+/* Biology Part 4: active transport (lab bench). One simple pump scene: pumps ON / OFF. */
 (function(){
 const L=LAB,D=L.D;
-const main=CH.init({id:"p4",q:"What did you learn about how cells stay in balance?",words:["homeo","diff","osm","pas","act"]});
-const REQ=["p4.sort","p4.table","p4.mem","p4.noatp"];
+const CEL="#f9d9e0",BLD="#f6b8c0";
+const REQ=["p4.off","p4.on","p4.atp","p4.sum","p4.why"];
 const done=()=>REQ.every(i=>D.mc[i]&&D.mc[i].d);
-const box=document.createElement("div");box.className="box";box.innerHTML='<h2>Show what you learned</h2><p class="note">Answer every question. If you miss one, read the hint and try again.</p>';main.appendChild(box);
-let sync=()=>{};
-const upd=()=>{if(done()&&!D.done.p4)LAB.finish("p4");sync()};
-L.dnd(box,"p4.sort","1. Match each example to the process. Drag each card into a box, or tap a card and then tap a box.",["Diffusion","Osmosis","Active transport"],['<div class="stp">O₂ moves into the cell</div>','<div class="stp">Water moves toward more solute</div>','<div class="stp">A pump uses ATP to push Na⁺ out</div>'],{names:["O2 moves into the cell","Water moves toward more solute","A pump uses ATP to push Na+ out"]});
-L.cloze(box,"p4.table",`<p>2. Complete the table.</p><table class="vt">${[["Diffusion","more → fewer","No"],["Osmosis (water)","more → fewer","No"],["Active transport (pump)","fewer → more","Yes"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>Moves from {{${["more → fewer","fewer → more"].map(o=>(o===r[1]?"*":"")+o).join("|")}}}</td><td>Uses energy? {{${["Yes","No"].map(o=>(o===r[2]?"*":"")+o).join("|")}}}</td></tr>`).join("")}</table>`,{q:"Complete the table of transport types.",hint:"Passive = downhill, no energy. Active = uphill, uses ATP.",onRight:upd});
-L.choice(box,"p4.mem","3. How does the cell membrane help the cell keep homeostasis?",["It controls what goes in and out of the cell","It lets everything into the cell"],0,{hint:"Remember the gatekeeper from Part 1.",onRight:upd});
-L.choice(box,"p4.noatp","4. What would happen if a cell's pumps ran out of ATP?",["The pumps would stop, and Na⁺ and K⁺ would even out","The pumps would work even faster"],0,{hint:"Think back to Part 3, when you turned the pumps OFF.",onRight:upd});
-/* sign + PDF */
-if(window.BVL&&BVL.selfCheck)BVL.selfCheck(main,"bioch",["The cell membrane and homeostasis (Part 1)","Passive transport (Part 2)","Active transport (Part 3)","How the membrane helps a cell stay stable"]);
-const fin=document.createElement("section");fin.className="box";main.appendChild(fin);
-const b=window.BVL;
-if(!b||!b.user()){fin.innerHTML='<h2>Download your worksheet as a PDF</h2><p>Sign in on the <a href="/rhs/?d=bio">home page</a> to make your PDF. (Your work is not saved until you sign in.)</p>'}
-else{const p=b.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your teacher and period in Profile settings on the home page.");
- fin.innerHTML=`<h2>Download your worksheet as a PDF</h2><div class="say">${L.spkB()}<p>Your PDF has your name, your answers, your pictures, the word bank and your score. You can upload it to Schoology.</p><p><b>Honor statement:</b> I did this work myself.</p></div><p class="note">Sign your name with your finger or Apple Pencil:</p><div id="sigw"></div><p class="fb bad" id="exm" aria-live="polite"></p><button class="wsblue pbtn" id="exb" disabled>⬇ Download my PDF</button>`;
- const m=fin.querySelector("#exm"),btn=fin.querySelector("#exb");
- const sig=b.sigPad(fin.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();L.save();sync()});
- sync=()=>{const ok=!sig.empty()&&!need.length&&done();btn.disabled=!ok;m.className="fb bad";m.textContent=need[0]||(!done()?"Answer every question above to turn on the download button.":sig.empty()?"Sign your name above to turn on the download button.":"")};sync();
- btn.onclick=()=>{btn.disabled=true;D.sig=sig.data();L.saveNow();CH.pdf(m,{});setTimeout(()=>{btn.disabled=false},500)}}
-if(window.BVL&&BVL.mountSavePanel){const sv=document.createElement("div");main.appendChild(sv);BVL.mountSavePanel(sv)}
-const nav=document.createElement("div");nav.className="navrow";nav.innerHTML='<a class="pbtn ghost" href="/bio/u3/ch/p3.html" style="text-decoration:none">← Back to Part 3</a><a class="pbtn" href="/bio/u3/ch.html" style="text-decoration:none">Back to lesson home</a>';main.appendChild(nav);
-setInterval(()=>{if(done()&&!D.done.p4)upd();else sync()},700);
+let reveal=()=>{};const chk=()=>{if(done()){if(!D.done.p4)CH.finishPart("p4");reveal()}};
+const PUMPBTN={label:s=>"Pumps: "+(s.pumpOn?"ON":"OFF"),fn:s=>{s.pumpOn=!s.pumpOn},off:s=>!s.pumpOn};
+const cfg=()=>({regions:[{name:"Inside the cell",col:CEL},{name:"Outside the cell",col:BLD}],
+ mem:[{y:290,prot:[{t:"channel",x:40,f:["na"],cap:90},{t:"channel",x:105,f:["k"],cap:90},{t:"pump",x:190,inside:-1},{t:"channel",x:275,f:["na"],cap:90},{t:"channel",x:340,f:["k"],cap:90},{t:"pump",x:425,inside:-1},{t:"channel",x:510,f:["na"],cap:90},{t:"channel",x:575,f:["k"],cap:90}]}],
+ rule:{},mols:[{k:"na",n:[4,22]},{k:"k",n:[22,5]},{k:"atp",n:[12,0]}],
+ /* the cell keeps making ATP, so the ATP count stays topped up */
+ refill:[{k:"atp",r:0,min:10}],
+ /* used-up ATP (ADP and phosphate) fades away so the picture stays simple */
+ update:(s,dt)=>{s.ps.forEach(p=>{if((p.k==="adp"||p.k==="pi")&&!p.tr){p.age=(p.age||0)+dt;if(p.age>2.2)p.dead=true}})}});
+const SC={nak:{title:"A cell with sodium-potassium pumps",kinds:["na","k","atp"],cols:["Inside","Outside"],cross:false,
+ note:"The orange proteins are pumps. The blue proteins are channels where Na⁺ and K⁺ can leak through. Use the Pumps button to turn the pumps off and on.",
+ cfg,btns:[PUMPBTN],reset:s=>{s.load(cfg())},
+ extra:s=>{const c=s.counts(),na=c.na||[0,0],k=c.k||[0,0];return`<div class="info" style="margin:6px 0">Na⁺: <b>${na[0]}</b> inside, <b>${na[1]}</b> outside. K⁺: <b>${k[0]}</b> inside, <b>${k[1]}</b> outside. Pumps are <b>${s.pumpOn?"ON":"OFF"}</b>.</div>`}}};
+const api=CH.bench({id:"p4",q:"How does a cell move molecules the hard way?",scenes:SC,tabs:[
+ {label:"4A",sub:"Pumps",title:"Pumps use energy",scene:"nak",words:["act","atp","pump","na","k"],build:(h,a)=>{
+  a.fold(h,"Read first",`<p>Sometimes a cell needs to move molecules the <b>hard way</b>: from where there are <b>FEWER</b> to where there are <b>MORE</b>. That is like pushing a ball <b>uphill</b>. It takes <b>energy</b>.</p><p>The cell's energy molecule is <b>ATP</b>. A <b>pump</b> is a protein that uses ATP to move molecules. This is called <b>active transport</b>.</p><p>The <b>sodium-potassium pump</b> pushes sodium (Na⁺) <b>out</b> of the cell and pulls potassium (K⁺) <b>in</b>. This keeps lots of Na⁺ outside and lots of K⁺ inside.</p>`,true);
+  const b=document.createElement("div");h.appendChild(b);
+  L.choice(b,"p4.pred","Prediction: what will happen if the pumps are turned <b>OFF</b>?",["Na⁺ and K⁺ will even out on both sides","Nothing will change"],0,{pred:true,fixed:true});
+  b.appendChild(L.addSpk(Object.assign(document.createElement("div"),{className:"info",innerHTML:"<b>Do this:</b><br>1. Press <b>Pumps: ON</b> to turn the pumps OFF.<br>2. Slide the <b>Speed</b> to 3×.<br>3. Watch the numbers for 30 seconds."})));
+  L.choice(b,"p4.off","1. With the pumps <b>OFF</b>, what happened to Na⁺ and K⁺?",["They evened out on both sides","They stayed the same"],0,{hint:"Look at the inside and outside numbers. Are they getting closer?",onRight:chk});
+  b.appendChild(L.addSpk(Object.assign(document.createElement("div"),{className:"info",innerHTML:"<b>Do this:</b> Press <b>↺ Reset</b>. Now the pumps are ON again. Watch for 30 seconds."})));
+  L.choice(b,"p4.on","2. With the pumps <b>ON</b>, where did most of the Na⁺ stay?",["Outside the cell","Inside the cell"],0,{hint:"The pump pushes Na⁺ out. Check the table.",onRight:()=>{a.shotAuto("pump","Sodium-potassium pump");chk()}});
+  L.choice(b,"p4.atp","3. What does the pump use for energy?",["ATP","Water","Oxygen"],0,{hint:"Look at the word bank: what is the cell's energy molecule?",onRight:chk});
+  L.cloze(b,"p4.sum","<p>4. Active transport moves molecules from {{*fewer|more}} to {{*more|fewer}}. It {{*uses|does not use}} energy (ATP).</p>",{q:"Complete the active transport sentences.",hint:"Active transport is like pushing a ball uphill.",onRight:chk});
+  L.choice(b,"p4.why","5. Why does the cell need its pumps?",["To keep conditions inside the cell steady (homeostasis)","To make the cell bigger"],0,{hint:"What is the big idea of this whole activity?",onRight:chk});
+  a.shotBtn(b,"pump","Sodium-potassium pump");
+  const e=document.createElement("div");e.className="box";e.hidden=true;b.appendChild(e);
+  CH.nav(b,"p4",{hint:"Answer every question to unlock Part 5: Summary."});
+  reveal=()=>{e.hidden=false;e.innerHTML=`<h3 class="sh" style="margin-top:0">✓ Part 4 complete</h3><p>Great work! Press <b>Next</b> to go to Part 5: Summary.</p>`;CH.sync&&CH.sync()};
+  if(done())reveal()}}
+]});
+api.show(0);
 })();
