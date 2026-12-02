@@ -1,11 +1,11 @@
 /* Biology (on-level) Cellular Homeostasis: PDF of the student's work (built from saved data, so it works from any part). */
 (function(){
 const L=LAB,D=L.D,W_=504,pt=L.pt;
-const TITLES={p1:"Part 1: The Cell Membrane",p2:"Part 2: Passive Transport",p3:"Part 3: Active Transport",p4:"Summary"};
-const IMGS={p1:[["mem","My labeled cell membrane"]],
- p2:[["diff","Diffusion: O2 moves from more to less. No energy is used."],["fac","Protein channel: big molecules like glucose get in through a protein door. No energy is used."],["osm","Osmosis: water moves toward the side with more solute. No energy is used."]],
- p3:[["pump","Active transport: the sodium-potassium pump uses ATP to push Na+ out and pull K+ in."]]};
-const ORDER=["p1","p2","p3","p4"];
+const TITLES={p1:"Part 1: Introduction",p2:"Part 2: The Cell Membrane",p3:"Part 3: Passive Transport",p4:"Part 4: Active Transport",p5:"Part 5: Summary"};
+const IMGS={p2:[["mem","My labeled cell membrane"]],
+ p3:[["diff","Diffusion: O2 moves from more to less. No energy is used."],["fac","Protein channel: big molecules like glucose get in through a protein door. No energy is used."],["osm","Osmosis: water moves toward the side with more solute. No energy is used."]],
+ p4:[["pump","Active transport: the sodium-potassium pump uses ATP to push Na+ out and pull K+ in."]]};
+const ORDER=["p1","p2","p3","p4","p5"];
 CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=new Date(),id=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const upto=o.partial?ORDER.indexOf(o.partialId||"p1"):ORDER.length-1,url=location.origin+CH.HOME;
  const banner=t=>{d.gap(8);d.room(70);d.box(54,d.y,W_,22,[58,86,168]);d.y+=4;d.text(t,{size:13,bold:true,color:[255,255,255],x:62,gap:0});d.y+=8};

@@ -4,10 +4,11 @@
 const CH=window.CH=window.CH||{};
 CH.HOME="/bio/u3/ch.html";CH.GID="bio/u3/ch";CH.REL="2026-11-30";CH.EY="Biology · Unit 3";
 CH.PARTS=[
- {id:"p1",u:"/bio/u3/ch/p1.html",t:"Part 1: The Cell Membrane",sub:"Learn what homeostasis means and how the membrane works like a gatekeeper.",c:"#3a56a8"},
- {id:"p2",u:"/bio/u3/ch/p2.html",t:"Part 2: Passive Transport",sub:"Watch molecules move from more to less. No energy needed.",c:"#2f8f83"},
- {id:"p3",u:"/bio/u3/ch/p3.html",t:"Part 3: Active Transport",sub:"See a pump use energy to move molecules the hard way.",c:"#c0762b"},
- {id:"p4",u:"/bio/u3/ch/p4.html",t:"Summary",sub:"Show what you learned and download your PDF.",c:"#7a5bb5"}];
+ {id:"p1",u:"/bio/u3/ch/p1.html",t:"Part 1: Introduction",sub:"Remember the amoeba's jobs. Then zoom into your own body, all the way to a cell membrane.",c:"#b5338a"},
+ {id:"p2",u:"/bio/u3/ch/p2.html",t:"Part 2: The Cell Membrane",sub:"Learn what homeostasis means and how the membrane works like a gatekeeper.",c:"#3a56a8"},
+ {id:"p3",u:"/bio/u3/ch/p3.html",t:"Part 3: Passive Transport",sub:"Watch molecules move from more to less. No energy needed.",c:"#2f8f83"},
+ {id:"p4",u:"/bio/u3/ch/p4.html",t:"Part 4: Active Transport",sub:"See a pump use energy to move molecules the hard way.",c:"#c0762b"},
+ {id:"p5",u:"/bio/u3/ch/p5.html",t:"Part 5: Summary",sub:"Show what you learned and download your PDF.",c:"#7a5bb5"}];
 CH.TITLE="Cellular Homeostasis";
 const TCODE=()=>(window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher";
 CH.teach=()=>!!(window.BVL&&BVL.preview);
@@ -56,11 +57,17 @@ const PIC={
  door:svg('<rect width="48" height="48" rx="8" fill="#fff1d6"/><rect y="28" width="48" height="20" fill="#f9d9e0"/>'+heads(18,"#3a56a8").replace(/<circle cx="(15|24|33)"[^>]*\/>/g,"")+heads(30,"#3a56a8").replace(/<circle cx="(15|24|33)"[^>]*\/>/g,"")+'<rect x="12" y="10" width="10" height="28" rx="4" fill="#6f8fd8" stroke="#38539a" stroke-width="2"/><rect x="26" y="10" width="10" height="28" rx="4" fill="#6f8fd8" stroke="#38539a" stroke-width="2"/><rect x="22" y="11" width="4" height="26" fill="#b4e1ff"/>'),
  pas:svg('<path d="M4 12L44 40" stroke="#6a647a" stroke-width="3"/><circle cx="14" cy="13" r="6" fill="#2f8f83"/><path d="M24 30l10 5" stroke="#2f8f83" stroke-width="3" stroke-linecap="round"/>'),
  act:svg('<path d="M4 40L44 12" stroke="#6a647a" stroke-width="3"/><circle cx="16" cy="25" r="6" fill="#c0762b"/><path d="M33 34l-4 7h5l-3 6" stroke="#e0a000" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 30l5-3" stroke="#c0762b" stroke-width="3" stroke-linecap="round"/>'),
+ amoeba:svg('<path d="M24 6c6 0 7 6 12 6s8 5 6 10-1 8 2 11-3 9-9 7-8 4-13 2-11-1-12-7 2-9-1-13 0-10 6-11 3-5 9-5z" fill="#dbe6f3" stroke="#4f63a0" stroke-width="2.5"/><circle cx="22" cy="24" r="6" fill="#a9b3e0" stroke="#3f4d8f" stroke-width="2"/><circle cx="23" cy="23" r="2" fill="#3f4d8f"/>'),
+ smint:svg('<path d="M10 8h28M38 8q6 0 6 5t-6 5H12q-6 0-6 5t6 5h26q6 0 6 5t-6 5H10" fill="none" stroke="#c96a80" stroke-width="7" stroke-linecap="round"/><path d="M10 8h28M38 8q6 0 6 5t-6 5H12q-6 0-6 5t6 5h26q6 0 6 5t-6 5H10" fill="none" stroke="#f3b0bb" stroke-width="4" stroke-linecap="round"/>'),
+ cell:svg('<rect x="6" y="8" width="17" height="32" rx="4" fill="#f9d9e0" stroke="#bf5a78" stroke-width="2.5"/><rect x="25" y="8" width="17" height="32" rx="4" fill="#f9d9e0" stroke="#bf5a78" stroke-width="2.5"/><ellipse cx="14.5" cy="25" rx="5" ry="6" fill="#bba3e6" stroke="#6d4fb0" stroke-width="1.5"/><ellipse cx="33.5" cy="25" rx="5" ry="6" fill="#bba3e6" stroke="#6d4fb0" stroke-width="1.5"/>'),
  pump:svg('<rect width="48" height="48" rx="8" fill="#f9d9e0"/><rect y="28" width="48" height="20" fill="#f6b8c0"/><rect x="12" y="10" width="24" height="30" rx="7" fill="#e5a24a" stroke="#9a5f0e" stroke-width="2"/><path d="M24 15v20M19 30l5 5 5-5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
 };
 CH.pic=k=>PIC[k]||(window.G&&G.NAMES[k]?`<img alt="" width="44" height="44" src="${G.icon(k,48)}">`:"");
 /* t = word, d = simple meaning, p = picture key */
 CH.WORDS={
+ amoeba:{t:"Amoeba",d:"A tiny living thing made of just one cell. You watched one eat, react, clean up and divide.",p:"amoeba"},
+ cell:{t:"Cell",d:"The smallest living part of a living thing. Your body is made of trillions of cells.",p:"cell"},
+ smint:{t:"Small intestine",d:"The long, folded tube after your stomach. Food molecules go from here into your blood.",p:"smint"},
  homeo:{t:"Homeostasis",d:"Keeping conditions inside a cell (or body) steady, even when things outside change.",p:"homeo"},
  mem:{t:"Cell membrane",d:"The thin layer around every cell. It controls what goes in and what comes out.",p:"mem"},
  bilayer:{t:"Phospholipid bilayer",d:"The two layers of molecules that make up most of the cell membrane.",p:"mem"},
@@ -81,7 +88,7 @@ CH.WORDS={
  h2o:{t:"Water (H₂O)",d:"Water moves into and out of cells by osmosis.",p:"h2o"},
  na:{t:"Sodium (Na⁺)",d:"An ion. The pump pushes it OUT of the cell.",p:"na"},
  k:{t:"Potassium (K⁺)",d:"An ion. The pump pulls it INTO the cell.",p:"k"}};
-CH.WORD_ORDER=["homeo","mem","bilayer","out","ins","selp","door","conc","diff","osm","sol","pas","act","atp","pump","o2","glu","h2o","na","k"];
+CH.WORD_ORDER=["amoeba","cell","smint","homeo","mem","bilayer","out","ins","selp","door","conc","diff","osm","sol","pas","act","atp","pump","o2","glu","h2o","na","k"];
 const card=k=>{const w=CH.WORDS[k];return`<div class="wbc" data-say>${L().spkB()}<div class="wbp">${CH.pic(w.p)}</div><div><b>${w.t}</b><span>${w.d}</span></div></div>`};
 const L=()=>window.LAB;
 /* "Words for this part": open by default, at the top of the page */
