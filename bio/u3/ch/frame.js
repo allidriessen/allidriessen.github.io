@@ -60,6 +60,9 @@ const PIC={
  amoeba:svg('<path d="M24 6c6 0 7 6 12 6s8 5 6 10-1 8 2 11-3 9-9 7-8 4-13 2-11-1-12-7 2-9-1-13 0-10 6-11 3-5 9-5z" fill="#dbe6f3" stroke="#4f63a0" stroke-width="2.5"/><circle cx="22" cy="24" r="6" fill="#a9b3e0" stroke="#3f4d8f" stroke-width="2"/><circle cx="23" cy="23" r="2" fill="#3f4d8f"/>'),
  smint:svg('<path d="M10 8h28M38 8q6 0 6 5t-6 5H12q-6 0-6 5t6 5h26q6 0 6 5t-6 5H10" fill="none" stroke="#c96a80" stroke-width="7" stroke-linecap="round"/><path d="M10 8h28M38 8q6 0 6 5t-6 5H12q-6 0-6 5t6 5h26q6 0 6 5t-6 5H10" fill="none" stroke="#f3b0bb" stroke-width="4" stroke-linecap="round"/>'),
  cell:svg('<rect x="6" y="8" width="17" height="32" rx="4" fill="#f9d9e0" stroke="#bf5a78" stroke-width="2.5"/><rect x="25" y="8" width="17" height="32" rx="4" fill="#f9d9e0" stroke="#bf5a78" stroke-width="2.5"/><ellipse cx="14.5" cy="25" rx="5" ry="6" fill="#bba3e6" stroke="#6d4fb0" stroke-width="1.5"/><ellipse cx="33.5" cy="25" rx="5" ry="6" fill="#bba3e6" stroke="#6d4fb0" stroke-width="1.5"/>'),
+ endo:svg('<rect width="48" height="48" rx="8" fill="#fff1d6"/><rect y="20" width="48" height="28" fill="#f9d9e0"/><path d="M0 20h12q0 18 12 18t12-18h12" fill="none" stroke="#e0a000" stroke-width="4"/><circle cx="24" cy="26" r="6" fill="#e5a24a" stroke="#9a5f0e" stroke-width="1.5"/><path d="M24 4v8M20 9l4 4 4-4" stroke="#241a38" stroke-width="2.5" fill="none"/>'),
+ exo:svg('<rect width="48" height="48" rx="8" fill="#fff1d6"/><rect y="20" width="48" height="28" fill="#f9d9e0"/><path d="M0 20h48" stroke="#e0a000" stroke-width="4"/><circle cx="24" cy="34" r="9" fill="none" stroke="#e0a000" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#e5a24a"/><path d="M24 16V5M20 9l4-4 4 4" stroke="#241a38" stroke-width="2.5" fill="none"/>'),
+ ves:svg('<rect width="48" height="48" rx="8" fill="#f9d9e0"/><circle cx="24" cy="24" r="14" fill="#fff6e0" stroke="#e0a000" stroke-width="4"/><circle cx="24" cy="24" r="6" fill="#e5a24a" stroke="#9a5f0e" stroke-width="1.5"/>'),
  pump:svg('<rect width="48" height="48" rx="8" fill="#f9d9e0"/><rect y="28" width="48" height="20" fill="#f6b8c0"/><rect x="12" y="10" width="24" height="30" rx="7" fill="#e5a24a" stroke="#9a5f0e" stroke-width="2"/><path d="M24 15v20M19 30l5 5 5-5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
 };
 CH.pic=k=>PIC[k]||(window.G&&G.NAMES[k]?`<img alt="" width="44" height="44" src="${G.icon(k,48)}">`:"");
@@ -81,6 +84,9 @@ CH.WORDS={
  sol:{t:"Solute",d:"Stuff dissolved in water, like salt or sugar.",p:"sol"},
  pas:{t:"Passive transport",d:"Moving molecules from more to less. Like rolling downhill: NO energy needed.",p:"pas"},
  act:{t:"Active transport",d:"Moving molecules from less to more. Like pushing uphill: it NEEDS energy.",p:"act"},
+ endo:{t:"Endocytosis",d:"The membrane folds around something big and brings it INTO the cell. (endo = into) Uses energy.",p:"endo"},
+ exo:{t:"Exocytosis",d:"A vesicle joins the membrane and sends something big OUT of the cell. (exo = out) Uses energy.",p:"exo"},
+ ves:{t:"Vesicle",d:"A small bubble made of membrane that carries things inside the cell.",p:"ves"},
  atp:{t:"ATP",d:"The energy molecule the cell uses to do work.",p:"atp"},
  pump:{t:"Pump",d:"A protein in the membrane that uses ATP to push molecules the hard way.",p:"pump"},
  o2:{t:"Oxygen (O₂)",d:"A small molecule cells need. It can slip right through the membrane.",p:"o2"},
@@ -88,7 +94,7 @@ CH.WORDS={
  h2o:{t:"Water (H₂O)",d:"Water moves into and out of cells by osmosis.",p:"h2o"},
  na:{t:"Sodium (Na⁺)",d:"An ion. The pump pushes it OUT of the cell.",p:"na"},
  k:{t:"Potassium (K⁺)",d:"An ion. The pump pulls it INTO the cell.",p:"k"}};
-CH.WORD_ORDER=["amoeba","cell","smint","homeo","mem","bilayer","out","ins","selp","door","conc","diff","osm","sol","pas","act","atp","pump","o2","glu","h2o","na","k"];
+CH.WORD_ORDER=["amoeba","cell","smint","homeo","mem","bilayer","out","ins","selp","door","conc","diff","osm","sol","pas","act","atp","pump","endo","exo","ves","o2","glu","h2o","na","k"];
 const card=k=>{const w=CH.WORDS[k];return`<div class="wbc" data-say>${L().spkB()}<div class="wbp">${CH.pic(w.p)}</div><div><b>${w.t}</b><span>${w.d}</span></div></div>`};
 const L=()=>window.LAB;
 /* "Words for this part": open by default, at the top of the page */
