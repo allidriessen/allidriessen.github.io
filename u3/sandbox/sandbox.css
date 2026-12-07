@@ -1,0 +1,45 @@
+/* Membrane Sandbox (Honors Unit 3). Base styles come from /u3/ch/ch.css. */
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,sans-serif}
+.sbbar{position:sticky;top:0;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line);z-index:30}
+.sbbar a{color:#4a527a;font-weight:700;text-decoration:none;font-size:14px}.sbbar b{font-size:16px}
+.sbwrap{max-width:1320px;margin:0 auto;padding:10px 12px 40px}
+.sbintro{margin:4px 0 10px;font-size:15.5px}
+.sbgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.sbcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sbcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.sbcard h2{margin:0 0 6px;font-size:18px}.sbcard h2 .sub{font-size:14px;font-weight:600;color:#4a527a}
+#cvw{position:relative;line-height:0;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+#sim{display:block;width:100%;touch-action:none}
+#cvw.drop{outline:4px dashed #14803f;outline-offset:-4px}
+#dropmsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(36,26,56,.88);color:#fff;font:700 14px 'Open Sans',sans-serif;line-height:1.3;padding:6px 12px;border-radius:10px;pointer-events:none;white-space:nowrap}
+.sbctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.spd{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.spd input{width:130px}
+.hint{font-size:13.5px;color:#4a527a;margin:4px 0 8px;line-height:1.4}
+.lbl{font-weight:800;font-size:14px;margin:8px 0 4px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:flex;align-items:center;gap:8px;background:#f6f8fe;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700;font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.pchip:hover{border-color:var(--teal)}.pchip canvas{width:46px;height:34px}
+.pghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:grabbing}
+.mols{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 10px 4px 6px;font:700 14px 'Open Sans',sans-serif;cursor:pointer;min-height:44px}
+.mchip img{width:30px;height:30px}.mchip[aria-pressed=true]{border-color:var(--teal);background:#e8eeff;box-shadow:inset 0 0 0 1px var(--teal)}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:12px;overflow:hidden}
+.seg button{background:#fff;color:var(--teal);border:0;padding:8px 16px;font:700 14px 'Open Sans',sans-serif;min-height:40px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--teal)}.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.amt{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px;line-height:1.4}.chk input{width:18px;height:18px;margin-top:2px}
+.leg{display:flex;gap:16px;font-size:13.5px;font-weight:700;color:#4a527a}.leg span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px}.sw.out{background:#c98a1e}.sw.in{background:#c2477a}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.charts .empty{grid-column:1/-1;color:#4a527a;font-size:14px;margin:6px 0}
+.cc{border:1px solid var(--line);border-radius:10px;padding:6px 6px 4px;text-align:center}
+.cc .ch{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:14px}.cc .ch img{width:24px;height:24px}
+.cc .plot{position:relative;height:104px;margin:4px 4px 0;border-bottom:1.5px solid #9aa3c2;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.cc .bw{width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.cc .bw i{display:block;width:100%;border-radius:4px 4px 0 0;transition:height .35s;min-height:0}
+.cc .bw b{font-size:12.5px;line-height:1.2;margin-bottom:2px}
+.cc .bx{display:flex;justify-content:center;gap:2px;font-size:11.5px;color:#4a527a;font-weight:700}.cc .bx span{width:34px}
+.cc .cmp{font-size:12px;font-weight:700;color:var(--ink);margin-top:2px;min-height:16px}
+
+/* one column on iPads and phones: the graphs come right after the simulation */
+@media(max-width:900px){.sbgrid{display:flex;flex-direction:column;align-items:stretch}.sbcol{display:contents}.c-sim{order:1}.c-chart{order:2}.c-prot{order:3}.c-mol{order:4}.c-en{order:5}}
