@@ -1,4 +1,4 @@
-/* Membrane Transport Simulator: Part 2 (passive) + Part 3 (active) scenes in one place, with a zoomed-out start. */
+/* Membrane Transport Simulator: a build-your-own Sandbox (first tab, see sandbox.js) plus the Part 2 (passive) and Part 3 (active) scenes, with a zoomed-out start. */
 (function(){
 const P=window.TR_PASSIVE,A=window.TR_ACTIVE,$=id=>document.getElementById(id);
 /* a short challenge for each scene (review and practice) */
@@ -10,12 +10,15 @@ const TRY={
  nak:"Try this: turn the pump off and watch the Na⁺ and K⁺ counts. Why does the cell need the pump?",
  sglt:"Try this: turn the pump off. What happens to the carriers in the top membrane, and why?",
  ves:"Try this: switch between endocytosis and exocytosis and change the cargo. When does the cell use a vesicle instead of a protein?"};
-const SC={};Object.assign(SC,P,A);
+const SC={box:window.TR_SANDBOX.scene};Object.assign(SC,P,A);
 Object.keys(SC).forEach(k=>{if(TRY[k])SC[k].note=(SC[k].note?SC[k].note+" ":"")+TRY[k]});
 const T=(label,sub,scene)=>({label,sub,title:sub,scene,build:()=>{}});
 const api=CH.bench({id:"p2",q:"",scenes:SC,tabs:[
+ T("Sandbox","Build your own","box"),
  T("Passive","Diffusion","diff"),T("Passive","Facilitated","fac"),T("Passive","Osmosis","osm"),
  T("Active","One pump","pump"),T("Active","Cell with pumps","nak"),T("Active","Glucose uptake","sglt"),T("Active","Vesicles","ves")]});
+/* leaving the Sandbox tab switches its controls off so the other scenes run normally */
+const os=api.show;api.show=j=>{window.TR_SANDBOX.stop();os(j)};
 api.show(0);
 /* ---------- zoomed-out start ---------- */
 const ov=$("zov"),cv=$("zcv"),x=cv.getContext("2d");let W=0,H=0,DPR=1,s=1,zin=false,anim=null;
