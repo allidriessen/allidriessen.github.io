@@ -33,7 +33,16 @@ label{font-size:14px;display:flex;align-items:center;gap:6px}input[type=range]{w
 #qz .fb{margin-top:10px;font-size:15px}
 details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}summary{font-weight:800;cursor:pointer}.gl{font-size:14px;margin:6px 0}
 .note{font-size:12.5px;color:var(--mut);margin-top:8px}
-@media (max-width:640px){#mB,#mDone{grid-template-columns:1fr}}
+#aRows{display:flex;flex-direction:column;gap:10px}.abar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}
+.arow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px;align-items:stretch}
+.agfx{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#f3f7ff}.agfx canvas{display:block;width:100%;aspect-ratio:5/3}
+.agfx b{position:absolute;left:6px;top:6px;background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.aslot{border:2px dashed var(--line);border-radius:12px;padding:4px;display:flex}.aslot.hov{border-color:var(--acc);background:rgba(58,86,168,.14)}
+.acard{flex:1;display:flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 10px 6px 4px;font-size:14px;line-height:1.3;user-select:none;-webkit-user-select:none;cursor:pointer}
+.acard .h{font-size:24px;color:var(--mut);touch-action:none;cursor:grab;padding:10px 8px}.acard.on{outline:3px solid var(--acc)}.acard.src{opacity:.35}
+.acard.ok{background:#2f8f83;border-color:#2f8f83;color:#fff;cursor:default}.acard.ok .h{display:none}.acard.ok{padding-left:10px}
+.acard.bad{background:#f7c9c9;border-color:#c0392b;color:#5a0e0e;animation:sh .4s}.acard.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3);margin:0}
+@media (max-width:640px){#mB,#mDone{grid-template-columns:1fr}.acard{font-size:12.5px}}
 </style></head><body><div class="wrap">
 <p style="margin:0 0 6px"><a href="/u3/home.html" style="color:var(--mut);font-weight:700;text-decoration:none">← Unit 3: Cellular Dynamics</a></p>
 <h1>Cell Communication: How Cells Send and Receive Signals</h1>
@@ -42,7 +51,7 @@ details{background:var(--card);border:2px solid var(--line);border-radius:12px;p
  <div class="seg" role="group" aria-label="Mode"><button id="mL" class="on" type="button">📘 Learn</button><button id="mP" type="button">✏️ Practice</button></div>
 </div>
 <div class="bar" id="scenes"></div>
-<div class="bar" id="sub2" hidden><div class="seg"><button id="pA" class="on" type="button">Label the diagram</button><button id="pB" type="button">Match terms &amp; definitions</button><button id="pC" type="button">Practice questions</button></div><button id="newr" type="button">🔄 New round</button><span id="score"></span></div>
+<div class="bar" id="sub2" hidden><div class="seg"><button id="pA" class="on" type="button">Label the diagram</button><button id="pB" type="button">Match terms &amp; definitions</button><button id="pC" type="button">Practice questions</button><button id="pD" type="button">Match the animations</button></div><button id="newr" type="button">🔄 New round</button><span id="score"></span></div>
 <div id="hint"></div>
 <div id="cwrap"><canvas id="stage" width="900" height="540" aria-label="Cell signaling model"></canvas></div>
 <div class="bar" id="ctl">
@@ -54,6 +63,7 @@ details{background:var(--card);border:2px solid var(--line);border-radius:12px;p
 <div class="legend" id="legend"></div>
 <div class="legend" id="bank" hidden></div>
 <div id="mB" hidden><div id="mBody" style="display:contents"></div></div>
+<div id="aB" hidden><div class="abar"><button id="achk" class="go" type="button">✔ Check answers</button><span class="note" style="margin:0">Drag the ⠿ handle (or tap two boxes) to swap them, so each box sits beside its animation.</span></div><div id="aRows"></div></div>
 <div id="qz" hidden></div>
 <div id="info">Pick a scene above, then tap a part of the picture or a name below to see what it does.</div>
 <details id="gl" open><summary>Key terms</summary><div id="glb"></div></details>
@@ -63,7 +73,7 @@ details{background:var(--card);border:2px solid var(--line);border-radius:12px;p
 <script>if(window.BVL)BVL.guard("u3/comm","2099-01-01")</script>
 <script>
 (function(){
-const $=id=>document.getElementById(id),cv=$("stage"),ctx=cv.getContext("2d");
+const $=id=>document.getElementById(id),cv=$("stage"),ctx0=cv.getContext("2d");let ctx=ctx0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,E=k=>{k=cl(k,0,1);return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2},sm=(a,b,t)=>cl((t-a)/(b-a),0,1);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const BG="#f3f7ff";let DPR=1;
@@ -173,8 +183,8 @@ const TERM=[["Cell signaling","The process by which cells send, receive and resp
 /* ---------- practice ---------- */
 const PR={pins:{},order:[],done:{},mist:0,pickT:null,pinSel:null,flash:{},mB:null,Q:null};
 const PINS=LB.path;
-function score(){let t="";if(SUB==="label"){const n=PINS.length,d=Object.keys(PR.done).length;t=d===n?"🎉 All "+n+" matched! Mistakes: "+PR.mist+". Tap New round to try again.":`Matched ${d} of ${n} · Mistakes: ${PR.mist}`}else if(SUB==="match"&&PR.mB){const a=PR.mB.items.length,d=PR.mB.items.filter(i=>i.ok).length;t=d===a?"🎉 All "+a+" matched! Mistakes: "+PR.mB.mist+". Tap New round to try again.":`Matched ${d} of ${a} · Mistakes: ${PR.mB.mist}`}else if(SUB==="quiz"&&PR.Q){t=PR.Q.i>=PR.Q.items.length?`Finished! Score: ${PR.Q.ok} of ${PR.Q.items.length}`:`Question ${PR.Q.i+1} of ${PR.Q.items.length} · Correct so far: ${PR.Q.ok}`}$("score").textContent=t}
-function newRound(){PR.done={};PR.mist=0;PR.pickT=null;PR.pinSel=null;PR.flash={};PR.pins={};shuf(PINS.map(p=>p.id)).forEach((id,i)=>PR.pins[id]=i+1);PR.order=shuf(PINS.map(p=>p.id));bank();match();quiz();score()}
+function score(){let t="";if(SUB==="label"){const n=PINS.length,d=Object.keys(PR.done).length;t=d===n?"🎉 All "+n+" matched! Mistakes: "+PR.mist+". Tap New round to try again.":`Matched ${d} of ${n} · Mistakes: ${PR.mist}`}else if(SUB==="match"&&PR.mB){const a=PR.mB.items.length,d=PR.mB.items.filter(i=>i.ok).length;t=d===a?"🎉 All "+a+" matched! Mistakes: "+PR.mB.mist+". Tap New round to try again.":`Matched ${d} of ${a} · Mistakes: ${PR.mB.mist}`}else if(SUB==="anim"&&PR.A){const d=Object.keys(PR.A.lock).length;t=d===6?"🎉 All 6 matched! Mistakes: "+PR.A.mist+". Tap New round to try again.":`Matched ${d} of 6 · Mistakes: ${PR.A.mist}`}else if(SUB==="quiz"&&PR.Q){t=PR.Q.i>=PR.Q.items.length?`Finished! Score: ${PR.Q.ok} of ${PR.Q.items.length}`:`Question ${PR.Q.i+1} of ${PR.Q.items.length} · Correct so far: ${PR.Q.ok}`}$("score").textContent=t}
+function newRound(){PR.done={};PR.mist=0;PR.pickT=null;PR.pinSel=null;PR.flash={};PR.pins={};shuf(PINS.map(p=>p.id)).forEach((id,i)=>PR.pins[id]=i+1);PR.order=shuf(PINS.map(p=>p.id));bank();match();quiz();aBuild();score()}
 function bank(){const b=$("bank");b.innerHTML="";PR.order.forEach(id=>{const s=PINS.find(p=>p.id===id),e=document.createElement("button");e.type="button";e.className="chip term"+(PR.done[id]?" ok":"")+(PR.pickT===id?" on":"");e.dataset.id=id;e.textContent=s.n;e.disabled=!!PR.done[id];b.appendChild(e)})}
 function tryPin(pin,term){const ok=pin===term;PR.flash[pin]={t:T,ok};PR.pickT=null;PR.pinSel=null;if(ok){PR.done[pin]=1;const s=PINS.find(p=>p.id===pin);$("info").innerHTML="<b>✔ "+s.n+".</b> "+s.def}else{PR.mist++;$("info").innerHTML="<b>Not quite.</b> Look at what that part of the picture is doing (sending, binding, relaying, or responding) and try again."}bank();score()}
 $("bank").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;const id=b.dataset.id;if(PR.pinSel){tryPin(PR.pinSel,id);return}PR.pickT=PR.pickT===id?null:id;bank()});
@@ -183,6 +193,21 @@ function match(){const el=$("mBody");el.innerHTML="";const ts=shuf(TERM).slice(0
 $("mBody").addEventListener("click",e=>{const b=e.target.closest(".mi");if(!b||b.disabled||!PR.mB)return;const [side,id]=b.dataset.k.split(":"),m=PR.mB,cur=m.pick,all=()=>[...$("mBody").querySelectorAll(".mi")];const setSel=()=>all().forEach(x=>x.classList.toggle("on",!!m.pick&&x.dataset.k===m.pick));
  if(!cur){m.pick=b.dataset.k;setSel();return}const [s0,id0]=cur.split(":");if(s0===side){m.pick=b.dataset.k;setSel();return}
  if(id0===id){m.items.find(i=>i.id===id).ok=true;const dn=$("mDone");["t:","d:"].forEach(pf=>{const x=$("mBody").querySelector('[data-k="'+pf+id+'"]');x.classList.add("ok");x.classList.remove("on");x.disabled=true;dn.appendChild(x)});m.pick=null}else{m.mist++;const a=$("mBody").querySelector('[data-k="'+cur+'"]');[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),600)});m.pick=null;setSel()}score()});
+const AD={path:["Signal pathway","A ligand binds a receptor (reception), relay molecules pass the message inward (transduction), and the cell responds."],auto:["Autocrine signaling","The cell releases a ligand that binds receptors on its own surface, so it signals itself."],direct:["Direct contact signaling","Touching cells share the message through gap junctions or by a ligand on one cell binding a receptor on its neighbor."],para:["Paracrine signaling","A short-range ligand is broken down quickly, so only nearby cells respond."],endo:["Endocrine signaling","Gland cells release hormones into the bloodstream, which carries them to distant target cells."],syn:["Synaptic signaling","A neuron releases neurotransmitters across a tiny gap to the next neuron."]};
+const AK=["path","auto","direct","para","endo","syn"];let ACV=[];
+function aBuild(){const el=$("aRows");el.innerHTML="";ACV=[];let o,k=0;do{o=shuf(AK);k++}while(k<200&&o.some((x,i)=>x===AK[i]));PR.A={lock:{},mist:0,sel:null,just:false};
+ AK.forEach((key,i)=>{const r=document.createElement("div");r.className="arow";const g=document.createElement("div");g.className="agfx";const c=document.createElement("canvas");c.width=300;c.height=180;c.setAttribute("aria-label","Animation "+(i+1));g.appendChild(c);const nb=document.createElement("b");nb.textContent=i+1;g.appendChild(nb);ACV.push([c,key]);
+  const sl=document.createElement("div");sl.className="aslot";const cd=document.createElement("div");cd.className="acard";cd.dataset.k=o[i];cd.innerHTML='<span class="h" aria-hidden="true">⠿</span><span><b></b><br></span>';cd.querySelector("b").textContent=AD[o[i]][0];cd.lastChild.appendChild(document.createTextNode(AD[o[i]][1]));sl.appendChild(cd);r.appendChild(g);r.appendChild(sl);el.appendChild(r)})}
+function aSwap(a,b){const sa=a.parentNode,sb=b.parentNode;if(sa===sb)return;sa.appendChild(b);sb.appendChild(a)}
+function aCheck(){const A=PR.A;if(!A)return;const slots=[...document.querySelectorAll(".aslot")];let bad=0;slots.forEach((sl,i)=>{const cd=sl.firstChild;if(A.lock[cd.dataset.k])return;if(cd.dataset.k===AK[i]){A.lock[cd.dataset.k]=1;cd.classList.remove("on","bad");cd.classList.add("ok")}else{bad++;cd.classList.remove("bad");void cd.offsetWidth;cd.classList.add("bad");setTimeout(()=>cd.classList.remove("bad"),900)}});A.sel=null;document.querySelectorAll(".acard.on").forEach(x=>x.classList.remove("on"));A.mist+=bad;const d=Object.keys(A.lock).length;
+ $("info").innerHTML=d===6?"<b>🎉 All 6 matched!</b> Mistakes: "+A.mist+". Tap New round to shuffle again.":bad?"<b>"+(6-bad)+" of 6 are in the right place so far.</b> Green boxes are locked in. For each pink box, watch its animation: where does the signal start, how far does it travel, and who receives it?":"<b>Nice.</b>";score()}
+$("achk").onclick=aCheck;
+$("aRows").addEventListener("click",e=>{const cd=e.target.closest(".acard"),A=PR.A;if(!cd||!A||A.lock[cd.dataset.k])return;if(A.just)return;if(!A.sel){A.sel=cd;cd.classList.add("on")}else if(A.sel===cd){A.sel=null;cd.classList.remove("on")}else{A.sel.classList.remove("on");aSwap(A.sel,cd);A.sel=null}});
+$("aRows").addEventListener("pointerdown",e=>{const h=e.target.closest(".h");if(!h)return;const cd=h.parentNode,A=PR.A;if(A.lock[cd.dataset.k])return;e.preventDefault();const r=cd.getBoundingClientRect(),gh=cd.cloneNode(true);gh.classList.add("ghost");gh.style.width=r.width+"px";gh.style.left=r.left+"px";gh.style.top=r.top+"px";document.body.appendChild(gh);cd.classList.add("src");const ox=e.clientX-r.left,oy=e.clientY-r.top;let hov=null;
+ const tgt=(x,y)=>{const sl=document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains("aslot"));return sl&&!A.lock[sl.firstChild.dataset.k]&&sl.firstChild!==cd?sl:null};
+ const mv=ev=>{gh.style.left=ev.clientX-ox+"px";gh.style.top=ev.clientY-oy+"px";const t=tgt(ev.clientX,ev.clientY);if(hov&&hov!==t)hov.classList.remove("hov");hov=t;if(t)t.classList.add("hov")};
+ const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);gh.remove();cd.classList.remove("src");if(hov)hov.classList.remove("hov");const t=ev.type==="pointerup"?tgt(ev.clientX,ev.clientY):null;if(t){aSwap(cd,t.firstChild);if(A.sel){A.sel.classList.remove("on");A.sel=null}}A.just=true;setTimeout(()=>A.just=false,80)};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)});
 const TYP=["Autocrine","Paracrine","Endocrine","Direct (contact or gap junction)","Synaptic"];
 const QS=[
 ["A cancer cell makes a growth signal that binds receptors on its own surface and tells it to keep dividing.",TYP,0,"The sending cell and the target cell are the same cell: autocrine signaling."],
@@ -208,6 +233,7 @@ function labels(){const arr=LB[SCENE];if(!arr)return;ctx.textBaseline="alphabeti
 function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;if(!paused)T+=dt*spd;const w=cv.width,s=w/900;ctx.setTransform(s,0,0,s,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,900,540);
  (SC[SCENE]||sPath)(T);if(MODE==="practice"&&SUB!=="label"){}else labels();
  if(SCENE==="path"){const tt=T%15,st=tt<5.2?0:tt<9.9?1:2;[...document.querySelectorAll(".stg")].forEach((b,i)=>b.classList.toggle("on",i===(tt<1.5?-1:tt<6.4?0:tt<10.2?1:2)))}
+ if(MODE==="practice"&&SUB==="anim"){ACV.forEach(([c,k])=>{const w=Math.round(c.clientWidth*DPR);if(!w)return;if(c.width!==w){c.width=w;c.height=Math.round(w*.6)}ctx=c.getContext("2d");ctx.fillText=ctx.strokeText=()=>{};ctx.setTransform(c.width/900,0,0,c.width/900,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,900,540);try{SC[k](T)}catch(_){}});ctx=ctx0}
  requestAnimationFrame(frame)}
 cv.addEventListener("pointerup",e=>{const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*900/b.width,py=(e.clientY-b.top)*540/b.height;const arr=LB[SCENE]||[];
  if(MODE==="practice"&&SUB==="label"){let hit=null;arr.forEach(s=>{if(PR.pins[s.id]&&!PR.done[s.id]&&Math.hypot(px-s.lx,py-(s.ly-8))<22)hit=s.id});if(hit){if(PR.pickT){tryPin(hit,PR.pickT)}else{PR.pinSel=hit;$("info").innerHTML="Now tap the term for <b>pin "+PR.pins[hit]+"</b> in the list below."}}return}
@@ -218,15 +244,15 @@ function buildScenes(){const el=$("scenes");el.innerHTML="";SCN.forEach(([k,n])=
 function buildLegend(){const lg=$("legend");lg.innerHTML="";if(MODE!=="learn"){lg.hidden=true;return}lg.hidden=false;(LB[SCENE]||[]).forEach(s=>{const b=document.createElement("button");b.type="button";b.className="chip"+(sel===s.id?" on":"");b.dataset.k=s.id;b.textContent=s.n;lg.appendChild(b)})}
 $("legend").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)pick(b.dataset.k)});
 function glossary(){const g=$("glb");g.innerHTML="";TERM.forEach(t=>{const d=document.createElement("div");d.className="gl";d.innerHTML="<b>"+t.n+"</b> — "+t.short;g.appendChild(d)})}
-function refresh(){const pr=MODE==="practice",B=pr&&SUB==="match",Q=pr&&SUB==="quiz";if(pr&&SUB==="label"&&SCENE!=="path"){SCENE="path";T=0;mut=false}
- $("sub2").hidden=!pr;$("scenes").hidden=pr;$("cwrap").hidden=B||Q;$("ctl").hidden=B||Q;$("mB").hidden=!B;$("qz").hidden=!Q;$("bank").hidden=!(pr&&SUB==="label");$("pathctl").hidden=!(SCENE==="path");$("lblbtn").hidden=pr;$("mut").hidden=pr;$("mut").classList.toggle("on",mut);$("mut").textContent=mut?"🧬 Receptor mutated (tap to fix)":"🧬 Mutate the receptor";
- $("mL").classList.toggle("on",!pr);$("mP").classList.toggle("on",pr);["A","B","C"].forEach((x,i)=>$("p"+x).classList.toggle("on",SUB===["label","match","quiz"][i]));$("lblbtn").textContent="Labels: "+(labelsOn?"on":"off");$("lblbtn").classList.toggle("on",labelsOn);
+function refresh(){const pr=MODE==="practice",B=pr&&SUB==="match",Q=pr&&SUB==="quiz",A=pr&&SUB==="anim";if(pr&&SUB==="label"&&SCENE!=="path"){SCENE="path";T=0;mut=false}
+ $("sub2").hidden=!pr;$("scenes").hidden=pr;$("cwrap").hidden=B||Q||A;$("ctl").hidden=B||Q||A;$("mB").hidden=!B;$("aB").hidden=!A;$("qz").hidden=!Q;$("bank").hidden=!(pr&&SUB==="label");$("pathctl").hidden=!(SCENE==="path");$("lblbtn").hidden=pr;$("mut").hidden=pr;$("mut").classList.toggle("on",mut);$("mut").textContent=mut?"🧬 Receptor mutated (tap to fix)":"🧬 Mutate the receptor";
+ $("mL").classList.toggle("on",!pr);$("mP").classList.toggle("on",pr);["A","B","C","D"].forEach((x,i)=>$("p"+x).classList.toggle("on",SUB===["label","match","quiz","anim"][i]));$("lblbtn").textContent="Labels: "+(labelsOn?"on":"off");$("lblbtn").classList.toggle("on",labelsOn);
  [...$("scenes").children].forEach(b=>b.classList.toggle("on",b.dataset.k===SCENE));buildLegend();$("gl").hidden=pr;
- $("hint").textContent=!pr?"Choose a scene, tap parts of the picture or the names below, and press Replay to watch again.":SUB==="label"?"Tap a term below, then tap the numbered pin it belongs to (or tap a pin first, then the term).":SUB==="match"?"Tap a term, then tap its definition. Matches move to the top, side by side.":"Read each situation and choose the best answer.";
- if(pr)$("info").innerHTML=SUB==="label"?"Pick a term, then the pin it names.":SUB==="match"?"Pick a term on the left, then its definition on the right.":"Answer the question; you will see an explanation each time."}
+ $("hint").textContent=!pr?"Choose a scene, tap parts of the picture or the names below, and press Replay to watch again.":SUB==="label"?"Tap a term below, then tap the numbered pin it belongs to (or tap a pin first, then the term).":SUB==="match"?"Tap a term, then tap its definition. Matches move to the top, side by side.":SUB==="anim"?"Match each animation (left) with the box that names and describes it (right). Drag the ⠿ handle to swap boxes, then press Check answers.":"Read each situation and choose the best answer.";
+ if(pr)$("info").innerHTML=SUB==="label"?"Pick a term, then the pin it names.":SUB==="match"?"Pick a term on the left, then its definition on the right.":SUB==="anim"?"Watch each animation carefully, rearrange the boxes, then press Check answers.":"Answer the question; you will see an explanation each time."}
 $("mL").onclick=()=>{MODE="learn";refresh();$("info").textContent=SINFO[SCENE]};
 $("mP").onclick=()=>{MODE="practice";mut=false;newRound();refresh()};
-$("pA").onclick=()=>{SUB="label";newRound();refresh()};$("pB").onclick=()=>{SUB="match";newRound();refresh()};$("pC").onclick=()=>{SUB="quiz";newRound();refresh()};
+$("pA").onclick=()=>{SUB="label";newRound();refresh()};$("pB").onclick=()=>{SUB="match";newRound();refresh()};$("pC").onclick=()=>{SUB="quiz";newRound();refresh()};$("pD").onclick=()=>{SUB="anim";newRound();refresh()};
 $("newr").onclick=()=>{newRound();refresh()};$("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"▶ Play":"❚❚ Pause"};$("rp").onclick=()=>{T=0;paused=false;$("pz").textContent="❚❚ Pause"};
 $("spd").oninput=e=>{spd=+e.target.value;$("spv").textContent=spd+"×"};$("lblbtn").onclick=()=>{labelsOn=!labelsOn;refresh()};
 $("mut").onclick=()=>{mut=!mut;T=0;paused=false;$("pz").textContent="❚❚ Pause";refresh()};
