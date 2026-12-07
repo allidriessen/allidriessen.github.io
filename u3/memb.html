@@ -39,7 +39,7 @@ details{background:var(--card);border:2px solid var(--line);border-radius:12px;p
 <p class="sub">Start with the whole cell, then zoom in on the phospholipid bilayer and the proteins embedded in it. Turn on <b>Level 1</b> and <b>Level 2</b> to add concepts, then switch to <b>Practice</b>.</p>
 <div class="bar">
  <div class="seg" role="group" aria-label="Mode"><button id="mL" class="on" type="button">📘 Learn</button><button id="mP" type="button">✏️ Practice</button></div>
- <div class="seg" role="group" aria-label="Concept levels"><button id="l1" class="on" type="button" title="Phospholipids, channel, carrier and enzyme proteins">Level 1 concepts</button><button id="l2" type="button" title="Adds glycoproteins, receptor proteins and junction proteins">Level 2 concepts</button></div>
+ <div class="seg" role="group" aria-label="Concept levels"><button id="l1" class="on" type="button" title="Phospholipids, channel, carrier, enzyme and pump proteins">Level 1 concepts</button><button id="l2" type="button" title="Adds glycoproteins, receptor proteins and junction proteins">Level 2 concepts</button></div>
  <button id="zoom" type="button" class="go">🔍 Zoom in on the membrane</button>
 </div>
 <div class="bar" id="sub2" hidden><div class="seg"><button id="pA" class="on" type="button">Label the structures</button><button id="pB" type="button">Match terms &amp; definitions</button></div><button id="newr" type="button">🔄 New round</button><span id="score"></span></div>
@@ -66,11 +66,12 @@ details{background:var(--card);border:2px solid var(--line);border-radius:12px;p
 const cv=document.getElementById("stage"),ctx=cv.getContext("2d"),$=id=>document.getElementById(id);
 const TYPES=[
  {k:"channel",lv:1,n:"Channel protein",c:"#3a56a8",t:"A tunnel through the membrane. Small ions and water can pass through, going from more to less (passive transport)."},
- {k:"carrier",lv:1,n:"Carrier (transport) protein",c:"#2f8f83",t:"Binds a molecule such as glucose, changes shape, and carries it across. Some carriers (pumps) use ATP."},
+ {k:"carrier",lv:1,n:"Carrier (transport) protein",c:"#2f8f83",t:"Binds a molecule such as glucose, changes shape, and carries it across from more to less. No energy is needed."},
  {k:"enzyme",lv:1,n:"Enzyme",c:"#c0762b",t:"A membrane enzyme speeds up a chemical reaction at the membrane. Its active site fits one specific substrate."},
  {k:"receptor",lv:2,n:"Receptor protein",c:"#8a4fa8",t:"Catches signals such as hormones. The signal fits the receptor, which tells the cell to respond."},
- {k:"glyco",lv:2,n:"Glycoprotein (ID tag)",c:"#c0394f",t:"A protein with a sugar chain on the outside. The chain works like a name tag so cells can recognize each other."}];
-const lg=$("legend");TYPES.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.k=t.k;b.innerHTML=`<i style="background:${t.c}"></i>${t.n}`;lg.appendChild(b)});
+ {k:"glyco",lv:2,n:"Glycoprotein (ID tag)",c:"#c0394f",t:"A protein with a sugar chain on the outside. The chain works like a name tag so cells can recognize each other."},
+ {k:"pump",lv:1,n:"Pump",c:"#b5338a",t:"Uses energy from ATP to move ions across the membrane, even from where there are fewer to where there are more (active transport)."}];
+const lg=$("legend");TYPES.slice().sort((a,b)=>a.lv-b.lv).forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.k=t.k;b.innerHTML=`<i style="background:${t.c}"></i>${t.n}`;lg.appendChild(b)});
 let W=900,H=560,R=205,DPR=1;
 function fit(){DPR=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth||900,h=Math.round(w*(H/W));cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);cv.style.height=h+"px";R=Math.min(w*0.34,h*0.4)}
 /* ---------- build lipids (Fibonacci sphere) ---------- */
@@ -149,6 +150,7 @@ function drawProtein(p,g,vis,cx,cy){const w=R*p.w,base=p.type.c,hot=hiType&&hiTy
  if(p.type.k==="channel"){ctx.strokeStyle="#0c1630";ctx.lineWidth=w*.55;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ix,iy);ctx.stroke();ctx.strokeStyle="#bfe3ff";ctx.lineWidth=w*.3;ctx.stroke()}
  if(p.type.k==="carrier"){ctx.fillStyle=shade(base,-.5);ctx.beginPath();ctx.arc(ox,oy,w*.55,0,6.3);ctx.fill()}
  if(p.type.k==="enzyme"){ctx.strokeStyle=shade(base,-.55);ctx.lineWidth=w*.5;ctx.beginPath();ctx.arc(ox,oy,w*.6,0,6.3);ctx.stroke();ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(ox,oy,w*.32,0,6.3);ctx.fill()}
+ if(p.type.k==="pump"){/* a small ion (+) on the outside end and an ATP dot on the inside end */ctx.fillStyle="#ffd9e2";ctx.strokeStyle="#9b1c2e";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox,oy,w*.55,0,6.3);ctx.fill();ctx.stroke();ctx.fillStyle="#ffd34d";ctx.beginPath();ctx.arc(ix,iy,w*.45,0,6.3);ctx.fill()}
  if(p.type.k==="receptor"){ctx.fillStyle=base;ctx.strokeStyle=shade(base,-.45);ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,w*1.25,0,6.3);ctx.fill();ctx.stroke();ctx.fillStyle="#ead2f7";ctx.beginPath();ctx.arc(ox,oy,w*.5,0,6.3);ctx.fill()}
  ctx.globalAlpha=1}
 function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;
@@ -176,9 +178,9 @@ if(zz>0)draw2D(w,h,T2,cl((zz-.3)/.5,0,1));
 const ZM={p:0,dir:0,z:0},LV={1:true,2:false};let MODE="learn",SUB="label",sel2=null,nbA=0,T2=0,labelsOn=true;
 const easeIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const YO=392,YI=460,YO2=272,YI2=204,TLL=34,ECC="#e4f1ff",CYC="#fbe3e8",JC="#7d8f2a";
-const X={channel:150,carrier:270,enzyme:390,glyco:510,receptor:625,gap:735,tight:845};
-const HW={channel:40,carrier:44,enzyme:40,glyco:28,receptor:36,gap:34,tight:30};
-const COLS={channel:"#3a56a8",carrier:"#2f8f83",enzyme:"#c0762b",glyco:"#c0394f",receptor:"#8a4fa8",gap:JC,tight:"#5f6f1d"};
+const X={channel:150,carrier:270,enzyme:390,pump:510,glyco:600,receptor:690,gap:775,tight:858};
+const HW={channel:40,carrier:44,enzyme:40,pump:44,glyco:28,receptor:36,gap:34,tight:30};
+const COLS={channel:"#3a56a8",carrier:"#2f8f83",enzyme:"#c0762b",pump:"#b5338a",glyco:"#c0394f",receptor:"#8a4fa8",gap:JC,tight:"#5f6f1d"};
 const pr=(id,lv,n,bb,def,short)=>({id,lv,n,x:X[id],lx:X[id],ly:498,ax:X[id],ay:474,bb:bb||[X[id]-42,372,84,106],def,short,mk:true});
 const S=[
  {id:"ecf",lv:1,n:"Extracellular fluid",lx:14,ly:330,al:"left",bb:"ecf",mk:true,def:"The watery fluid outside the cell. It is polar, so it attracts the hydrophilic heads of the phospholipids and carries ions, nutrients and signal molecules.",short:"The watery fluid outside the cell."},
@@ -188,18 +190,22 @@ const S=[
  {id:"lipid",lv:1,n:"Phospholipid",lx:564,ly:552,ax:564,ay:416,bb:[548,380,32,86],mk:true,def:"One molecule with a hydrophilic (water-loving) head and two hydrophobic (water-fearing) tails. Having both is called amphipathic. The membrane is built from millions of them.",short:"A molecule with one hydrophilic head and two hydrophobic tails."},
  {id:"bilayer",lv:1,n:"Phospholipid bilayer",lx:8,ly:500,al:"left",two:["Phospholipid","bilayer"],px:20,py:488,ax:null,bb:[0,380,40,90],mk:true,def:"Two layers of phospholipids with the tails pointing inward and the heads pointing outward. It forms on its own in water and is the basic structure of the membrane. It is fluid: the lipids drift sideways past each other.",short:"Two layers of phospholipids, tails inside and heads outside; the basic structure of the membrane."},
  pr("channel",1,"Channel protein",null,"A tunnel through the membrane lined with polar amino acids. A specific ion or water molecule can pass through, moving down its concentration gradient. No energy is needed (passive transport).","A protein tunnel that lets specific ions or water cross by passive transport."),
- pr("carrier",1,"Carrier protein",null,"Binds one specific molecule (such as glucose), changes shape, and releases it on the other side. Carriers can do facilitated diffusion (no energy) or, if they are pumps, active transport using ATP.","A protein that binds a specific molecule, changes shape, and moves it across."),
- pr("enzyme",1,"Enzyme",[348,344,84,134],"Speeds up a chemical reaction at the membrane. Its active site has a shape that fits only one substrate, so each enzyme is specific. The enzyme is not used up and can work again.","A protein whose active site fits one substrate and speeds up one reaction."),
- pr("glyco",2,"Glycoprotein",[468,318,84,160],"A protein with a short carbohydrate (sugar) chain on the outside surface. The chains act like ID tags so cells can recognize each other, for example the immune system telling your own cells from invaders, and blood type markers.","A protein with a sugar chain; an ID tag used in cell recognition."),
- pr("receptor",2,"Receptor protein",[585,338,80,140],"Has a binding site on the outside that fits a specific signal molecule (ligand), such as a hormone. Binding changes the receptor's shape and triggers a response inside the cell. The ligand does not need to enter the cell.","A protein with a binding site that fits one signal molecule and starts a response in the cell."),
- pr("gap",2,"Gap junction",[695,192,80,284],"A junction protein: channels in two neighboring cells line up to form a pore. Ions and small molecules pass directly from one cell's cytoplasm to the next, so the cells can coordinate (for example, heart muscle cells).","Junction proteins that form a pore joining the cytoplasm of two cells."),
- pr("tight",2,"Tight junction",[805,192,80,284],"A junction protein: proteins in neighboring cells fuse to seal the space between them, so fluid cannot leak between the cells. They line the intestine and other tissues that must control what gets through.","Junction proteins that seal the space between neighboring cells."),
+ pr("carrier",1,"Carrier protein",null,"Binds one specific molecule (such as glucose), changes shape, and releases it on the other side. The molecule moves from more to less, so no energy is needed (facilitated diffusion).","A protein that binds a specific molecule, changes shape, and moves it across."),
+ pr("enzyme",1,"Enzyme",[X.enzyme-42,344,84,134],"Speeds up a chemical reaction at the membrane. Its active site has a shape that fits only one substrate, so each enzyme is specific. The enzyme is not used up and can work again.","A protein whose active site fits one substrate and speeds up one reaction."),
+ pr("pump",1,"Pump",[X.pump-46,372,92,124],"A protein that uses energy from ATP to move ions across the membrane. An ion binds on the inside of the cell, then ATP attaches on the inside. ATP gives up a phosphate, the pump changes shape, and the ion is pushed out of the cell. Then ADP and the phosphate (P) let go so the pump can start again. This can move ions from where there are fewer to where there are more (active transport).","A protein that uses energy from ATP to move ions across the membrane (active transport)."),
+ pr("glyco",2,"Glycoprotein",[X.glyco-42,318,84,160],"A protein with a short carbohydrate (sugar) chain on the outside surface. The chains act like ID tags so cells can recognize each other, for example the immune system telling your own cells from invaders, and blood type markers.","A protein with a sugar chain; an ID tag used in cell recognition."),
+ pr("receptor",2,"Receptor protein",[X.receptor-40,338,80,140],"Has a binding site on the outside that fits a specific signal molecule (ligand), such as a hormone. Binding changes the receptor's shape and triggers a response inside the cell. The ligand does not need to enter the cell.","A protein with a binding site that fits one signal molecule and starts a response in the cell."),
+ pr("gap",2,"Gap junction",[X.gap-40,192,80,284],"A junction protein: channels in two neighboring cells line up to form a pore. Ions and small molecules pass directly from one cell's cytoplasm to the next, so the cells can coordinate (for example, heart muscle cells).","Junction proteins that form a pore joining the cytoplasm of two cells."),
+ pr("tight",2,"Tight junction",[X.tight-40,192,80,284],"A junction protein: proteins in neighboring cells fuse to seal the space between them, so fluid cannot leak between the cells. They line the intestine and other tissues that must control what gets through.","Junction proteins that seal the space between neighboring cells."),
 ];
 const TERMX=[
  {id:"selperm",lv:1,n:"Selective permeability",short:"Letting some substances cross the membrane easily while others cross slowly or not at all."},
  {id:"fluid",lv:1,n:"Fluid mosaic model",short:"A model of a flexible lipid bilayer in which a mosaic of proteins drifts around."},
  {id:"ligand",lv:2,n:"Ligand",short:"A signal molecule, such as a hormone, whose shape fits one specific receptor."},
  {id:"recog",lv:2,n:"Cell recognition",short:"Cells identifying one another by the carbohydrate tags on their surface."}];
+const byId0=id=>S.find(s=>s.id===id);byId0("receptor").two=["Receptor","protein"];byId0("gap").two=["Gap","junction"];byId0("tight").two=["Tight","junction"];
+/* the pump label sits a little to the left so the ATP can dock under the pump */
+Object.assign(byId0("pump"),{lx:X.pump-26,ax:X.pump-26});
 S.forEach(s=>{if(s.px==null){s.px=s.al==="left"?s.lx+11:s.lx;s.py=s.ly-8}});
 const shY=()=>-(110+60*nbA),act=s=>LV[s.lv],actS=()=>S.filter(act),terms=()=>actS().map(s=>({id:s.id,n:s.n,short:s.short,mk:true})).concat(TERMX.filter(act).map(s=>({id:s.id,n:s.n,short:s.short,mk:false})));
 const byId=id=>S.find(s=>s.id===id);
@@ -228,6 +234,26 @@ function dEnzyme(t){const x=X.enzyme,ph=t%9,E=easeIO;body(x-34,384,68,90,COLS.en
  if(ph<2.5){const e=E(ph/2.5);ox=x+(1-e)*70;oy=lerp(290,362,e);rot=(1-e)*.9}else if(ph<3.5){pulse=1-.04*Math.sin((ph-2.5)*Math.PI)}else if(ph<4.5){split=(ph-3.5)*14}else if(ph<7){split=14+(ph-4.5)*6;const k=(ph-4.5)/2.5;oy=362-k*70;a=1-k}else a=0;
  if(a>0){ctx.save();ctx.globalAlpha*=a;const lx=ox-split,rx=ox+split,lc=ph>=3.5?"#ff8a3d":"#ffd34d";
   poly(LH,lx,oy,rot,pulse);ctx.fillStyle=lc;ctx.fill();ctx.strokeStyle="#8a5a00";ctx.lineWidth=1.8;ctx.stroke();poly(RH,rx,oy,rot,pulse);ctx.fillStyle="#ffd34d";ctx.fill();ctx.stroke();ctx.restore()}}
+/* pump: an ion (+) binds on the inside, ATP attaches on the inside, the pump flips and pushes the ion out, then ADP + P let go */
+function nucleo(x,y,n,a){ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle="#7a5a12";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+6,y);ctx.lineTo(x+8+n*10,y);ctx.stroke();
+ for(let i=0;i<n;i++)ball(x+14+i*10,y,4.6,"#ffd34d","#8a5a00");poly([[0,-7.5],[7,-2.3],[4.4,6],[-4.4,6],[-7,-2.3]],x,y,0,1);ctx.fillStyle="#7fa8e8";ctx.fill();ctx.strokeStyle="#2c4f9a";ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
+function ion(x,y,a){ctx.save();ctx.globalAlpha*=a;ball(x,y,9,"#ff8a9a","#9b1c2e");ctx.strokeStyle="#fff";ctx.lineWidth=2.6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x-4.5,y);ctx.lineTo(x+4.5,y);ctx.moveTo(x,y-4.5);ctx.lineTo(x,y+4.5);ctx.stroke();ctx.restore()}
+function tag(t,x,y,a){ctx.save();ctx.globalAlpha*=a;ctx.font="800 11px 'Open Sans',system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(255,255,255,.95)";ctx.strokeText(t,x,y);ctx.fillStyle="#5a3a00";ctx.fillText(t,x,y);ctx.restore()}
+function dPump(t){const x=X.pump,ph=t%9,E=easeIO;
+ const nb=ph<3.2?1:ph<3.8?1-(ph-3.2)/.6:ph<6.2?0:ph<6.8?(ph-6.2)/.6:1,nt=ph<3.2?0:ph<3.8?(ph-3.2)/.6:ph<5.4?1:ph<6?1-(ph-5.4)/.6:0;
+ body(x-40,378,80,96,COLS.pump,12);
+ if(nt>0){ctx.fillStyle=ECC;ctx.beginPath();ctx.moveTo(x-20*nt,378);ctx.lineTo(x+20*nt,378);ctx.lineTo(x,378+44*nt);ctx.closePath();ctx.fill()}
+ if(nb>0){ctx.fillStyle=CYC;ctx.beginPath();ctx.moveTo(x-20*nb,474);ctx.lineTo(x+20*nb,474);ctx.lineTo(x,474-44*nb);ctx.closePath();ctx.fill()}
+ /* the ion */
+ let ix,iy,ia=1;if(ph<1.6){const e=E(ph/1.6);ix=lerp(x-62,x,e);iy=lerp(548,450,e)}else if(ph<3.3){ix=x;iy=450}else if(ph<4){ix=x;iy=lerp(450,404,E((ph-3.3)/.7))}else if(ph<5.6){const k=(ph-4)/1.6;ix=x+E(k)*34;iy=lerp(404,316,E(k));ia=1-k*.5}else if(ph<6.4){ix=x+34;iy=316;ia=.5*(1-(ph-5.6)/.8)}else ia=0;
+ if(ia>0)ion(ix,iy,ia);
+ /* ATP docks on the inside; it splits into ADP + P, which let go after the ion is out */
+ const dx=x+4,dy=481;
+ if(ph>=.8&&ph<3.2){const e=E(cl((ph-.8)/1.4,0,1));const ax=lerp(x+96,dx,e),ay=lerp(548,dy,e);nucleo(ax,ay,3,1);tag("ATP",ax+22,ay+19,1)}
+ else if(ph>=3.2&&ph<7.6){const k=ph<5.8?0:E((ph-5.8)/1.8),a=1-k;
+  nucleo(dx+k*40,dy+k*70,2,a);tag("ADP",dx+17+k*40,dy+19+k*70,a);
+  const px=dx+34+k*30,py=dy+k*50;ctx.save();ctx.globalAlpha*=a;ball(px,py,4.6,"#ffd34d","#8a5a00");ctx.restore();tag("P",px,py+(ph<5.8?-9:16),a);
+  if(ph<3.8){const g=(ph-3.2)/.6;ctx.save();ctx.globalAlpha*=1-g;ctx.strokeStyle="#ffcf3f";ctx.lineWidth=3;ctx.beginPath();ctx.arc(dx+29,dy,6+g*16,0,6.3);ctx.stroke();ctx.restore()}}}
 function dGlyco(t){const x=X.glyco,sw=Math.sin(t*1.5)*3;body(x-18,380,36,94,COLS.glyco,9);ctx.strokeStyle="#7a2433";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x,382);ctx.lineTo(x,350);ctx.stroke();
  const br=[[-20+sw,328],[20+sw,328],[sw*.6,320]];ctx.lineWidth=3;ctx.beginPath();br.forEach(b=>{ctx.moveTo(x,350);ctx.lineTo(x+b[0],b[1])});ctx.stroke();
  [[0,350],...br.map(b=>[b[0],b[1]-0])].forEach((b,i)=>{ball(x+b[0],b[1],i?6.5:5.5,"#f6b8c2","#7a2433")});
@@ -242,7 +268,7 @@ function dGap(t){const x=X.gap;ctx.fillStyle=JC;body(x-26,382,52,92,JC,9);body(x
 function dTight(t){const x=X.tight;body(x-26,382,52,92,"#5f6f1d",9);body(x-26,194,52,92,"#7d8f2a",9);ctx.fillStyle="#5f6f1d";ctx.fillRect(x-24,276,24,112);ctx.fillStyle="#7d8f2a";ctx.fillRect(x,276,24,112);
  ctx.strokeStyle="#2a3208";ctx.lineWidth=2;ctx.beginPath();for(let y=276,i=0;y<388;y+=8,i++){ctx.lineTo(x+(i%2?5:-5),y)}ctx.stroke();
  for(let i=0;i<3;i++){const xx=x-24-14-Math.abs(Math.sin(t*1.6+i*1.4))*34,yy=296+i*28;ball(xx,yy,5,"#6aa1ff","#1f3d86")}}
-const DRAW={channel:dChannel,carrier:dCarrier,enzyme:dEnzyme,glyco:dGlyco,receptor:dReceptor,gap:dGap,tight:dTight};
+const DRAW={channel:dChannel,carrier:dCarrier,enzyme:dEnzyme,pump:dPump,glyco:dGlyco,receptor:dReceptor,gap:dGap,tight:dTight};
 /* ---- pins, labels, practice state ---- */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const PR={map:{},order:[],done:{},mistakes:0,pickT:null,flash:{},mB:null};
@@ -301,7 +327,7 @@ cv.addEventListener("pointermove",e=>{if(ZM.z<.5)e.stopImmediatePropagation()},f
 const _bankClick=$("bank");_bankClick.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;if(PR.pinSel&&PR.pickT===b.dataset.id){const p=PR.pinSel;PR.pinSel=null;tryMatch(p,b.dataset.id)}});
 /* ---- legend / glossary / modes ---- */
 function buildLegend(){const lg2=$("legend");lg2.innerHTML="";if(MODE==="practice"){lg2.hidden=true;return}lg2.hidden=false;
- if(ZM.dir<1&&ZM.z<.5){TYPES.filter(t=>LV[t.lv]).forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.k=t.k;b.innerHTML=`<i style="background:${t.c}"></i>${t.n}`;lg2.appendChild(b)})}
+ if(ZM.dir<1&&ZM.z<.5){TYPES.filter(t=>LV[t.lv]).sort((a,b)=>a.lv-b.lv).forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.k=t.k;b.innerHTML=`<i style="background:${t.c}"></i>${t.n}`;lg2.appendChild(b)})}
  else{actS().forEach(s=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.k=s.id;b.innerHTML=`<i style="background:${COLS[s.id]||"#f4b73c"}"></i>${s.n}`;lg2.appendChild(b)})}}
 $("legend").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;if(ZM.dir<1&&ZM.z<.5){hiType=hiType===k?null:k;sel=null;[...$("legend").children].forEach(c=>c.classList.toggle("on",c.dataset.k===hiType));if(hiType)info(TYPES.find(t=>t.k===k));else $("info").textContent="Tap a protein (or a color above) to see what it does."}else{showInfo(k)}});
 function glossary(){const g=$("glb");g.innerHTML="";terms().forEach(t=>{const d=document.createElement("div");d.className="gl";d.innerHTML="<b>"+t.n+"</b> — "+t.short;g.appendChild(d)});$("gl").hidden=MODE!=="learn"||!terms().length}
