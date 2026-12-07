@@ -57,19 +57,38 @@ A.cell=st=>{const W=360,H=240,cx=180,cy=120;let s="";
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A cell in this phase">${s}</svg>`};
 
 /* ---------- body -> colon lining -> crypt zoom levels (viewBox 0 0 420 460) ---------- */
-A.body=()=>`<rect width="420" height="460" fill="#eef4fb"/>
-<circle cx="210" cy="62" r="40" fill="#f3d2b8" stroke="#a9765a" stroke-width="3"/>
-<path d="M135,118 Q210,96 285,118 L300,330 Q210,350 120,330 Z" fill="#f3d2b8" stroke="#a9765a" stroke-width="3"/>
-<path d="M135,125 L95,260 M285,125 L325,260" stroke="#a9765a" stroke-width="22" stroke-linecap="round"/>
-<path d="M150,330 L150,440 M270,330 L270,440" stroke="#a9765a" stroke-width="30" stroke-linecap="round"/>
-<path d="M200,124 Q195,150 205,160 Q240,170 225,190" fill="none" stroke="#e0a6a0" stroke-width="10" stroke-linecap="round"/>
-<path d="M178,212 q14,-14 28,0 t28,0 t28,0 M178,232 q14,14 28,0 t28,0 t28,0 M178,252 q14,-14 28,0 t28,0 t28,0" fill="none" stroke="#f0b8bf" stroke-width="9" stroke-linecap="round"/>
-<path d="M160,300 L160,200 Q160,180 180,180 L250,180 Q262,180 262,200 L262,300 Q262,312 240,316" fill="none" stroke="#b44a5c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" class="colon"/>
-<path d="M160,300 L160,200 Q160,180 180,180 L250,180 Q262,180 262,200 L262,300 Q262,312 240,316" fill="none" stroke="#e98fa0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="160" cy="250" r="34" fill="none" stroke="#f5b700" stroke-width="5" stroke-dasharray="7 5"/>
-<rect x="250" y="388" width="160" height="58" rx="12" fill="#fff" stroke="#b44a5c" stroke-width="2"/>
-<text x="330" y="412" text-anchor="middle" font-size="15" font-weight="800" fill="#7a2c3b">Colon</text><text x="330" y="432" text-anchor="middle" font-size="13" fill="#7a2c3b">(large intestine)</text>
-<line x1="262" y1="388" x2="262" y2="320" stroke="#b44a5c" stroke-width="2"/>`;
+A.body=()=>{
+ const SK="#c89f7a",SKL="#8a6446";
+ const lbl=(x,y,t,tx,ty,anchor)=>`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#1c2140" stroke-width="1.6"/><circle cx="${tx}" cy="${ty}" r="2.6" fill="#1c2140"/><text x="${anchor==="end"?x-4:x+4}" y="${y+4}" font-size="13" font-weight="700" fill="#1c2140" text-anchor="${anchor||"start"}">${t}</text>`;
+ let s=`<rect width="420" height="460" fill="#eef4fb"/>`;
+ /* arms (behind the torso) */
+ s+=`<path d="M128,124 Q100,128 94,170 L84,460 L122,460 L134,214 Z" fill="${SK}" stroke="${SKL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ s+=`<path d="M292,124 Q320,128 326,170 L336,460 L298,460 L286,214 Z" fill="${SK}" stroke="${SKL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ /* torso + neck + upper legs as one shape */
+ s+=`<path d="M194,80 L194,104 Q160,110 128,124 Q136,170 140,214 Q146,268 146,318 Q140,370 138,460 L204,460 L210,436 L216,460 L282,460 Q280,370 274,318 Q274,268 280,214 Q284,170 292,124 Q260,110 226,104 L226,80 Z" fill="${SK}" stroke="${SKL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ /* head */
+ s+=`<ellipse cx="210" cy="50" rx="31" ry="38" fill="${SK}" stroke="${SKL}" stroke-width="2.5"/>`;
+ /* esophagus */
+ s+=`<path d="M210,96 L212,150 Q214,186 228,206" fill="none" stroke="#a85a66" stroke-width="9" stroke-linecap="round"/><path d="M210,96 L212,150 Q214,186 228,206" fill="none" stroke="#eaa4ad" stroke-width="5" stroke-linecap="round"/>`;
+ /* stomach (viewer's right), J shape where the esophagus ends */
+ s+=`<path d="M230,206 C240,190 270,194 273,220 C276,248 262,270 236,270 C222,270 212,264 205,257 L210,246 C222,252 236,252 242,240 C248,226 242,214 230,212 Z" fill="#eaa4ad" stroke="#a85a66" stroke-width="2.2"/>`;
+ /* liver (person's right = viewer's left): big wedge under the ribs, tip over the top of the stomach */
+ s+=`<path d="M140,214 C146,190 182,184 216,188 C238,190 256,194 262,202 C254,214 238,220 222,228 C200,240 176,252 158,262 C146,252 140,236 140,214 Z" fill="#9a6532" stroke="#5a3a1a" stroke-width="2.2"/>`;
+ /* small intestine: one long winding tube in the middle */
+ const ys=[296,312,328,344,360,376];let si=`M186,${ys[0]}`;ys.forEach((y,i)=>{const R=i%2===0;si+=` L${R?238:186},${y}`;if(i<ys.length-1)si+=` A8,8 0 0 ${R?1:0} ${R?238:186},${ys[i+1]}`});
+ s+=`<path d="${si}" fill="none" stroke="#c4707e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${si}" fill="none" stroke="#f6c6cc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+ /* large intestine (colon): frame around the small intestine, then down to the rectum */
+ const C="M164,394 L160,296 Q160,276 180,276 L242,278 Q262,278 262,298 L262,368 Q262,394 238,398 Q218,400 213,414 L211,440";
+ s+=`<path d="${C}" fill="none" stroke="#b44a5c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" class="colon"/><path d="${C}" fill="none" stroke="#e98fa0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
+ [[310],[335],[360]].forEach(([y])=>{s+=`<line x1="153" y1="${y}" x2="168" y2="${y}" stroke="#b44a5c" stroke-width="1.4"/><line x1="255" y1="${y+5}" x2="270" y2="${y+5}" stroke="#b44a5c" stroke-width="1.4"/>`});
+ [200,222].forEach(x=>s+=`<line x1="${x}" y1="270" x2="${x}" y2="284" stroke="#b44a5c" stroke-width="1.4"/>`);
+ /* zoom target */
+ s+=`<circle cx="160" cy="340" r="30" fill="none" stroke="#f5b700" stroke-width="5" stroke-dasharray="7 5"/>`;
+ /* labels */
+ s+=lbl(80,196,"Liver",176,214,"end")+lbl(342,214,"Stomach",262,238)+lbl(342,262,"Small",226,328)+`<text x="346" y="280" font-size="13" font-weight="700" fill="#1c2140">intestine</text>`;
+ s+=lbl(80,300,"Colon",153,318,"end")+`<text x="76" y="318" font-size="12" font-weight="600" fill="#1c2140" text-anchor="end">(large</text><text x="76" y="334" font-size="12" font-weight="600" fill="#1c2140" text-anchor="end">intestine)</text>`;
+ s+=lbl(342,150,"Esophagus",214,150);
+ return s};
 A.lining=()=>{let s=`<rect width="420" height="460" fill="#fff4cc"/><text x="210" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#6a5a1a">Inside the colon: food and waste pass by here</text>`;
  s+=`<rect x="0" y="100" width="420" height="300" fill="#f7d6c6"/><path d="M0,100 H420" stroke="#c0603a" stroke-width="3"/>`;
  for(let i=0;i<6;i++){const x=20+i*70;s+=`<path d="M${x},100 V310 Q${x},340 ${x+17},340 Q${x+34},340 ${x+34},310 V100 Z" fill="#fffaf5" stroke="#c0603a" stroke-width="2.5"/>`;
