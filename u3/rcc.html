@@ -43,7 +43,8 @@ table.t{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}ta
 .pn{background:var(--card);border:2px solid;border-radius:10px;padding:4px 6px;display:flex;flex-direction:column}.pn b{font-size:max(11px,2cqw)}.pn textarea{flex:1;min-height:0;font-size:max(11px,1.9cqw);padding:3px 5px;resize:none;border-width:1px;margin-top:2px}
 #toast{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#1c2140;color:#fff;padding:6px 12px;border-radius:10px;font-size:max(12px,2.2cqw);max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#toast.on{opacity:1}
 .card{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:max(12px,2.3cqw)}
-.btn3{display:flex;gap:6px;flex-wrap:wrap}.btn3 button{font-size:max(12px,2.2cqw);padding:6px 10px}
+.btn3{display:flex;gap:6px;flex-wrap:wrap}.sb{display:flex;flex-wrap:nowrap;gap:.9cqw;justify-content:center}.sb button{white-space:nowrap;font-size:max(11px,2.3cqw);padding:.6cqw 1.5cqw;min-height:0;flex:0 1 auto}.arw{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:var(--acc);line-height:1}.arw i{font-style:normal;background:var(--acc);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:12px;margin-bottom:1px}.arw span{font-size:20px}
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:18px 0 40px;opacity:.4}.foot input{font:inherit;padding:6px;border-radius:8px;border:1px solid #999;width:110px;background:var(--card);color:var(--ink)}#tg{cursor:pointer;font-size:18px;padding:6px}.btn3 button{font-size:max(12px,2.2cqw);padding:6px 10px}
 .btn3 button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}.btn3 button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .tag{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:max(11px,2cqw);font-weight:700}
 @media (max-width:820px){.app{grid-template-columns:1fr}#stagewrap{position:static}#nb{max-height:none}}
@@ -74,6 +75,7 @@ details.hint{background:#fff7d6;color:#3a2e00;border:2px solid #e8c95a;border-ra
 <div class="top"><div><h1>Regulation of the Cell Cycle</h1><div class="sub">Honors Biology · Unit 3 Cellular Dynamics · <a href="/u3/home.html">← Back to Unit 3</a></div><div class="sub">Read, write, and build your answers right on the cell cycle wheel. Your notebook becomes a PDF at the end.</div></div></div>
 <div class="top"><div class="prog" id="prog"></div><span class="sub" id="who"></span></div>
 <div class="app"><div id="stagewrap"><div id="stage"></div></div><div id="nb"></div></div>
+<div class="foot"><span id="tmsg" class="sub"></span><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script>if(window.BVL)BVL.guard("u3/rcc","2099-01-01")</script>
@@ -88,6 +90,7 @@ try{let j=null;if(ME){const r=BV.load("rcc");j=r&&r.s}else j=JSON.parse(localSto
 S.ok=S.ok||{};if(ME)S.name=ME.name;
 const save=()=>{try{if(ME)BV.save("rcc",{title:TITLE,summary:Object.keys(S.done).filter(k=>S.done[k]).length+" of 6 parts finished",s:S});else localStorage.setItem("rcc-guest",JSON.stringify(S))}catch(e){}};
 let DEF={};
+const TEACH=()=>location.hash==="#dev"||!!(BV&&BV.preview);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const px=v=>(v/6)+"%";
 const ob=(x,y,w,h,inner,cls,st)=>`<div class="${cls||""}" style="left:${px(x)};top:${px(y)};${w?"width:"+px(w)+";":""}${h?"height:"+px(h)+";":""}${st||""}">${inner||""}</div>`;
@@ -100,7 +103,7 @@ function sel(id,opts,c){if(c!=null)DEF[id]={t:"sel",c};const v=S.a[id],cls=v&&c!
  return `<select data-k="${id}" ${c!=null?`data-c="${esc(c)}"`:""} class="${cls}"><option value="">Choose…</option>${opts.map(o=>`<option${v===o?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
 const isDone=id=>{const d=DEF[id];if(!d)return false;if(d.t==="text")return (S.a[id]||"").trim().length>=d.min;if(d.t==="sel")return S.a[id]===d.c;return !!d.f()};
 function refresh(){let all=true;Object.keys(DEF).forEach(id=>{const ok=isDone(id);if(!ok)all=false;$$(`[data-ck="${id}"]`).forEach(e=>e.classList.toggle("on",ok))});
- const nx=$("#next");if(nx){const dev=location.hash==="#dev";nx.disabled=!(all||dev);const left=Object.keys(DEF).filter(id=>!isDone(id)).length;$("#left")&&($("#left").textContent=all?"All set — nice work!":left+" to go")}
+ const nx=$("#next");if(nx){const dev=TEACH();nx.disabled=!(all||dev);const left=Object.keys(DEF).filter(id=>!isDone(id)).length;$("#left")&&($("#left").textContent=all?"All set — nice work!":left+" to go")}
  window.onRef&&window.onRef(all);
  $$("#prog button").forEach((b,i)=>{b.classList.toggle("cur",i===S.part);b.classList.toggle("dn",!!S.done[i])});save()}
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S.a[k]=e.target.value;refresh()});
@@ -153,7 +156,7 @@ const pRead=h=>`<div class="read">${h}</div>`;
 const det=(t,h,open)=>`<details class="c"${open?" open":""}><summary>${t}</summary><div>${h}</div></details>`;
 const NAMES=["Recap","The wheel","Checkpoints","Regulators","When it breaks","Summarize"];
 /* question numbers restart at Q1 in each part (single source for notebook + PDF) */
-const QN={1:{q1:1,q2:2,q3:3,q4:4,q5:5},2:{q1:1,q2:2,q3:3,q4:4},3:{q1:1,q2:2,q3:3,q4:4,q5:5,q6:6},4:{qo:1,q1:2,q2:3,q3:4,q4:5,q5:6},5:{q1:1,q2:2,q3:3,q4:4},6:{q1:1,q2:2,a1:3,a2:4,a3:5,a4:6,q7:7,q8:8,q9:9}};
+const QN={1:{q1:1,q2:2,q3:3,q4:4,q5:5},2:{q1:1,q2:2,q3:3,q4:4},3:{q1:1,q2:2,q3:3,q4:4,q5:5,q6:6},4:{qo:1,q1:2,q2:3,q3:4,q4:5,q5:6},5:{q1:1,q2:2,q3:3,q4:4},6:{q1:1,q2:2,a1:3,q7:4,a2:5,a3:6,a4:7,q8:8,q9:9}};
 const qt=(p,k)=>`<span class="qn">Q${QN[p][k]}</span>`;
 function showCells(n,col){const g=$("#dots");if(!g)return;let h="";const cols=Math.ceil(Math.sqrt(Math.max(n,1))),rows=Math.ceil(n/cols),sp=26;
  for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols;h+=`<circle cx="${300+(c-(cols-1)/2)*sp}" cy="${300+(r-(rows-1)/2)*sp}" r="10" fill="${col||"#7a5ac8"}" stroke="#fff" stroke-width="2"/>`}
@@ -315,11 +318,11 @@ const PARTS=[
   const legend=t==="colon"?`<b>What is moving?</b><br><span style="color:#4fb3e8">●</span> water &nbsp;<span style="color:#f2a33a">◆</span> salts and nutrients<br>Differentiated cells take these in from the food and waste passing by.`:`<b>What is moving?</b><br><span style="color:#4a90c8">○</span> lactose (milk sugar) is secreted by the differentiated cells into the duct and flows up toward the nipple`;
   const svg=`<defs><clipPath id="pclip"><rect x="20" y="18" width="310" height="484" rx="18"/></clipPath></defs><g clip-path="url(#pclip)"><g id="lv1" style="display:none">${artL1(t)}</g><g id="lv2" style="display:none">${artL2(t)}</g><g id="lv3">${tissueArt(t)}<g id="mols"></g><g id="cells"></g></g></g><g id="lv3x" style="display:none">${lines}</g>`;
   return stage(svg,
-   ob(352,8,240,32,`<div class="btn3"><button data-tis="colon" class="${t==="colon"?"sel":""}">Colon</button><button data-tis="breast" class="${t==="breast"?"sel":""}">Breast</button><button id="pz">❚❚ Pause</button></div>`,"","z-index:3")
-   +ob(345,46,245,34,`<div class="btn3" id="zc"><button data-z="1"></button><button data-z="2"></button><button data-z="3"></button></div>`,"","z-index:3")
+   ob(352,8,240,32,`<div class="sb"><button data-tis="colon" class="${t==="colon"?"sel":""}">Colon</button><button data-tis="breast" class="${t==="breast"?"sel":""}">Breast</button><button id="pz">❚❚ Pause</button></div>`,"","z-index:3")
+   +ob(345,46,245,34,`<div class="sb" id="zc"><button data-z="1"></button><button data-z="2"></button><button data-z="3"></button></div>`,"","z-index:3")
    +`<div id="r3" style="left:0;top:0;width:100%;height:100%;pointer-events:none;display:none">${slots}${ob(345,142,245,95,legend,"card","font-size:max(11px,2.05cqw)")}<div class="tray" style="left:${px(20)};top:${px(520)};width:${px(560)}"></div></div><div id="rinfo" style="left:0;top:0;width:100%;height:100%;pointer-events:none"></div>`)},
  nb(){const t=S.a.tissue;DEF.tis={t:"fn",f:()=>!!S.a.tissue};
-  const h=`<h3 style="margin:2px 0 6px;font-size:15px">Cell Division, Differentiation, and Death Are Carefully Balanced Processes</h3>`+pRead(`In Jamie's chart, one clue read <b>“something growing in the gut lining.”</b> To understand what “growing” could mean, we first need to know how a healthy body manages its cells. Every cell in your body makes one of three choices: <b>divide</b> (make two new cells), <b>differentiate</b> (become specialized for a job), or <b>die</b> through a controlled self-destruct called <b>apoptosis</b>. In healthy tissue these three are <b>carefully balanced</b>.`);
+  const h=`<h3 style="margin:2px 0 6px;font-size:15px">Cell Division, Differentiation, and Death Are Carefully Balanced Processes</h3>`+pRead(`${t==="breast"?"In Maren's case study, the concern is something <b>growing in her breast</b>.":t==="colon"?"In Jamie's chart, one clue read <b>“something growing in the gut lining.”</b>":"In your case study, the concern is something <b>growing</b> in the body."} To understand what “growing” could mean, we first need to know how a healthy body manages its cells. Every cell in your body makes one of three choices: <b>divide</b> (make two new cells), <b>differentiate</b> (become specialized for a job), or <b>die</b> through a controlled self-destruct called <b>apoptosis</b>. In healthy tissue these three are <b>carefully balanced</b>.`);
   if(!t)return h+qitem("tis",`Choose a tissue on the left to begin: <b>Jamie, Colon</b> or <b>Maren, Breast</b>.`,()=>!!S.a.tissue);
   const q=TQ[t];
   return h+det(q.name+": how the lining renews itself",q.txt+`<p><b>Key terms:</b> <b>Stem cells</b> are <i>undifferentiated</i>: they have no specialized job yet, and they can divide to make more cells. <b>Progenitor cells</b> are the in-between stage: they divide a few more times while they mature. <b>Differentiated cells</b> are specialized and do the tissue's work. When cells wear out, a built-in self-destruct program, <b>apoptosis</b>, removes them safely.</p>`,true)
@@ -350,7 +353,7 @@ const PARTS=[
   const g0p=tp(o,100,268),g0s=ob(g0p[0]-26,g0p[1]-17,52,34,`<span class="sv" data-ph="?"></span>`,"slot","z-index:3").replace('class="slot"','class="slot" data-s="p0"');
   const gs=[["g1"],["g2"],["gm"]].map(g=>{const[x,y]=tp(o,GATE[g[0]],200);return ob(x-26,y-13,52,26,`<span class="sv" data-ph="?"></span>`,"slot","z-index:3").replace('class="slot"',`class="slot" data-s="${g[0]}"`)}).join("");
   const tray=`<div class="tray" style="left:${px(330)};top:${px(444)};width:${px(262)}"></div>`,bd=(id,inner)=>`<div class="bd" id="${id}" style="left:0;top:0;width:100%;height:100%;pointer-events:none">${inner}</div>`;
-  return stage(`<g id="wl"></g>`,ob(120,2,360,32,`<div class="btn3" id="st2"><button data-st="A">A · Label phases</button><button data-st="B">B · Describe</button><button data-st="C">C · Checkpoints</button></div>`,"","z-index:4")+bd("bdP",ps+g0s+tray)+bd("bdD",ds+tray)+bd("bdG",gs+tray))},
+  return stage(`<g id="wl"></g>`,ob(10,2,580,30,`<div class="sb" id="st2"><button data-st="A">A · Label phases</button><button data-st="B">B · Describe</button><button data-st="C">C · Checkpoints</button></div>`,"","z-index:4")+bd("bdP",ps+g0s+tray)+bd("bdD",ds+tray)+bd("bdG",gs+tray))},
  nb(){return pRead(`Read the cards below (or use your <b>Cell Cycle Explore</b> notes), then build the model on the wheel in three steps: <b>A</b> label the phases (and G0), <b>B</b> match each phase to its description, <b>C</b> place the checkpoints.`)
    +det("The four stages",`<div class="vocab"><b>G1</b><span><i>Gap 1.</i> The cell grows larger, makes proteins and organelles, and does its normal job. It also “decides” whether to keep going toward division.</span><b>S</b><span><i>Synthesis.</i> The cell copies (replicates) all of its DNA so each new cell can get a complete set of instructions.</span><b>G2</b><span><i>Gap 2.</i> The cell keeps growing and makes the proteins it needs for division. The copied DNA is checked.</span><b>M</b><span><i>Mitosis.</i> The copied DNA is pulled apart into two identical sets, and then the cell pinches in two (<i>cytokinesis</i>).</span></div><p>G1, S, and G2 together are <b>interphase</b>: everything except actual division. The cycle always runs <b>clockwise</b>: G1 → S → G2 → M, then back to G1.</p>`,true)
    +det("G0: the resting phase",`<p>A cell that is not going to divide for now can leave the cycle and enter <b>G0</b>. In G0 the cell stays alive and does its job, but it is not preparing to divide.</p><p>Whether a cell enters G0 depends on signals: no growth signals, becoming specialized (differentiated), or not enough nutrients. Some cells can <b>leave G0</b> and re-enter G1 when they receive the right signal (for example, liver cells after an injury). Others, like mature nerve cells, almost never return.</p>`)
@@ -397,7 +400,7 @@ const PARTS=[
  stage(){const DY=40,mk=(key,ids,ph)=>`<div class="bd" data-b="${key}" style="left:0;top:0;width:100%;height:100%" ${key==="pm2"?"hidden":""}>${ids.map(id=>slotHTML(id,DY,ph)).join("")}<div class="tray" style="left:${px(14)};top:${px(432)};width:${px(572)}"></div></div>`;
   const OV=[["oa",52],["ob",348]].map(([id,x])=>ob(x,426,200,40,`<span class="sv" data-ph="Drag a label here"></span>`,"slot","z-index:2;border-color:#556").replace('class="slot"',`data-s="${id}" class="slot"`)).join("")+`<div class="tray" style="left:${px(14)};top:${px(486)};width:${px(572)}"></div>`;
   return stage(`<rect x="0" y="0" width="600" height="600" fill="none"/><g id="sig4">${sigSVG(DY)}</g><g id="ov4g" transform="translate(0 4)">${ovSVG()}</g>`,
-   ob(14,6,572,32,`<div class="btn3" id="tabs4"><button data-t="ov">Regulators overview</button><button data-t="pm1">Pathway 1: “go”</button><button data-t="pm2">Pathway 2: “stop” (p53)</button></div>`,"","z-index:3")+`<div class="bd" data-b="ov" style="left:0;top:0;width:100%;height:100%">${OV}</div>`+mk("pm1",["gf","cyc","cdk","prog"],"drag")+mk("pm2",["gf","cyc","cdk","prog","p53","rep1","rep2"],"drag"))},
+   ob(10,4,580,30,`<div class="sb" id="tabs4"><button data-t="ov">Regulators overview</button><button data-t="pm1">Pathway 1: “go”</button><button data-t="pm2">Pathway 2: “stop” (p53)</button></div>`,"","z-index:3")+`<div class="bd" data-b="ov" style="left:0;top:0;width:100%;height:100%">${OV}</div>`+mk("pm1",["gf","cyc","cdk","prog"],"drag")+mk("pm2",["gf","cyc","cdk","prog","p53","rep1","rep2"],"drag"))},
  nb(){const T=(id,o,c)=>sel(id,[...o].sort((x,y)=>x.localeCompare(y,"en",{sensitivity:"base"})),c);const r=(l,a,ca,b,cb,id)=>`<tr><th>${l}</th><td>${T(id+"a",a,ca)}</td><td>${T(id+"b",b,cb)}</td></tr>`;
   return pRead(`Cells do not divide on a whim. A control system decides <b>when</b>. Read the cards in order, then complete the questions.`)
    +det("1 · Cell cycle regulators: an overview",`<p><b>Cell cycle regulators</b> are the cell's control system. They start, speed up, slow down, or stop the cell cycle at the right moments, the way the pedals and wheel control a car.</p><p>Regulators are <b>proteins</b>. Remember that proteins are built from instructions. In a cell, a <b>gene</b> is the set of instructions for building one protein, and genes are stored in the cell's DNA. (You will learn exactly how DNA stores instructions later; for now the chain is: <b>gene → protein → job in the cell</b>.)</p>`,true)
@@ -424,7 +427,7 @@ const PARTS=[
   board($(`.bd[data-b="ov"]`),"ov4",{oa:["stim"],ob:["inh"]},shuf([{id:"stim",h:"Stimulating (“go”)",hint:"A green light means go: this protein pushes the cell forward."},{id:"inh",h:"Inhibiting (“stop”)",hint:"A red light means stop: this protein holds the cell back."}]),c=>c.h);
   const b1=board($(`.bd[data-b="pm1"]`),"pm1",acc1,chips1,sh);
   const sync=()=>{const p1=S.a.pm1||{};if(["gf","cyc","cdk","prog"].every(k=>p1[k])){Object.assign(S.a.pm2,{gf:p1.gf,cyc:p1.cyc,cdk:p1.cdk,prog:p1.prog});b2&&b2.draw()}tabs()};
-  const tabs=()=>{const done1=["gf","cyc","cdk","prog"].every(k=>(S.a.pm1||{})[k]);$("#tabs4 [data-t=pm2]").disabled=!done1&&location.hash!=="#dev";if(!done1&&S.a.tab4==="pm2")tab("pm1")};
+  const tabs=()=>{const done1=["gf","cyc","cdk","prog"].every(k=>(S.a.pm1||{})[k]);$("#tabs4 [data-t=pm2]").disabled=!done1&&!TEACH();if(!done1&&S.a.tab4==="pm2")tab("pm1")};
   S.a.pm2=S.a.pm2||{};b2=board($(`.bd[data-b="pm2"]`),"pm2",acc2,all2,sh);
   board.on=k=>{if(k==="pm1")sync()};
   const tab=t=>{S.a.tab4=t;$("#sig4").style.display=t==="ov"?"none":"";$("#ov4g").style.display=t==="ov"?"":"none";$$(".bd").forEach(b=>b.hidden=b.dataset.b!==t);$$("#tabs4 button").forEach(b=>b.classList.toggle("sel",b.dataset.t===t));const m=$("#m2");if(m)m.style.display=t==="pm2"?"":"none"};
@@ -468,19 +471,22 @@ const PARTS=[
   return stage(svg,L(150,15,300,52,"DNA damage or a mutation in a regulator gene","background:var(--card)")+L(20,125,260,60,"Regulators are working: p53 detects the damage and stops the cycle")+L(320,125,260,60,"A regulator protein has been changed by a mutation")
    +slot("sL1",20,250,125,"Damage can be fixed")+slot("sL2",155,250,125,"Damage is too great")+slot("sR1",320,250,125,"Gas pedal stuck on")+slot("sR2",455,250,125,"Brake not working")
    +slot("sC",380,370,140,"Result")+`<div class="tray" style="left:${px(14)};top:${px(445)};width:${px(572)}"></div>`)},
- nb(){return pRead(`Pull the whole lesson together. Finish the flowchart on the wheel, build a model of how a <b>carcinogen</b> (a substance that can cause cancer, like the chemicals in tobacco or vaping products) can lead to cancer, then answer the questions. <b>Brain only:</b> no searching or AI for the model and the last questions.`)
+ nb(){return pRead(`Pull the whole lesson together. Finish the flowchart on the wheel, build a model of how a <b>carcinogen</b> (a substance that can cause mutations, like the chemicals in tobacco or vaping products) can lead to a <b>tumor</b>, then answer the questions. <b>Brain only:</b> no searching or AI for the model and the last questions.`)
    +`<div class="item"><label class="q"><span class="ck" data-ck="flow"></span>${qt(6,"q1")} Complete the flowchart on the wheel.</label></div>`
-   +`<div class="item"><label class="q"><span class="ck" data-ck="chain"></span>${qt(6,"q2")} Model: order the five terms.</label><div id="chainb"><div style="display:flex;gap:4px;flex-wrap:wrap">${[1,2,3,4,5].map(i=>`<div class="slot" data-s="c${i}" style="flex:1;min-width:90px;min-height:38px"><span class="num">${i}</span><span class="sv" data-ph="…"></span></div>`).join("")}</div><div class="tray"></div></div></div>`
-   +[1,2,3,4].map(i=>ta("ar"+i,`${qt(6,"a"+i)} Arrow ${i}: how does <b class="cn${i}">step ${i}</b> lead to <b class="cn${i+1}">step ${i+1}</b>?`,8,"Because…",2)).join("")
+   +`<div class="item"><label class="q"><span class="ck" data-ck="chain"></span>${qt(6,"q2")} Model: order the five terms. The numbered arrows are used in the next questions.</label><div id="chainb"><div style="display:flex;gap:3px;flex-wrap:nowrap;align-items:stretch">${[1,2,3,4,5].map(i=>`<div class="slot" data-s="c${i}" style="flex:1 1 0;min-width:0;min-height:44px;font-size:12px;padding:3px"><span class="num">${i}</span><span class="sv" data-ph="…"></span></div>`+(i<5?`<div class="arw" title="Arrow ${i}"><i>${i}</i><span>→</span></div>`:"")).join("")}</div><div class="tray"></div></div></div>`
+   +ta("ar1",`${qt(6,"a1")} <b>Arrow 1:</b> How can a carcinogen cause a mutation (a “typo” in a gene)?`,8,"Because…",2)
    +ta("p6b",`${qt(6,"q7")} What do you think is happening to the cell's “instructions” when a mutation occurs? Write 3–5 sentences. You don't need DNA structure yet; use what you know (think about protein shape).`,50,"I think…",4)
+   +ta("ar2",`${qt(6,"a2")} <b>Arrow 2:</b> How can a mutation change a regulatory protein?`,8,"Because…",2)
+   +ta("ar3",`${qt(6,"a3")} <b>Arrow 3:</b> When a regulatory protein is changed (stuck “on” or no longer working), what happens to the cell cycle?`,8,"Because…",2)
+   +ta("ar4",`${qt(6,"a4")} <b>Arrow 4:</b> How could the cell cycle lead to tumor growth?`,8,"Because…",2)
    +`<div class="item"><label class="q">Your prediction from Part 1 (Q5):</label><div class="read" style="margin:0 0 6px">${esc(S.a.p1q5||"(none)")}</div></div>`
-   +ta("p6c",`${qt(6,"q8")} Revise your explanation of what keeps the number of ${TQ[S.a.tissue||"colon"].bal} cells in balance. Use at least two new terms from this lesson.`,25)
-   +`<div class="cliff"><b>Back to the case.</b> Dr. Brooks slides three trays toward you. Each holds a thin slice of tissue from Jamie's gut lining.</div>`
+   +ta("p6c",`${qt(6,"q8")} Revise your explanation of what keeps the number of cells in the body in balance. Use at least two new terms from this lesson.`,25)
+   +`<div class="cliff"><b>Back to the case.</b> ${S.a.tissue==="breast"?"The pathology lab slides three trays toward you. Each holds a thin slice of tissue from Maren's breast.":"Dr. Brooks slides three trays toward you. Each holds a thin slice of tissue from Jamie's gut lining."}</div>`
    +ta("p6d",`${qt(6,"q9")} Based on today's lesson: which two kinds of problems might the cells on one of those trays have? What would you look for?`,25)},
- bind(){const flow=shuf([{id:"rep",h:"Repair",hint:"Which outcome happens when damage can be fixed?"},{id:"apo",h:"Apoptosis",hint:"Which outcome happens when damage is too great?"},{id:"over",h:"Overactive stimulatory proteins",hint:"Which change matches a gas pedal stuck on?"},{id:"inact",h:"Inactive inhibitory / tumor suppressor proteins",hint:"Which change matches a brake that no longer works?"},{id:"canc",h:"Cancer",hint:"This is the end result of the broken regulators."}]);
+ bind(){const flow=shuf([{id:"rep",h:"Repair",hint:"Which outcome happens when damage can be fixed?"},{id:"apo",h:"Apoptosis",hint:"Which outcome happens when damage is too great?"},{id:"over",h:"Overactive stimulatory proteins",hint:"Which change matches a gas pedal stuck on?"},{id:"inact",h:"Inactive inhibitory / tumor suppressor proteins",hint:"Which change matches a brake that no longer works?"},{id:"canc",h:"Tumor",hint:"This is the end result of the broken regulators."}]);
   board($("#stage"),"flow",{sL1:["rep"],sL2:["apo"],sR1:["over"],sR2:["inact"],sC:["canc"]},flow,null);
-  const ch=shuf([{id:"carc",h:"carcinogen",hint:"What starts the chain?"},{id:"mut",h:"mutation",hint:"What does a carcinogen cause?"},{id:"reg",h:"regulatory proteins",hint:"Which proteins are changed by the mutation?"},{id:"cyc",h:"cell cycle",hint:"What is thrown out of control by faulty regulators?"},{id:"can",h:"cancer",hint:"This is the final result."}]);
-  const names={c1:"carcinogen",c2:"mutation",c3:"regulatory proteins",c4:"cell cycle",c5:"cancer"};
+  const ch=shuf([{id:"carc",h:"carcinogen",hint:"What starts the chain?"},{id:"mut",h:"mutation",hint:"What does a carcinogen cause?"},{id:"reg",h:"regulatory proteins",hint:"Which proteins are changed by the mutation?"},{id:"cyc",h:"cell cycle",hint:"What is thrown out of control by faulty regulators?"},{id:"can",h:"tumor",hint:"This is the final result."}]);
+  const names={c1:"carcinogen",c2:"mutation",c3:"regulatory proteins",c4:"cell cycle",c5:"tumor"};
   board.on=k=>{if(k==="chain")for(let i=1;i<=5;i++){const p=S.a.chain&&S.a.chain["c"+i];$$(".cn"+i).forEach(e=>e.textContent=p?names["c"+i]:"step "+i)}};
   board($("#chainb"),"chain",{c1:["carc"],c2:["mut"],c3:["reg"],c4:["cyc"],c5:["can"]},ch,null);}}
 ];
@@ -514,7 +520,10 @@ function render(){stopAnim();DEF={};board.on=null;const p=PARTS[S.part];$("#stag
  mountHand();
  refresh();$("#nb").scrollTop=0}
 $("#prog").innerHTML=NAMES.map((n,i)=>`<button data-i="${i}">${i+1} ${n}</button>`).join("");
-$("#prog").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,mx=Math.max(-1,...Object.keys(S.done).filter(k=>S.done[k]).map(Number));if(i<=mx+1||location.hash==="#dev"){S.part=i;render()}};
+$("#prog").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,mx=Math.max(-1,...Object.keys(S.done).filter(k=>S.done[k]).map(Number));if(i<=mx+1||TEACH()){S.part=i;render()}};
+$("#tg").onclick=()=>{if(TEACH())return;const e=$("#tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
+$("#tc").onkeydown=e=>{if(e.key!=="Enter")return;const code=(window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher";if(e.target.value===code){try{sessionStorage.setItem("bvl:preview","1")}catch(x){}if(BV)BV.preview=true;e.target.hidden=true;e.target.value="";$("#tmsg").textContent="Teacher mode: you can move through every part.";render()}else{e.target.value="";$("#tmsg").textContent="Incorrect code"}};
+if(TEACH())$("#tmsg").textContent="Teacher mode: you can move through every part.";
 $("#who").innerHTML=ME?"Signed in: <b>"+esc(ME.name)+"</b>":'Not signed in · <a href="/rhs/">Sign in to save your work</a>';
 
 window.__nb={S,render,autofill(){const fix={phases:{pG1:"G1",pS:"S",pG2:"G2",pM:"M",p0:"G0"},descs:{dG1:"dG1",dS:"dS",dG2:"dG2",dM:"dM"},gates:{g1:"g1",g2:"g2",gm:"gm"},lab1:{sd:"sd",sp:"sp",ss:"ss"},ov4:{oa:"stim",ob:"inh"},pm1:{gf:"gf",cyc:"cyc",cdk:"cdk",prog:"prog"},pm2:{gf:"gf",cyc:"cyc",cdk:"cdk",prog:"prog",p53:"p53",rep1:"rep",rep2:"apo"},flow:{sL1:"rep",sL2:"apo",sR1:"over",sR2:"inact",sC:"canc"},chain:{c1:"carc",c2:"mut",c3:"reg",c4:"cyc",c5:"can"}};
@@ -582,14 +591,14 @@ async function buildPDF(){const d=new PDFDoc(),A=S.a,INK=[25,25,35],BL=[58,86,16
  qa("Q3","Tumors are the result of ___ cell division. Two ways this happens:",`${A.p5b||"—"}.  1) ${A.p5r1||"—"}   2) ${A.p5r2||"—"}`);
  qa("Q4","How could a “typo” change a protein's shape so that a gas-pedal or brake protein breaks?",A.p5c);
  banner("Part 6 · Summarize and review");
- {const f=A.flow||{},nm={rep:"Repair",apo:"Apoptosis",over:"Overactive stimulatory proteins",inact:"Inactive inhibitory / tumor suppressor proteins",canc:"Cancer"};
+ {const f=A.flow||{},nm={rep:"Repair",apo:"Apoptosis",over:"Overactive stimulatory proteins",inact:"Inactive inhibitory / tumor suppressor proteins",canc:"Tumor"};
   d.text("Q1 · Flowchart:  regulators working → damage fixable → "+(nm[f.sL1]||"—")+";  damage too great → "+(nm[f.sL2]||"—")+".   Regulators mutated → gas pedal stuck on: "+(nm[f.sR1]||"—")+";  brake not working: "+(nm[f.sR2]||"—")+"  →  "+(nm[f.sC]||"—")+".",{size:9.5,gap:5})}
- {const ch=A.chain||{},nm={carc:"carcinogen",mut:"mutation",reg:"regulatory proteins",cyc:"cell cycle",can:"cancer"};
+ {const ch=A.chain||{},nm={carc:"carcinogen",mut:"mutation",reg:"regulatory proteins",cyc:"cell cycle",can:"tumor"};
   d.text("Q2 · Model:  "+[1,2,3,4,5].map(i=>nm[ch["c"+i]]||"?").join("  →  "),{size:10,bold:true,color:BL,gap:3});
-  [1,2,3,4].forEach(i=>d.text(`Q${i+2} · ${nm[ch["c"+i]]||"?"} → ${nm[ch["c"+(i+1)]]||"?"}:  ${A["ar"+i]||"(no answer)"}`,{size:9.5,x:PM+10,w:PWD-10,gap:2}));d.gap(3)}
- qa("Q7","What is happening to the cell’s “instructions” when a mutation occurs?",A.p6b);
- qa("Q8","Revised explanation of what keeps "+tq.bal+" cell numbers in balance:",A.p6c);
- d.text("Back to the case: Dr. Brooks slides three trays toward you…",{size:9.5,bold:true,color:[150,110,0],gap:1});
+  const AQ=["How can a carcinogen cause a mutation?","How can a mutation change a regulatory protein?","What happens to the cell cycle when a regulatory protein is changed?","How could the cell cycle lead to tumor growth?"],arw=i=>d.text(`Q${QN[6]["a"+i]} · Arrow ${i} (${nm[ch["c"+i]]||"?"} → ${nm[ch["c"+(i+1)]]||"?"}): ${AQ[i-1]}`,{size:8.5,bold:true,color:[90,96,130],gap:0})||d.text(A["ar"+i]||"(no answer)",{size:10,x:PM+10,w:PWD-10,gap:4});
+  arw(1);qa("Q"+QN[6].q7,"What is happening to the cell’s “instructions” when a mutation occurs?",A.p6b);arw(2);arw(3);arw(4);d.gap(1)}
+ qa("Q8","Revised explanation of what keeps the number of cells in the body in balance:",A.p6c);
+ d.text(S.a.tissue==="breast"?"Back to the case: the pathology lab slides three trays toward you…":"Back to the case: Dr. Brooks slides three trays toward you…",{size:9.5,bold:true,color:[150,110,0],gap:1});
  qa("Q9","Which two kinds of problems might the cells on a tray have? What would you look for?",A.p6d);
  const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,N)=>`${nm}  ·  Regulation of the Cell Cycle  ·  page ${i} of ${N}`);return d}
 const subId=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
@@ -607,7 +616,7 @@ function scoreAll(){const A=S.a,W=S.w,parts=[0,0,0,0,0,0].map(()=>({n:0,ans:0,ok
  {const a=S.ok.p5b?1:0;add(5,1,a,a&&!W.p5b?1:0)}
  brd(6,"flow",5,cnt("flow"));brd(6,"chain",5,cnt("chain"));
  return{parts,n:parts.reduce((s,q)=>s+q.n,0),ans:parts.reduce((s,q)=>s+q.ans,0),ok:parts.reduce((s,q)=>s+q.ok,0)}}
-const WR=[[1,"p1q1","q1"],[1,"p1q2","q2"],[1,"p1q4","q4"],[1,"p1q5","q5"],[2,"p2g0","q3"],[3,"cp_g1","q2"],[3,"cp_g2","q3"],[3,"cp_gm","q4"],[3,"p3a","q5"],[3,"p3b","q6"],[4,"p4e","q5"],[5,"p5a","q2"],[5,"p5c","q4"],[6,"ar1","a1"],[6,"ar2","a2"],[6,"ar3","a3"],[6,"ar4","a4"],[6,"p6b","q7"],[6,"p6c","q8"],[6,"p6d","q9"]];
+const WR=[[1,"p1q1","q1"],[1,"p1q2","q2"],[1,"p1q4","q4"],[1,"p1q5","q5"],[2,"p2g0","q3"],[3,"cp_g1","q2"],[3,"cp_g2","q3"],[3,"cp_gm","q4"],[3,"p3a","q5"],[3,"p3b","q6"],[4,"p4e","q5"],[5,"p5a","q2"],[5,"p5c","q4"],[6,"ar1","a1"],[6,"p6b","q7"],[6,"ar2","a2"],[6,"ar3","a3"],[6,"ar4","a4"],[6,"p6c","q8"],[6,"p6d","q9"]];
 const firstLine=(t,w,sz)=>{const l=String(t||"").split(/\n/).map(x=>x.trim()).find(Boolean);return l?clampLines(l,w,sz,1)[0]:""};
 /* one-page grade report for Schoology */
 function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||{name:S.name||"(name)",teacher:"",period:"",id:""},now=new Date(),SID=subId(),sc=scoreAll(),sg=sigData();
@@ -633,7 +642,7 @@ function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||
  const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-Grade-Report-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,Nn)=>`${nm}  ·  Regulation of the Cell Cycle  ·  Grade report`);return d}
 /* hand-in box at the end of Part 6 */
 let SIG=null;
-function completeNow(){return location.hash==="#dev"||([0,1,2,3,4].every(i=>S.done[i])&&Object.keys(DEF).every(isDone))}
+function completeNow(){return TEACH()||([0,1,2,3,4].every(i=>S.done[i])&&Object.keys(DEF).every(isDone))}
 function updHand(){const bf=$("#bfull"),br=$("#brep"),m=$("#hm");if(!bf)return;const need=[];
  if(!ME.teacher||!ME.period)need.push("Choose your teacher and period in Profile settings on the home page.");
  if(!completeNow())need.push("Finish every question in Parts 1 to 6 to turn on the downloads.");
