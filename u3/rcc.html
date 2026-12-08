@@ -92,6 +92,8 @@ const save=()=>{try{if(ME)BV.save("rcc",{title:TITLE,summary:Object.keys(S.done)
 let DEF={};
 const TEACH=()=>location.hash==="#dev"||!!(BV&&BV.preview);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* shuffle that never leaves any item in its original (answer-key) position */
+const shufD=a=>{let o,k=0;do{o=shuf(a);k++}while(k<200&&a.length>1&&o.some((x,i)=>x===a[i]));return o};
 const px=v=>(v/6)+"%";
 const ob=(x,y,w,h,inner,cls,st)=>`<div class="${cls||""}" style="left:${px(x)};top:${px(y)};${w?"width:"+px(w)+";":""}${h?"height:"+px(h)+";":""}${st||""}">${inner||""}</div>`;
 function toast(m){const t=$("#toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2600)}
@@ -367,12 +369,12 @@ const PARTS=[
    $("#wl").innerHTML=lines+wheel({...o,labels:false,g0:true,g0t:!!(S.a.phases&&S.a.phases.p0),gates:gs,center:"Cell cycle"})};
   const heads=()=>{const p=S.a.phases||{};$$(".dh").forEach(h=>{const k=h.dataset.for;h.textContent=p["p"+k]?FN[k]:"?"})};
   board.on=k=>{if(k==="gates")drawW();if(k==="phases"){heads();drawW()}};
-  const LC=shuf(["G1","S","G2","M","G0"].map(k=>({id:k,h:FN[k],hint:k==="G0"?"G0 is the dotted side bubble: a cell that is not preparing to divide rests there.":"Follow the arrow around the wheel: the cycle starts at the top and runs clockwise (G1, S, G2, M)."})));
+  const LC=shufD(["G1","S","G2","M","G0"].map(k=>({id:k,h:FN[k],hint:k==="G0"?"G0 is the dotted side bubble: a cell that is not preparing to divide rests there.":"Follow the arrow around the wheel: the cycle starts at the top and runs clockwise (G1, S, G2, M)."})));
   board($("#bdP"),"phases",{pG1:["G1"],pS:["S"],pG2:["G2"],pM:["M"],p0:["G0"]},LC,c=>c.id);
   const dh={G1:"Which phase is mostly growth and normal work?",S:"Which phase is about copying DNA?",G2:"Which phase comes right before division, with a check of the copied DNA?",M:"Which phase actually divides the cell?"};
-  const DC=shuf(["G1","S","G2","M"].map(k=>({id:"d"+k,h:DESC[k],hint:dh[k]})));
+  const DC=shufD(["G1","S","G2","M"].map(k=>({id:"d"+k,h:DESC[k],hint:dh[k]})));
   board($("#bdD"),"descs",{dG1:["dG1"],dS:["dS"],dG2:["dG2"],dM:["dM"]},DC,c=>c.h);
-  const GC=shuf([{id:"g1",h:"Is the cell big enough, getting growth signals, with undamaged DNA?",hint:"Size and growth signals are judged before the cell commits to copying its DNA."},{id:"g2",h:"Has all the DNA been copied, and copied correctly?",hint:"DNA copying finishes at the end of S phase."},{id:"gm",h:"Are all chromosomes attached to the spindle fibers?",hint:"Chromosomes only line up and attach during mitosis."}]);
+  const GC=shufD([{id:"g1",h:"Is the cell big enough, getting growth signals, with undamaged DNA?",hint:"Size and growth signals are judged before the cell commits to copying its DNA."},{id:"g2",h:"Has all the DNA been copied, and copied correctly?",hint:"DNA copying finishes at the end of S phase."},{id:"gm",h:"Are all chromosomes attached to the spindle fibers?",hint:"Chromosomes only line up and attach during mitosis."}]);
   board($("#bdG"),"gates",{g1:["g1"],g2:["g2"],gm:["gm"]},GC,c=>({g1:"G1/S",g2:"G2/M",gm:"Spindle"}[c.id]));
   const step=s=>{S.a.st2=s;$$("#st2 button").forEach(b=>b.classList.toggle("sel",b.dataset.st===s));[["A","bdP"],["B","bdD"],["C","bdG"]].forEach(([k,id])=>{$("#"+id+" .tray").style.display=k===s?"":"none"})};
   $$("#st2 button").forEach(b=>b.onclick=()=>step(b.dataset.st));
