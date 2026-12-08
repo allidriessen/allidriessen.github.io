@@ -2,7 +2,7 @@
    Needs /assets/bvl.js, art.js and core.js (this folder) first. */
 (function(){
 const CH=window.CH=window.CH||{};
-CH.HOME="/bio/u3/cc.html";CH.GID="bio/u3/cc";CH.REL="2099-01-01";CH.EY="Biology · Unit 3";
+CH.HOME="/bio/u3/cc.html";CH.GID="bio/u3/cc";CH.REL="2026-12-08";CH.EY="Biology · Unit 3";
 CH.PARTS=[
  {id:"p1",u:"/bio/u3/cc/p1.html",t:"Part 1: Inside Jamie's Colon",sub:"Zoom into the colon lining. Watch new cells replace old ones that die.",c:"#b5338a"},
  {id:"p2",u:"/bio/u3/cc/p2.html",t:"Part 2: Around the Cell Cycle",sub:"Follow one cell through G1, S, G2 and M until it becomes two cells.",c:"#3a56a8"},
