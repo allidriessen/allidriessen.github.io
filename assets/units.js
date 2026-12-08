@@ -63,7 +63,7 @@ window.BVL_UNITS_BIO=[
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"bio-life",title:"A Day in the Life of a Cell",desc:"Observe a living cell eat, react, clean up and divide.",url:"/bio/u3/life.html",release:"2026-11-30"},
   {key:"bio-ch",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/bio/u3/ch.html",release:"2026-11-30"},
-  {key:"bio-cc",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/bio/u3/cc.html",release:"2099-01-01"}   /* in development: set the real date (or the Google Sheet row bio/u3/cc) when ready */
+  {key:"bio-cc",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/bio/u3/cc.html",release:"2026-12-08"}   /* released Dec 8, 2026 (the Google Sheet row bio/u3/cc can override this) */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
