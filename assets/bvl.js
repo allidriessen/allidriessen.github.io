@@ -229,7 +229,7 @@ B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[i
 /* the date built into units.js for an activity (the page's own hard-coded fallback can be older, e.g. 2099) */
 const unitRel=id=>{let ur="";const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(id).toLowerCase())ur=x.release||u.release||ur}));return ur};
 B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
- if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
+ if(r){if(/^(hid|lock|clos|no\b|off)/.test(r.ov))return false;if(/^(open|show|yes|on\b)/.test(r.ov))return true;
   if(r.v3){if(!r.listed){/* not listed in the sheet for this course: keep it closed for the public, but for signed-in courses use the date built into units.js (so a blank cell cannot lock activities that were already open) */
    if(r.pub)return false;{const sg=String(it.id).toLowerCase().split("/"),lv=sg[1];if(/^(hon|bio)$/.test(lv)&&!(lv===r.aud||(lv==="bio"&&r.aud==="con")))return false}const ur=unitRel(it.id)||it.release;
    return !!ur&&new Date(ur+"T00:00:00")<=new Date()}
