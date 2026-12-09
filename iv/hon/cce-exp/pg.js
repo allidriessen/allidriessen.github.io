@@ -56,7 +56,7 @@ const TCODE=()=>(window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher";
 PG.TEACH=!!(window.BVL&&BVL.preview);
 PG.$=$;
 PG.flash=t=>{const e=$("toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(PG.flash.t);PG.flash.t=setTimeout(()=>e.hidden=true,2600)};
-PG.link=u=>u?location.href=u:PG.flash("This part is coming soon.");
+PG.link=u=>u&&window.EMB?EMB.nav(u):u?location.href=u:PG.flash("This part is coming soon.");
 PG.shuf=(a,seed)=>{const r=a.slice();let s=seed%2147483646+1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=r.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
 PG.zoom=el=>{const d=document.createElement("div");d.id="zm";const c=el.cloneNode(true);c.removeAttribute("id");d.appendChild(c);d.onclick=()=>d.remove();document.body.appendChild(d)};
 PG.seed=salt=>(window.BVL?BVL.seed(salt):0)||0;

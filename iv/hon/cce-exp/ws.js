@@ -19,7 +19,7 @@ const WS=window.WS={
  sec:(k,o)=>{if(o){D.sec[k]={...(D.sec[k]||{}),...o};save()}return D.sec[k]||{}},
  /* written answer box (typed or Apple Pencil handwriting converted by Scribble; pasting is blocked) */
  box(host,key,prompt,rows){const w=document.createElement("div");w.className="wsq";
-  w.innerHTML=`<p style="font-weight:700;margin:12px 0 6px">${prompt}</p><textarea rows="${rows||4}" style="width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #ddd0ee;border-radius:10px" aria-label="Your written answer"></textarea><div class="note" style="font-size:12px;color:#6b5a85">Type, or write with your Apple Pencil. Pasting is turned off. Your answer saves automatically.</div>`;
+  w.innerHTML=`<p style="font-weight:700;margin:12px 0 6px">${prompt}</p><textarea rows="${rows||4}" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:2px solid #ddd0ee;border-radius:10px" aria-label="Your written answer"></textarea><div class="note" style="font-size:12px;color:#6b5a85">Type, or write with your Apple Pencil. Pasting is turned off. Your answer saves automatically.</div>`;
   host.appendChild(w);D.pr[key]=prompt;const t=w.querySelector("textarea");t.value=D.ans[key]||"";if(B())B().noPaste(t,()=>{w.querySelector(".note").textContent="Pasting is turned off. Please type or handwrite your own words."});
   let tm;const flush=()=>{clearTimeout(tm);D.ans[key]=t.value;save()};t.addEventListener("input",()=>{D.ans[key]=t.value;clearTimeout(tm);tm=setTimeout(save,500)});t.addEventListener("blur",flush);addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});return t},
  /* render an SVG string to a small JPEG and store it for the PDF */
@@ -167,6 +167,7 @@ function build(){const B_=B(),p=B_.profile(),d=new PDFDoc(),now=new Date();D._d=
  return{d,id,p}}
 const css=document.createElement("style");css.textContent=".wsblue{background:#1a73e8!important;color:#fff!important;border:0!important;font-size:16px!important}.wsblue[disabled]{background:#9db9e6!important;cursor:not-allowed}.wscheck li{margin:2px 0}.skb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.skc{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb;cursor:pointer;padding:0}.skc.on{box-shadow:0 0 0 3px #4b2e83}.skt,.sks{font:600 14px 'Open Sans',sans-serif;min-height:38px;padding:4px 10px;border:2px solid #4b2e83;border-radius:10px;background:#fff;color:#4b2e83;cursor:pointer}.skt.on{background:#4b2e83;color:#fff}";document.head.appendChild(css);
 WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
+ if(window.EMB&&pid&&pid!==FINAL_PART){host.innerHTML="";return}
  if(pid&&pid!==FINAL_PART){host.innerHTML='<div class="bvl-box"><h3>Your PDF</h3><p class="bvl-s">Your answers are saving automatically. You will sign and download your PDF once, on the last page of this lesson.</p></div>';return}
  if(!b||!b.user()){host.innerHTML='<div class="bvl-box"><h3>Download your worksheet</h3><p>Sign in on the <a href="/rhs/">home page</a> to create your PDF.</p></div>';return}
  const p=b.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your teacher and period in Profile settings on the home page.");

@@ -27,6 +27,16 @@ h1{margin:0;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:1.02}
 .go:hover,.go:focus-visible{background:#6a46ad}
 .soon{background:#e4daf1;color:#6b5a85;cursor:default}
 .foot{margin-top:26px;color:#fff;opacity:.6;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tab{background:rgba(255,255,255,.95);color:#241a38;border:3px solid transparent;border-radius:14px;padding:8px 12px;font:700 14px "Open Sans",system-ui,sans-serif;min-height:48px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;flex:1 1 150px;max-width:260px}
+.tab b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;flex:none}
+.tab span{line-height:1.2}
+.tab.on{border-color:var(--c);box-shadow:0 0 0 3px #fff}
+.tab[disabled]{opacity:.55;cursor:not-allowed}
+#stage{background:#f5f0fa;border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(10,0,30,.35);min-height:300px}
+#stage iframe{width:100%;border:0;display:block;border-radius:14px;background:transparent}
+.lead{background:rgba(255,255,255,.95);border-radius:14px;padding:10px 16px;margin:0 0 12px;font-size:15px}
+.pdfnote{background:rgba(255,255,255,.95);border-radius:14px;padding:10px 16px;margin:14px 0 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
 .notice{background:rgba(255,255,255,.95);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:#241a38;font-size:15px}
 .bvl-rsb{background:#fff;color:#8d2f4f;border:2px solid #d96a8a;border-radius:10px;padding:8px 14px;font:700 14px "Open Sans",system-ui,sans-serif;cursor:pointer}
@@ -47,23 +57,18 @@ h1{margin:0;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:1.02}
 <p class="u">Honors Biology · Unit 3 Cellular Dynamics: The Life &amp; Death of a Cell</p>
 </header>
 <div class="notice"><b>Your samples are unique to you.</b> The cells you examine and the numbers you work with are generated from your name, so your classmates will see different samples. Your answers and your PDF are your own work. Sign in on the home page so your progress and PDF can be saved.</div>
-<div class="grid" id="grid"></div>
-<p class="foot">Complete the parts in order. You will answer questions in each part and download a PDF of your work at the end.</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="Parts of this activity"></div>
+<div class="lead" id="lead"></div>
+<div id="stage"></div>
+<p class="pdfnote">Work through the six parts in order. Your answers save as you go. You will sign and download <b>one PDF</b> of your work at the end of <b>Part 6</b>.</p>
+<div id="sv" style="margin-top:14px"></div>
 <div id="rs" class="foot"></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script>
-/* ===== TEACHER: PASTE YOUR LINKS HERE =====
-   Put the full web address (URL) of each part between the quotes.
-   Leave a link empty ("") and that part shows "Coming soon". */
-const LINKS={
- 1:"cce-exp/p1.html",
- 2:"cce-exp/p2.html",
- 3:"cce-exp/p3a.html",
- 4:"cce-exp/p4.html",
- 5:"cce-exp/p5.html",
- 6:"cce-exp/p6.html"
-};
+const BASE="/iv/hon/cce-exp/";
+/* the page(s) shown in each tab. Part 3 has two pages (3A then 3B). */
+const FILES={1:["p1.html"],2:["p2.html"],3:["p3a.html","p3b.html"],4:["p4.html"],5:["p5.html"],6:["p6.html"]};
 const PARTS=[
  ["Comparison of Cell Structures and Features","Compare healthy and cancer tissue under a virtual microscope.","#a0507a"],
  ["Tumor Growth Stages and Types","Follow a tumor from a small polyp to metastasis.","#7a5bb5"],
@@ -83,7 +88,26 @@ function cell(x,y,r,k,cancer){return cancer
  for(let i=0;i<22;i++){const x=R()*1000,y=R()*700,r=22+R()*52,c=i%5==0;
   h+=`<g class="fl" style="--d:${9+R()*10}s;--x:${(R()-.5)*50}px;--y:${(R()-.5)*50}px;--r:${(R()-.5)*30}deg" opacity="${.07+R()*.14}">${cell(x,y,r,i+1,c)}</g>`}
  const b=document.getElementById("bg");b.setAttribute("viewBox","0 0 1000 700");b.setAttribute("preserveAspectRatio","xMidYMid slice");b.innerHTML=h})();
-function drawParts(){document.getElementById("grid").innerHTML=PARTS.map((p,i)=>{const n=i+1,u=LINKS[n],open=u&&(!window.BVL||BVL.released({id:"u3/cce/p"+n}));
- return `<div class="card" style="--c:${p[2]}"><div class="row"><svg class="dish" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fbe6ee" stroke="${p[2]}" stroke-width="4"/>${cell(32,32,17,n*2,n%2==0)}</svg><div><div class="part">Part ${n}</div><h2>${p[0]}</h2></div></div><p>${p[1]}</p>${open?`<a class="go" href="${u}">Open Part ${n} →</a>`:`<span class="go soon">${u?"Not yet discovered":"Coming soon"}</span>`}</div>`}).join("")}
-drawParts();if(window.BVL){BVL.mountResetActivity(document.getElementById("rs"),x=>x.startsWith("cancer-cell-exploration-")||x==="cce-ws"||x==="sc:cce"||x.startsWith("img:sk:")||(x.startsWith("img:")&&!/^img:(ch|ervl|bioch|biolife):/.test(x)),"Cancer Cell Exploration");BVL.guard("iv/hon/cce-exp");BVL.loadSchedule(drawParts)}
+const rel=n=>!window.BVL||BVL.released({id:"iv/hon/cce-exp/p"+n});
+const frames={};let cur=0;
+function drawTabs(){document.getElementById("tabs").innerHTML=PARTS.map((p,i)=>{const n=i+1,ok=rel(n);return `<button class="tab${n===cur?" on":""}" style="--c:${p[2]}" role="tab" aria-selected="${n===cur}" data-n="${n}" ${ok?"":"disabled"}><b>${n}</b><span>${ok?"Part "+n+"<br>"+p[0]:"Part "+n+"<br>Coming soon"}</span></button>`}).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(+b.dataset.n))}
+function fit(n){const f=frames[n];if(!f)return;if(n===3)f.style.height=Math.max(560,innerHeight-150)+"px"}
+function show(n,file,keep){if(!rel(n))return;cur=n;
+ Object.keys(frames).forEach(k=>frames[k].style.display=(+k===n)?"block":"none");
+ let f=frames[n];const want=file||FILES[n][0];
+ if(!f){f=frames[n]=document.createElement("iframe");f.title="Part "+n+": "+PARTS[n-1][0];f.setAttribute("scrolling","no");f.style.height=n===3?"":"700px";f.dataset.file=want;f.src=BASE+want;document.getElementById("stage").appendChild(f)}
+ else if(file&&f.dataset.file!==file){f.dataset.file=file;f.src=BASE+file}
+ fit(n);drawTabs();
+ document.getElementById("lead").innerHTML="<b>Part "+n+": "+PARTS[n-1][0]+"</b> · "+PARTS[n-1][1];
+ try{history.replaceState(null,"","#p"+n)}catch(e){}
+ if(!keep)scrollTo({top:Math.max(0,document.getElementById("tabs").offsetTop-10),behavior:"auto"})}
+const FILEPART={"p1.html":1,"p2.html":2,"p3a.html":3,"p3b.html":3,"p4.html":4,"p5.html":5,"p6.html":6};
+addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.cce!==1)return;
+ if(d.t==="h"){for(const k in frames)if(frames[k].contentWindow===e.source&&+k!==3)frames[k].style.height=Math.max(300,d.h+4)+"px";return}
+ if(d.t==="go"){const n=FILEPART[d.file];if(n)show(n,d.file);else scrollTo({top:0,behavior:"smooth"})}});
+addEventListener("resize",()=>fit(3));
+const m=/^#p([1-6])$/.exec(location.hash);
+drawTabs();show(m?+m[1]:1,null,true);
+if(window.BVL){BVL.mountResetActivity(document.getElementById("rs"),x=>x.startsWith("cancer-cell-exploration-")||x==="cce-ws"||x==="sc:cce"||x.startsWith("img:sk:")||(x.startsWith("img:")&&!/^img:(ch|ervl|bioch|biolife):/.test(x)),"Cancer Cell Exploration");BVL.mountSavePanel(document.getElementById("sv"));BVL.guard("iv/hon/cce-exp");BVL.loadSchedule(()=>{drawTabs()})}
 </script></body></html>
