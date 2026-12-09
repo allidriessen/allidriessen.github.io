@@ -80,6 +80,7 @@ select{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--pur);
 <link rel="manifest" href="/assets/site.webmanifest">
 </head>
 <body><div class="wrap"><header class="ph"><div><div class="ey">Cancer Cell Exploration</div><h1>Part 1: Comparison of Cell Structures and Features</h1></div><button class="pbtn ghost" id="hm">🏠 All parts</button></header><div id="app"></div><div id="exbox"></div><div id="savebox"></div><div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="tb" id="tb" hidden></div><div class="toast" id="toast" hidden></div></div>
+<script src="/iv/hon/cce-exp/embed.js"></script>
 <script src="/assets/bvl.js"></script>
 <script src="/assets/pdf.js"></script>
 <script src="/iv/hon/cce-exp/ws.js"></script>
@@ -125,7 +126,7 @@ const HOME_URL="../cce-exp.html";
 const TEACHER_CODE="teacher"; // teacher: change this code (tap the faint gear at the bottom right of any page)
 let TEACH=false;
 function flash(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>e.hidden=true,2600)}
-function link(u){u?location.href=u:flash("This part is coming soon.")}
+function link(u){if(u&&window.EMB)return EMB.nav(u);u?location.href=u:flash("This part is coming soon.")}
 let SKIPF=null,CURV=-1;
 const app=document.getElementById("app");
 const UOFF=(window.BVL?BVL.seed("cce-p1"):0)||0,PT=[20+2*(UOFF%5),6+(Math.floor(UOFF/5)%5)];

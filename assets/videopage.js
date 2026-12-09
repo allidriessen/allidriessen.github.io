@@ -47,7 +47,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 }`;document.head.appendChild(css);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(t){let e=document.querySelector(".vtoast");if(!e){e=document.createElement("div");e.className="vtoast";document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
-function go(u){u?location.href=u:toast("That page is coming soon.")}
+function go(u){if(u&&window.EMB)return EMB.nav(u);u?location.href=u:toast("That page is coming soon.")}
 VP.init=function(cfg){
  const B=window.BVL,W=window.WS;
  document.title=cfg.part+": "+cfg.title+" · "+cfg.lesson;
