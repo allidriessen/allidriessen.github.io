@@ -53,7 +53,6 @@ h1{margin:0;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:1.02}
 <header>
 <h1>Cancer Cell Exploration</h1>
 <p class="q">How are cancer cells different from normal cells?</p>
-<p class="u"><a href="/rhs/hon/u3.html" style="color:#f6c1cf">← Back to Unit 3</a></p>
 <p class="u">Honors Biology · Unit 3 Cellular Dynamics: The Life &amp; Death of a Cell</p>
 </header>
 <div class="notice"><b>Your samples are unique to you.</b> The cells you examine and the numbers you work with are generated from your name, so your classmates will see different samples. Your answers and your PDF are your own work. Sign in on the home page so your progress and PDF can be saved.</div>
@@ -96,7 +95,7 @@ function fit(n){const f=frames[n];if(!f)return;if(n===3)f.style.height=Math.max(
 function show(n,file,keep){if(!rel(n))return;cur=n;
  Object.keys(frames).forEach(k=>frames[k].style.display=(+k===n)?"block":"none");
  let f=frames[n];const want=file||FILES[n][0];
- if(!f){f=frames[n]=document.createElement("iframe");f.title="Part "+n+": "+PARTS[n-1][0];f.setAttribute("scrolling","no");f.style.height=n===3?"":"700px";f.dataset.file=want;f.src=BASE+want;document.getElementById("stage").appendChild(f)}
+ if(!f){f=frames[n]=document.createElement("iframe");f.title="Part "+n+": "+PARTS[n-1][0];f.setAttribute("scrolling","no");f.style.height=n===3?"":"700px";f.dataset.file=want;f.src=BASE+want;f.onload=()=>{if(window.BVL&&BVL.preview)tAll()};document.getElementById("stage").appendChild(f)}
  else if(file&&f.dataset.file!==file){f.dataset.file=file;f.src=BASE+file}
  fit(n);drawTabs();
  document.getElementById("lead").innerHTML="<b>Part "+n+": "+PARTS[n-1][0]+"</b> · "+PARTS[n-1][1];
@@ -107,6 +106,9 @@ addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.da
  if(d.t==="h"){for(const k in frames)if(frames[k].contentWindow===e.source&&+k!==3)frames[k].style.height=Math.max(300,d.h+4)+"px";return}
  if(d.t==="go"){const n=FILEPART[d.file];if(n)show(n,d.file);else scrollTo({top:0,behavior:"smooth"})}});
 addEventListener("resize",()=>fit(3));
+/* teacher unlock typed on the lesson page also unlocks every part frame */
+function tAll(){for(const k in frames){try{const w=frames[k].contentWindow;if(w.BVL)w.BVL.preview=true;w.dispatchEvent(new Event("bvl:teacher"))}catch(e){}}}
+addEventListener("bvl:teacher",tAll);
 const m=/^#p([1-6])$/.exec(location.hash);
 drawTabs();show(m?+m[1]:1,null,true);
 if(window.BVL){BVL.mountResetActivity(document.getElementById("rs"),x=>x.startsWith("cancer-cell-exploration-")||x==="cce-ws"||x==="sc:cce"||x.startsWith("img:sk:")||(x.startsWith("img:")&&!/^img:(ch|ervl|bioch|biolife):/.test(x)),"Cancer Cell Exploration");BVL.mountSavePanel(document.getElementById("sv"));BVL.guard("iv/hon/cce-exp");BVL.loadSchedule(()=>{drawTabs()})}

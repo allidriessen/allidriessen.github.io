@@ -124,7 +124,8 @@ const CONTENT=[
 /* ====== helpers ====== */
 const HOME_URL="../cce-exp.html";
 const TEACHER_CODE="teacher"; // teacher: change this code (tap the faint gear at the bottom right of any page)
-let TEACH=false;
+let TEACH=!!(window.BVL&&BVL.preview);
+window.addEventListener("bvl:teacher",()=>{TEACH=true;try{teacherBar();refresh()}catch(e){}});
 function flash(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>e.hidden=true,2600)}
 function link(u){if(u&&window.EMB)return EMB.nav(u);u?location.href=u:flash("This part is coming soon.")}
 let SKIPF=null,CURV=-1;
@@ -335,6 +336,6 @@ function teacherBar(){const b=document.getElementById("tb");b.hidden=false;
  document.getElementById("ex").onclick=()=>{TEACH=false;b.hidden=true;refresh()}}
 document.getElementById("hm").onclick=()=>link(HOME_URL);
 document.getElementById("tg").onclick=()=>{if(TEACH)return;const e=document.getElementById("tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
-document.getElementById("tc").onkeydown=e=>{if(e.key==="Enter"){if(e.target.value===TEACHER_CODE){TEACH=true;e.target.hidden=true;e.target.value="";teacherBar();refresh()}else{e.target.value="";flash("Incorrect code")}}};
+document.getElementById("tc").onkeydown=e=>{if(e.key==="Enter"){if(e.target.value===TEACHER_CODE){if(window.BVL)BVL.unlockTeacher(e.target.value);TEACH=true;e.target.hidden=true;e.target.value="";teacherBar();refresh()}else{e.target.value="";flash("Incorrect code")}}};
 loadP();home();
 </script></body></html>

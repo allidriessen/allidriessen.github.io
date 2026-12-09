@@ -72,10 +72,10 @@ details.hint{background:#fff7d6;color:#3a2e00;border:2px solid #e8c95a;border-ra
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Exploratory Biology">
 <link rel="manifest" href="/assets/site.webmanifest"></head><body><div class="wrap">
-<div class="top"><div><h1>Regulation of the Cell Cycle</h1><div class="sub">Honors Biology · Unit 3 Cellular Dynamics · <a href="/rhs/hon/u3.html">← Back to Unit 3</a></div><div class="sub">Read, write, and build your answers right on the cell cycle wheel. Your notebook becomes a PDF at the end.</div></div></div>
+<div class="top"><div><h1>Regulation of the Cell Cycle</h1><div class="sub">Honors Biology · Unit 3 Cellular Dynamics</div><div class="sub">Read, write, and build your answers right on the cell cycle wheel. Your notebook becomes a PDF at the end.</div></div></div>
 <div class="top"><div class="prog" id="prog"></div><span class="sub" id="who"></span></div>
 <div class="app"><div id="stagewrap"><div id="stage"></div></div><div id="nb"></div></div>
-<div class="foot"><span id="tmsg" class="sub"></span><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div>
+<div class="foot"><span id="tmsg" class="sub"></span><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options" hidden>⚙</span></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script>if(window.BVL)BVL.guard("iv/hon/rcc-exp","2099-01-01")</script>
@@ -523,6 +523,7 @@ function render(){stopAnim();DEF={};board.on=null;const p=PARTS[S.part];$("#stag
  refresh();$("#nb").scrollTop=0}
 $("#prog").innerHTML=NAMES.map((n,i)=>`<button data-i="${i}">${i+1} ${n}</button>`).join("");
 $("#prog").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,mx=Math.max(-1,...Object.keys(S.done).filter(k=>S.done[k]).map(Number));if(i<=mx+1||TEACH()){S.part=i;render()}};
+window.addEventListener("bvl:teacher",()=>{$("#tmsg").textContent="Teacher mode: you can move through every part.";render()});
 $("#tg").onclick=()=>{if(TEACH())return;const e=$("#tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
 $("#tc").onkeydown=e=>{if(e.key!=="Enter")return;const code=(window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher";if(e.target.value===code){try{sessionStorage.setItem("bvl:preview","1")}catch(x){}if(BV)BV.preview=true;e.target.hidden=true;e.target.value="";$("#tmsg").textContent="Teacher mode: you can move through every part.";render()}else{e.target.value="";$("#tmsg").textContent="Incorrect code"}};
 if(TEACH())$("#tmsg").textContent="Teacher mode: you can move through every part.";
