@@ -263,4 +263,16 @@ B.tiles=(el,items00)=>{const seen=get("seen")||{},fresh=[];
   return`<a class="tile${isNew?" fresh":""}" style="--c:${c}" href="${it.url}">${B.lens(c,i+1,it.theme)}<div class="tt">${it.sub?`<small>${esc(it.sub)}</small>`:""}<b>${esc(ti)}</b>${ds?`<span>${esc(ds)}</span>`:""}</div></a>`}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 document.addEventListener("DOMContentLoaded",B.bar);
+/* Where did the visitor come from? Open Access pages and class (rhs) pages leave a note for this browser tab.
+   An activity page then points its "back to Unit N" link to the right place: the class unit page, or the Open Access page. */
+B.fixBack=()=>{try{const path=location.pathname,SS=window.sessionStorage;
+ if(/^\/openaccess\/|^\/catalog\//.test(path)){SS.setItem("bvl:from","open");return}
+ if(/^\/rhs\//.test(path)){SS.setItem("bvl:from","rhs");return}
+ if(path==="/"||/^\/(teacheraccess)\//.test(path))return;
+ const from=SS.getItem("bvl:from"),pub=!(B.user&&B.user())&&!B.preview;
+ if(!(from==="open"||(!from&&pub)))return;
+ document.querySelectorAll("a[href]").forEach(a=>{let u;try{u=new URL(a.getAttribute("href"),location.href)}catch(e){return}
+  if(u.origin!==location.origin||!/^\/rhs\/(hon|bio|con)\/u\d+\.html$/.test(u.pathname)||a.closest(".tiles,nav,.tile"))return;
+  a.setAttribute("href","/openaccess/");a.textContent=a.textContent.replace(/^(\s*←\s*)?.*$/s,"← Back to Open Access")})}catch(e){}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",B.fixBack);else B.fixBack();
 })();
