@@ -16,7 +16,7 @@ B.cfg.sheetUrl=B.cfg.sheetUrl||PUB+"?gid=479998738&single=true&output=csv";
 B.cfg.scheduleUrl=B.cfg.scheduleUrl||"";
 B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];
 /* classes students can sign in to, and the teachers listed for each (an empty list = students type their teacher's last name) */
-B.cfg.courses=B.cfg.courses||[{id:"hon",title:"Honors Biology"},{id:"bio",title:"Biology"},{id:"con",title:"Biology Concepts"}];
+B.cfg.courses=B.cfg.courses||[{id:"hon",title:"Honors Biology"},{id:"bio",title:"Biology"},{id:"con",title:"Biology Concepts"},{id:"open",title:"Not an RHS student (open access)"}];
 B.cfg.teachersByCourse=B.cfg.teachersByCourse||{hon:B.cfg.teachers,bio:[],con:[B.cfg.teachers[0]]};B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
 try{if(B.preview)sessionStorage.setItem("bvl:preview","1");else if(sessionStorage.getItem("bvl:preview"))B.preview=true}catch(e){}
@@ -43,7 +43,7 @@ B.profile=()=>{const u=B.user();if(!u)return null;const x=B.users()[u.id]||{};re
 B.setProfile=(t,p,c)=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].teacher=t;us[u.id].period=p;if(c)us[u.id].course=c;set("users",us)}};
 B.setCourse=c=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].course=c;set("users",us)}};
 B.course=()=>{const p=B.profile();return p&&p.course||""};
-B.courseUrl=c=>"/rhs/"+c+"/";
+B.courseUrl=c=>c==="open"?"/openaccess/":"/rhs/"+c+"/";
 B.courseTitle=c=>((B.cfg.courses.find(x=>x.id===c)||{}).title)||c;
 B.seed=salt=>{const u=B.user(),s=(u?u.id:"guest")+"|"+salt;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%100000};
 B.pasteCount=()=>{const u=B.user();return u?(get("pb:"+u.id)||0):0};
@@ -104,11 +104,13 @@ B.bar=()=>{if(window.BVL_NOBAR)return;let d=document.querySelector(".bvl-bar");i
  const u=B.user();d.innerHTML=u?`<a href="${ROOT}rhs/">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${ROOT}rhs/">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
  const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()}};
 /* ---- sign-in form ---- */
-const tlist=c=>(c&&B.cfg.teachersByCourse[c])||(c?[]:B.cfg.teachers);
+/* teacher dropdowns are listed alphabetically by last name */
+const lastName=t=>String(t).trim().split(/\s+/).pop().toLowerCase();
+const tlist=c=>((c&&B.cfg.teachersByCourse[c])||(c?[]:B.cfg.teachers)).slice().sort((x,y)=>lastName(x).localeCompare(lastName(y)));
 const topts=c=>'<option value="">Teacher…</option>'+tlist(c).map(t=>`<option>${esc(t)}</option>`).join("");
 /* teacher control: a dropdown when the class has a teacher list, otherwise a box to type the teacher's last name */
 const tctl=(id,c)=>c&&!tlist(c).length?`<input type="text" id="${id}" placeholder="Teacher's last name" aria-label="Teacher's last name" autocomplete="off" autocapitalize="words">`:`<select id="${id}" aria-label="Teacher">${topts(c)}</select>`;
-const copts=()=>'<option value="">Choose your class…</option>'+B.cfg.courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("");
+const copts=()=>'<option value="">Choose your class…</option>'+B.cfg.courses.filter(c=>c.id!=="open"||/^\/openaccess/.test(location.pathname)).map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("");
 const popts=()=>'<option value="">Period…</option>'+Array.from({length:B.cfg.periods},(_,i)=>`<option>${i+1}</option>`).join("");
 B.mountSignIn=(el,done)=>{const u=B.user();
  if(u){const p=B.profile();el.innerHTML=`<div class="bvl-box"><h3>Welcome back, ${esc(u.name.split(" ")[0])}!</h3><p class="bvl-s">Your progress is saving on this device. <a href="${ROOT}my-work.html">My work</a> · <button class="g" id="so">Sign out</button></p>
@@ -216,13 +218,13 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
   fetch(u+(u.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(!o)return Promise.reject();B.sched=o;set(sKey(),{t:Date.now(),o});clearTimeout(tm);done()}).catch(()=>{clearTimeout(tm);go(i+1)})};
  go(0)};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
-B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),b=e.blk[k]||{};
+B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k0=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),k=fk||(k0==="open"?"pub":k0),b=e.blk[k]||{};
   return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
  if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
-B.released=it=>{if(B.preview)return true;const r=B.row(it.id);
+B.released=(it,fk)=>{if(B.preview)return true;const r=B.row(it.id,fk);
  if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
   if(r.v3){if(!r.listed)return false;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(r.pub)return false;const a=pdate(r.rel);
