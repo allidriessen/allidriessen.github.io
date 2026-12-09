@@ -175,7 +175,7 @@ WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
  host.innerHTML=`<div class="bvl-box"><h3>Download your worksheet as a PDF</h3><p class="bvl-s">The PDF includes your name, teacher and period, a summary of the key learning points, your samples, your answers, your first-try score, and your signature. You can upload it to Schoology or open it in Notability. It includes everything you have finished so far.</p>
  <p class="bvl-s"><b>Your samples are unique to you.</b> Your classmates' samples and numbers are different, so your PDF reflects your own work.</p>
  <p><b>Honor statement:</b> I completed this work myself, using my own samples and my own words.</p><p class="bvl-s">Sign with your finger or Apple Pencil:</p><div id="sigw"></div>
- <p class="bvl-msg" id="exm" aria-live="polite"></p><button class="wsblue" id="exb" disabled>\u2B07 Download PDF (you can upload this to Schoology)</button></div>`;
+ <p class="bvl-msg" id="exm" aria-live="polite"></p><button class="wsblue" id="exb" disabled>\u2B07 Download Full PDF (and Import to Notability)</button></div>`;
  const m=host.querySelector("#exm"),btn=host.querySelector("#exb");
  const sync=()=>{const ok=!sig.empty()&&!need.length;btn.disabled=!ok;m.className="bvl-msg e";m.textContent=need[0]||(sig.empty()?"Please sign above to enable the download.":"")};
  const sig=b.sigPad(host.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();save();sync()});sync();
