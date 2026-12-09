@@ -69,15 +69,15 @@ function start(){
     try{BVL.mountSignIn(document.getElementById("signin"))}catch(e){problem("The sign-in box had a problem: "+e.message)}
     try{
       if(!window.BVL_UNITS)return;
-      /* Divisions: Honors Biology uses BVL_UNITS (pages in /u1/ ...); Biology uses BVL_UNITS_BIO (pages in /bio/u1/ ...).
+      /* Divisions: Honors Biology uses BVL_UNITS (pages in /rhs/hon/ ...); Biology uses BVL_UNITS_BIO (pages in /rhs/bio/ ...).
          The choice is remembered on this device. /rhs/?d=bio opens the Biology division directly. */
       var DIVS=(window.BVL_DIVS&&window.BVL_UNITS_BIO)?BVL_DIVS:[{id:"honors"}],div="honors";
       try{div=new URLSearchParams(location.search).get("d")||localStorage.getItem("bvl:div")||"honors"}catch(e){}
       if(!DIVS.some(function(d){return d.id===div}))div="honors";
       try{localStorage.setItem("bvl:div",div)}catch(e){}
       var draw=function(){
-        var bio=div==="bio",list=bio?BVL_UNITS_BIO:BVL_UNITS,pre=bio?"bio/":"";
-        BVL.tiles(document.getElementById("grid"),list.map(function(u){return{id:pre+"u"+u.n,key:(bio?"bio-":"")+"unit"+u.n,sub:"Unit "+u.n,title:u.title,theme:u.theme,url:u.url||("/"+pre+"u"+u.n+"/home.html"),release:u.release}}))};
+        var bio=div==="bio",list=bio?BVL_UNITS_BIO:BVL_UNITS,lv=bio?"bio":"hon";
+        BVL.tiles(document.getElementById("grid"),list.map(function(u){return{id:"rhs/"+lv+"/u"+u.n,key:(bio?"bio-":"")+"unit"+u.n,sub:"Unit "+u.n,title:u.title,theme:u.theme,url:u.url||("/rhs/"+lv+"/u"+u.n+".html"),release:u.release}}))};
       var dv=document.getElementById("divs");
       if(DIVS.length>1){dv.hidden=false;
         var paint=function(){dv.innerHTML=DIVS.map(function(d){return'<button type="button" class="divb" data-d="'+d.id+'" aria-pressed="'+(d.id===div)+'">'+d.title+'</button>'}).join("")};

@@ -191,7 +191,7 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000);
  fetch(url+(url.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(o){B.sched=o;set(sKey(),{t:Date.now(),o})}}).catch(()=>{}).then(()=>{clearTimeout(tm);done()})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
-B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id];if(!e||!e.v2)return e||null;
+B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
