@@ -226,16 +226,18 @@ B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[i
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
+/* the date built into units.js for an activity (the page's own hard-coded fallback can be older, e.g. 2099) */
+const unitRel=id=>{let ur="";const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(id).toLowerCase())ur=x.release||u.release||ur}));return ur};
 B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
  if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
   if(r.v3){if(!r.listed){/* not listed in the sheet for this course: keep it closed for the public, but for signed-in courses use the date built into units.js (so a blank cell cannot lock activities that were already open) */
-   if(r.pub)return false;let ur=it.release;if(!ur){const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(it.id).toLowerCase())ur=x.release||u.release}))}
+   if(r.pub)return false;const ur=unitRel(it.id)||it.release;
    return !!ur&&new Date(ur+"T00:00:00")<=new Date()}
   const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(r.pub)return false;const a=pdate(r.rel);
   if(a){const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(!r.v2)return false}
- return !it.release||new Date(it.release+"T00:00:00")<=new Date()};
+ {const ur=unitRel(it.id)||it.release;return !ur||new Date(ur+"T00:00:00")<=new Date()}};
 /* put at the top of a page that should be locked until released */
 B._ingest=ingest;B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p>'+(/[?&]why\b/.test(location.search)?'<pre style="white-space:pre-wrap;font-size:12px;background:#f3f3f3;padding:8px">'+JSON.stringify({id:id,signedIn:!!(B.user&&B.user()),course:(B.profile&&B.profile()||{}).course,row:B.row(id),inSheet:!!B.sched[String(id).toLowerCase()],aliasTo:(window.BVL_ALIAS||{})[id]},null,1)+'</pre>':'')+'</div>'};const rt=document.documentElement;if(!B.schedLoaded)rt.style.visibility="hidden";const show=()=>{rt.style.visibility=""};setTimeout(show,6000);try{B.loadSchedule(()=>{show();chk()})}catch(e){show();chk()}};
 const BG='<rect width="100" height="100" fill="#fbe6ee"/>';
