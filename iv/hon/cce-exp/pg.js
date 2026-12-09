@@ -69,7 +69,7 @@ PG.init=cfg=>{
  <main id="pg"></main>
  <div class="nav"><button class="pbtn ghost" id="bk" ${cfg.backUrl?"":"hidden"}>← Back</button><button class="pbtn" id="nx" ${cfg.nextUrl||cfg.nextLabel?"":"hidden"}>${cfg.nextLabel||"Next →"}</button></div>
  <div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="toast" id="toast" hidden></div></div>`);
- const home=cfg.homeUrl||"../cce.html";
+ const home=cfg.homeUrl||"../cce-exp.html";
  $("hm").onclick=()=>PG.link(home);$("bk").onclick=()=>PG.link(cfg.backUrl);
  PG.locked=cfg.nextLocked!==false;
  PG.sync=()=>{const n=$("nx");if(n)n.disabled=PG.locked&&!PG.TEACH};
