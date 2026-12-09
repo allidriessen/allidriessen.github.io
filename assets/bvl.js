@@ -14,7 +14,10 @@ B.cfg.sheetUrls=B.cfg.sheetUrls||{"Ms. Driessen":PUB+"?gid=0&single=true&output=
 B.cfg.sheetUrl=B.cfg.sheetUrl||PUB+"?gid=479998738&single=true&output=csv";
 /* NEW single-sheet format: ONE published tab (File > Share > Publish to web > that tab > CSV) with a Public block, an Honors block (shared by both teachers) and a Biology block. Paste its link here and it replaces the per-teacher tabs above. Leave "" to keep using the old tabs. */
 B.cfg.scheduleUrl=B.cfg.scheduleUrl||"";
-B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];B.cfg.periods=B.cfg.periods||7;
+B.cfg.teachers=B.cfg.teachers||["Ms. Driessen","Ms. Bennett"];
+/* classes students can sign in to, and the teachers listed for each (an empty list = students type their teacher's last name) */
+B.cfg.courses=B.cfg.courses||[{id:"hon",title:"Honors Biology"},{id:"bio",title:"Biology"},{id:"con",title:"Biology Concepts"}];
+B.cfg.teachersByCourse=B.cfg.teachersByCourse||{hon:B.cfg.teachers,bio:[],con:[B.cfg.teachers[0]]};B.cfg.periods=B.cfg.periods||7;
 B.preview=(new URLSearchParams(location.search).get("preview")||"\0")===B.cfg.teacherCode;
 try{if(B.preview)sessionStorage.setItem("bvl:preview","1");else if(sessionStorage.getItem("bvl:preview"))B.preview=true}catch(e){}
 /* ---- accounts ---- */
@@ -27,8 +30,9 @@ B.signIn=async(f,l,pin,ex)=>{
  if(!/^\d{4}$/.test(pin))return{err:"Your PIN must be exactly 4 numbers."};
  const id=norm(f,l),us=B.users(),h=await hash(id+"|"+pin);
  if(us[id]){if(us[id].h!==h)return{err:"That PIN does not match this name.",forgot:1}}
- else{if(!ex||!ex.teacher||!ex.period)return{err:"New here? Please choose your teacher and class period."};us[id]={name:f.trim()+" "+l.trim(),h,c:Date.now(),teacher:ex.teacher,period:ex.period};if(!set("users",us))return{err:"This browser is blocking saving (private browsing?)."}}
+ else{if(!ex||!ex.course||!ex.teacher||!ex.period)return{err:"New here? Please choose your class, your teacher, and your class period."};us[id]={name:f.trim()+" "+l.trim(),h,c:Date.now(),course:ex.course,teacher:ex.teacher,period:ex.period};if(!set("users",us))return{err:"This browser is blocking saving (private browsing?)."}}
  if(ex&&ex.teacher&&ex.period&&!us[id].teacher){us[id].teacher=ex.teacher;us[id].period=ex.period;set("users",us)}
+ if(ex&&ex.course&&!us[id].course){us[id].course=ex.course;set("users",us)}
  set("current",{id,name:us[id].name});return{ok:1}};
 B.resetPin=async(f,l,pin,code)=>{
  if(code!==B.cfg.teacherCode)return{err:"Teacher code is incorrect."};
@@ -36,7 +40,11 @@ B.resetPin=async(f,l,pin,code)=>{
  const id=norm(f,l),us=B.users();if(!us[id])return{err:"No saved profile with that name on this device."};
  us[id].h=await hash(id+"|"+pin);set("users",us);set("current",{id,name:us[id].name});return{ok:1}};
 B.profile=()=>{const u=B.user();if(!u)return null;const x=B.users()[u.id]||{};return{name:u.name,id:u.id,teacher:x.teacher||"",period:x.period||"",course:x.course||""}};
-B.setProfile=(t,p)=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].teacher=t;us[u.id].period=p;set("users",us)}};
+B.setProfile=(t,p,c)=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].teacher=t;us[u.id].period=p;if(c)us[u.id].course=c;set("users",us)}};
+B.setCourse=c=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].course=c;set("users",us)}};
+B.course=()=>{const p=B.profile();return p&&p.course||""};
+B.courseUrl=c=>"/rhs/"+c+"/";
+B.courseTitle=c=>((B.cfg.courses.find(x=>x.id===c)||{}).title)||c;
 B.seed=salt=>{const u=B.user(),s=(u?u.id:"guest")+"|"+salt;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%100000};
 B.pasteCount=()=>{const u=B.user();return u?(get("pb:"+u.id)||0):0};
 /* block pasting, dropping, and large one-shot insertions (e.g. AI writing tools) in answer boxes */
@@ -96,24 +104,30 @@ B.bar=()=>{if(window.BVL_NOBAR)return;let d=document.querySelector(".bvl-bar");i
  const u=B.user();d.innerHTML=u?`<a href="${ROOT}rhs/">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${ROOT}rhs/">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
  const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()}};
 /* ---- sign-in form ---- */
-const topts=()=>'<option value="">Teacher…</option>'+B.cfg.teachers.map(t=>`<option>${esc(t)}</option>`).join("");
+const tlist=c=>(c&&B.cfg.teachersByCourse[c])||(c?[]:B.cfg.teachers);
+const topts=c=>'<option value="">Teacher…</option>'+tlist(c).map(t=>`<option>${esc(t)}</option>`).join("");
+/* teacher control: a dropdown when the class has a teacher list, otherwise a box to type the teacher's last name */
+const tctl=(id,c)=>c&&!tlist(c).length?`<input type="text" id="${id}" placeholder="Teacher's last name" aria-label="Teacher's last name" autocomplete="off" autocapitalize="words">`:`<select id="${id}" aria-label="Teacher">${topts(c)}</select>`;
+const copts=()=>'<option value="">Choose your class…</option>'+B.cfg.courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("");
 const popts=()=>'<option value="">Period…</option>'+Array.from({length:B.cfg.periods},(_,i)=>`<option>${i+1}</option>`).join("");
 B.mountSignIn=(el,done)=>{const u=B.user();
  if(u){const p=B.profile();el.innerHTML=`<div class="bvl-box"><h3>Welcome back, ${esc(u.name.split(" ")[0])}!</h3><p class="bvl-s">Your progress is saving on this device. <a href="${ROOT}my-work.html">My work</a> · <button class="g" id="so">Sign out</button></p>
- <details ${p.teacher&&p.period?"":"open"}><summary><b>Profile settings:</b> <span id="ps0">${esc(p.teacher||"no teacher chosen")}, period ${esc(p.period||"?")}</span></summary><div class="bvl-fields"><select id="pt" aria-label="Teacher">${topts()}</select><select id="pp" aria-label="Class period">${popts()}</select><button id="ps">Save</button></div><div class="bvl-msg" id="pm" aria-live="polite"></div></details></div>`;
-  $(el,"#pt").value=p.teacher;$(el,"#pp").value=p.period;
-  $(el,"#ps").onclick=()=>{const t=$(el,"#pt").value,pe=$(el,"#pp").value,m=$(el,"#pm");if(!t||!pe){m.textContent="Please choose a teacher and a period.";m.className="bvl-msg e";return}const ch=t!==p.teacher&&Object.keys(B.cfg.sheetUrls).length;B.setProfile(t,pe);m.textContent=ch?"Saved! Loading your class schedule…":"Saved!";m.className="bvl-msg k";$(el,"#ps0").textContent=t+", period "+pe;if(ch)setTimeout(()=>location.reload(),600)};
+ <details ${p.teacher&&p.period&&p.course?"":"open"}><summary><b>Profile settings:</b> <span id="ps0">${esc(p.course?B.courseTitle(p.course)+", ":"")}${esc(p.teacher||"no teacher chosen")}, period ${esc(p.period||"?")}</span></summary><div class="bvl-fields"><select id="pc" aria-label="Class">${copts()}</select><span id="ptw">${tctl("pt",p.course)}</span><select id="pp" aria-label="Class period">${popts()}</select><button id="ps">Save</button></div><div class="bvl-msg" id="pm" aria-live="polite"></div></details></div>`;
+  $(el,"#pc").value=p.course;$(el,"#pt").value=p.teacher;$(el,"#pp").value=p.period;
+  $(el,"#pc").onchange=()=>{$(el,"#ptw").innerHTML=tctl("pt",$(el,"#pc").value)};
+  $(el,"#ps").onclick=()=>{const c=$(el,"#pc").value,t=$(el,"#pt").value.trim(),pe=$(el,"#pp").value,m=$(el,"#pm");if(!c||!t||!pe){m.textContent="Please choose your class, your teacher, and a period.";m.className="bvl-msg e";return}const ch=c!==p.course;B.setProfile(t,pe,c);m.textContent=ch?"Saved! Loading your class page…":"Saved!";m.className="bvl-msg k";$(el,"#ps0").textContent=B.courseTitle(c)+", "+t+", period "+pe;if(ch)setTimeout(()=>{location.href=B.courseUrl(c)},600)};
   $(el,"#so").onclick=()=>{B.signOut();B.bar();B.mountSignIn(el,done)};return}
  el.innerHTML=`<div class="bvl-box"><h3>Sign in to save your progress</h3>
- <p class="bvl-s"><b>How saving works:</b> your name and PIN create a private save file inside this iPad's web browser. Nothing is uploaded to the internet or a cloud, and your teacher cannot see it. Your progress comes back when you reopen this site on the same iPad and browser. If you clear Safari's website data, use private browsing, or switch devices, it will not come with you, so use "Save progress file" at the end of an activity as a backup. Your teacher and class period are printed on your PDF; you can change them later in Profile settings. First time here? Type your name, choose your teacher and period, and make up a 4-number PIN you will remember.</p>
+ <p class="bvl-s"><b>How saving works:</b> your name and PIN create a private save file inside this iPad's web browser. Nothing is uploaded to the internet or a cloud, and your teacher cannot see it. Your progress comes back when you reopen this site on the same iPad and browser. If you clear Safari's website data, use private browsing, or switch devices, it will not come with you, so use "Save progress file" at the end of an activity as a backup. Your teacher and class period are printed on your PDF; you can change them later in Profile settings. First time here? Type your name, choose your class, teacher and period, and make up a 4-number PIN you will remember.</p>
  <div class="bvl-fields"><input type="text" id="bf" placeholder="First name" autocomplete="off" autocapitalize="words"><input type="text" id="bl" placeholder="Last name" autocomplete="off" autocapitalize="words"><input type="password" id="bp" placeholder="4-number PIN" inputmode="numeric" maxlength="4" autocomplete="off"></div>
- <div class="bvl-fields"><select id="bte" aria-label="Teacher">${topts()}</select><select id="bpe" aria-label="Class period">${popts()}</select></div>
+ <div class="bvl-fields"><select id="bco" aria-label="Class">${copts()}</select><span id="btw">${tctl("bte","")}</span><select id="bpe" aria-label="Class period">${popts()}</select></div>
  <button id="bgo">Sign in / Create</button> <button class="g" id="bfg" hidden>Forgot PIN?</button>
  <div class="bvl-fields" id="bfx" hidden><input type="password" id="bt" placeholder="Teacher code"><input type="password" id="bn" placeholder="New 4-number PIN" inputmode="numeric" maxlength="4"><button id="brs">Reset PIN</button></div>
  <div class="bvl-msg" id="bm" aria-live="polite"></div></div>`;
  const m=(t,c)=>{const e=$(el,"#bm");e.textContent=t;e.className="bvl-msg "+(c||"")},v=i=>$(el,i).value;
  const fin=r=>{if(r.ok){B.bar();done&&done();B.mountSignIn(el,done)}else{m(r.err,"e");if(r.forgot)$(el,"#bfg").hidden=false}};
- $(el,"#bgo").onclick=async()=>fin(await B.signIn(v("#bf"),v("#bl"),v("#bp"),{teacher:v("#bte"),period:v("#bpe")}));
+ $(el,"#bco").onchange=()=>{$(el,"#btw").innerHTML=tctl("bte",$(el,"#bco").value)};
+ $(el,"#bgo").onclick=async()=>fin(await B.signIn(v("#bf"),v("#bl"),v("#bp"),{course:v("#bco"),teacher:v("#bte").trim(),period:v("#bpe")}));
  $(el,"#bfg").onclick=()=>{$(el,"#bfx").hidden=false};
  $(el,"#brs").onclick=async()=>fin(await B.resetPin(v("#bf"),v("#bl"),v("#bn"),v("#bt")))};
 /* ---- save and hand in panel ---- */
