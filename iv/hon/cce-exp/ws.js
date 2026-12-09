@@ -176,7 +176,10 @@ WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
  <p class="bvl-s"><b>Your samples are unique to you.</b> Your classmates' samples and numbers are different, so your PDF reflects your own work.</p>
  <p><b>Honor statement:</b> I completed this work myself, using my own samples and my own words.</p><p class="bvl-s">Sign with your finger or Apple Pencil:</p><div id="sigw"></div>
  <p class="bvl-msg" id="exm" aria-live="polite"></p><button class="wsblue" id="exb" disabled>\u2B07 Download Full PDF (and Import to Notability)</button></div>`;
- const m=host.querySelector("#exm"),btn=host.querySelector("#exb");
+ const m=host.querySelector("#exm"),btn=host.querySelector("#exb");b.addReportBtn(btn,"Download Grade Report for Schoology",()=>{const PL={p1:"Part 1: Healthy vs. cancer cells",p2:"Part 2: Tumor growth",p4:"Part 4",p5:"Part 5",vp:"Virtual patient"};
+  b.gradeReport({D,title:"Cancer Cell Exploration",sub:"Honors Biology · Unit 3 Cellular Dynamics",file:"Cancer-Cell-Exploration",sc:"cce",honor:"Honor statement: I completed this work myself, using my own samples and my own words.",
+   parts:Object.keys(PL).map(k=>[PL[k],k]),prompt:id=>PROMPT[id]||D.pr[id]||id,
+   items:()=>Object.keys(D.mc).filter(k=>/^(p[1245]|vp):/.test(k)&&!/^p1:q4:/.test(k)).map(k=>({id:k,kind:"mc",part:k.split(":")[0]})).concat(Object.keys(D.ans).map(k=>({id:k,kind:"w",part:""})))})},m);
  const sync=()=>{const ok=!sig.empty()&&!need.length;btn.disabled=!ok;m.className="bvl-msg e";m.textContent=need[0]||(sig.empty()?"Please sign above to enable the download.":"")};
  const sig=b.sigPad(host.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();save();sync()});sync();
  btn.onclick=async()=>{btn.disabled=true;m.className="bvl-msg k";m.textContent="Making your PDF…";D.sig=sig.data();save();

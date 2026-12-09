@@ -21,6 +21,7 @@ else{const p=b.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your
  const m=fin.querySelector("#exm"),btn=fin.querySelector("#exb");
  const sig=b.sigPad(fin.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();L.save();sync()});
  sync=()=>{const ok=!sig.empty()&&!need.length&&done();btn.disabled=!ok;m.className="fb bad";m.textContent=need[0]||(!done()?"Answer every question above to turn on the download button.":sig.empty()?"Sign your name above to turn on the download button.":"")};sync();
+ b.addReportBtn(btn,"Download my Grade Report",()=>CH.gradeReport(),m);
  btn.onclick=()=>{btn.disabled=true;D.sig=sig.data();L.saveNow();CH.pdf(m,{});setTimeout(()=>{btn.disabled=false},500)}}
 if(window.BVL&&BVL.mountSavePanel){const sv=document.createElement("div");main.appendChild(sv);BVL.mountSavePanel(sv)}
 const nav=document.createElement("div");nav.className="navrow";nav.innerHTML='<a class="pbtn ghost" href="/iv/bio/ch-exp/p4.html" style="text-decoration:none">← Back to Part 4</a><a class="pbtn" href="/iv/bio/ch-exp.html" style="text-decoration:none">Back to lesson home</a>';main.appendChild(nav);

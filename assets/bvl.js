@@ -208,6 +208,46 @@ B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=
 B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
  const n=rec.rows.length;d.room(30+n*17);d.text("Understanding self-check (0 = I do not understand yet, 5 = I get it!)",{size:11,bold:true,color:[58,86,168],gap:3});
  rec.rows.forEach((r,i)=>{const val=rec.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)};
+/* one-line text of the self-check ratings for grade reports, e.g. "4, 3, not rated, 5" (empty if none rated) */
+B.scLine=key=>{const r=B.load("sc:"+key);if(!r||!r.rows||!(r.v||[]).some(x=>x!=null))return"";return r.rows.map((_,i)=>r.v[i]==null?"-":r.v[i]).join("  ·  ")};
+/* One-page Grade Report for Schoology, built from a lab-style data object D ({mc,ans,pr,sig,order}).
+   cfg: {D, title, sub, file, sc (self-check key), items?:()=>[{id,kind:"mc"|"w",part}], parts:[[label,partId]], prompt?:id=>text, honor?, simple?}
+   Items default to D.order (mc excluding predictions/observations, and written answers). */
+B.gradeReport=cfg=>{const D=cfg.D,p=B.profile(),d=new PDFDoc(),now=new Date(),W_=504,BL=[58,86,168],GR=[90,90,110],K=[20,20,30];
+ const strip=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+ const sid=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
+ const all=(cfg.items?cfg.items():(D.order||[]).map(i=>({id:i.id||i.key,kind:i.t==="mc"?"mc":i.t==="w"?"w":"",part:i.part}))).filter(i=>i.kind);
+ const mcs=all.filter(i=>i.kind==="mc").filter(i=>{const q=D.mc[i.id];return q&&!q.pred&&!q.obs}),ws=all.filter(i=>i.kind==="w");
+ const ans=q=>q&&q.d,ok=q=>q&&q.d&&!q.w;
+ const nAns=mcs.filter(i=>ans(D.mc[i.id])).length,nOk=mcs.filter(i=>ok(D.mc[i.id])).length,wDone=ws.filter(i=>(D.ans[i.id]||"").trim()).length;
+ const complete=nAns===mcs.length&&wDone===ws.length&&!!D.sig;const sec=(t,fn)=>fn();
+ const chk="V-"+(()=>{let h=2166136261;const t=[p.id,nOk,mcs.length,nAns,sid,now.toISOString().slice(0,10)].join("|");for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).toUpperCase().padStart(8,"0")})();
+ const line=(t,o)=>d.text(t,Object.assign({size:9,gap:1,w:W_},o||{}));
+ d.text(cfg.title+": Grade Report",{size:16,bold:true,color:BL,gap:0});
+ if(cfg.sub)d.text(cfg.sub,{size:8.5,color:GR,gap:2});d.rule([190,198,225]);
+ d.text("Name: "+p.name+"     Student ID: "+p.id,{size:10,bold:true,color:K,gap:0});
+ d.text("Teacher: "+p.teacher+"     Period: "+p.period+"     Submission ID: "+sid,{size:9.5,color:K,gap:0});
+ d.text("Date: "+now.toLocaleString()+"     Verification code: "+chk,{size:9,color:GR,gap:5});
+ const y0=d.y;d.room(34);d.box(54,d.y,W_,24,complete?[226,244,236]:[253,236,232],complete?[47,143,131]:[192,57,43]);d.y+=7;
+ d.text("Status: "+(complete?"COMPLETE":"INCOMPLETE")+"   ·   "+nAns+" of "+mcs.length+" questions answered   ·   "+wDone+" of "+ws.length+" written answers",{size:8.5,bold:true,color:K,x:62,gap:0});d.y=y0+32;
+ d.text("Score: "+nOk+" of "+mcs.length+" correct on the first try",{size:12,bold:true,color:BL,gap:5});
+ if(cfg.parts&&cfg.parts.length){const cw=[250,100,154];const row=(c,b,f)=>{d.room(14);const yy=d.y;let x=54;c.forEach((t,i)=>{d.box(x,yy,cw[i],13,f||null,[190,198,225]);x+=cw[i]});x=54;c.forEach((t,i)=>{const sv=d.y;d.y=yy+2;d.text(t,{size:8.5,bold:b,color:K,x:x+4,w:cw[i]-8,gap:0});x+=cw[i];d.y=sv});d.y=yy+13};
+  row(["Part","Questions answered","First-try correct"],true,[238,242,255]);
+  cfg.parts.forEach(([lab,pid])=>{const m=mcs.filter(i=>i.part===pid);if(!m.length)return;row([lab,m.filter(i=>ans(D.mc[i.id])).length+" of "+m.length,m.filter(i=>ok(D.mc[i.id])).length+" of "+m.length])});d.gap(6)}
+ if(ws.length)d.text("Written answers: first line of each (graded by hand)",{size:10,bold:true,color:BL,gap:3});
+ ws.forEach((i,n)=>{const pr=strip(cfg.prompt?cfg.prompt(i.id):D.pr[i.id]||i.id),a=String(D.ans[i.id]||"").split(/\n/).map(x=>x.trim()).find(Boolean)||"";
+  const lab=(pr.match(/^\s*(\d+[a-z]?)[.)]/)||[])[1]||String(n+1),ln=d.wrap("Q"+lab+"  "+(a||"(not answered)"),8,false,W_)[0];
+  d.text(ln,{size:8,color:a?K:[170,60,60],gap:1.5,w:W_})});
+ const sl=B.scLine&&cfg.sc?B.scLine(cfg.sc):"";d.gap(3);d.room(70);
+ d.text("Self-reflection (0 to 5, 5 = I get it!):  "+(sl||"not rated"),{size:8.5,bold:true,color:BL,gap:5});
+ d.text(cfg.honor||"Honor statement: I completed this work myself, in my own words.",{size:8.5,bold:true,color:K,gap:2});
+ if(D.sig)d.image(D.sig,1040,300,130,37);else d.text("(No signature)",{size:9,color:[170,60,60],gap:2});
+ d.text("Signed by "+p.name+" on "+now.toLocaleString(),{size:8.5,color:GR,gap:0});
+ d.save(cfg.file+"-Grade-Report-"+p.name.replace(/[^A-Za-z0-9]+/g,"-")+".pdf",(i,n)=>p.name+"  ·  "+cfg.title+"  ·  Grade report  ·  page "+i+" of "+n);return d};
+/* put a green Grade Report button next to the blue full-PDF button; it enables and disables together with it */
+B.addReportBtn=(exb,label,make,msgEl)=>{if(!exb||document.getElementById("brep"))return;const g=document.createElement("button");g.type="button";g.id="brep";g.textContent=label;g.style.margin="4px 0 4px 8px";g.disabled=exb.disabled;
+ exb.insertAdjacentElement("afterend",g);new MutationObserver(()=>{g.disabled=exb.disabled}).observe(exb,{attributes:true,attributeFilter:["disabled"]});
+ g.onclick=()=>{try{make();if(msgEl){msgEl.className=(msgEl.className||"").replace(/\b(bad|e)\b/,"")+" good";msgEl.textContent="Your Grade Report was saved. Check your Downloads or Files app."}}catch(e){if(msgEl){msgEl.textContent="Sorry, the report could not be made ("+e.message+")."}}}};
 /* "Erase my work for this activity": on an activity page it erases that activity; on My work you pick which one */
 B.eraseOne=()=>{const here=B.ACT[B.pageId()];if(here)return`<p class="bvl-s" style="margin:10px 0 4px">Or restart only this activity:</p><button class="g" data-a="one">Erase my work for this activity</button>`;
  const u=B.user(),d=u&&get("data:"+u.id)||{},opts=Object.keys(B.ACT).filter(id=>Object.keys(d).some(B.ACT[id].m)).map(id=>`<option value="${id}">${esc(B.ACT[id].name)}</option>`).join("");

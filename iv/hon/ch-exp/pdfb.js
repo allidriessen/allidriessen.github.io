@@ -44,6 +44,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  d.gap(6);d.rule();
  const pc=b.pasteCount();if(pc>0)d.text("Note: "+pc+" attempt(s) to paste text were blocked while completing this activity.",{size:8.5,color:[110,110,110]});
  return{d,id,p}};
+CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'Cellular Homeostasis & Membrane Transport',sub:'Honors Biology · Unit 3 Cellular Dynamics',file:'Cellular-Homeostasis',sc:'ch',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k])})};
 CH.pdf=(msgEl,o)=>{if(!window.BVL||!BVL.user()){msgEl.className="fb bad";msgEl.textContent="Sign in on the home page first so your work can be saved and printed.";return}
  try{L.load();const r=CH.buildPdf(o),nm="Cellular-Homeostasis-"+(o&&o.partial?o.partial.replace(/\s+/g,"")+"-":"")+r.p.name.replace(/\s+/g,"-")+".pdf";
   r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);msgEl.className="fb good";msgEl.textContent="Your PDF was saved. Check your Downloads or Files app."+(o&&o.partial?"":" Upload it to Schoology.")}

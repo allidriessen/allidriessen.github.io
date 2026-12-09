@@ -17,7 +17,7 @@ header a{color:var(--muted);font-weight:600;text-decoration:none}
 .brandlink{display:inline-flex;align-items:center;gap:14px;color:var(--muted);font-weight:600;text-decoration:none}.brandlink img{display:block;width:64px;height:auto}
 .un{margin:18px 0 0;color:var(--muted);font-weight:700;font-size:16px}
 h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.08;letter-spacing:-.02em}
-#grid{padding-bottom:40px}
+.grp{padding-bottom:30px}.grp h2{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:800}.gd{margin:2px 0 14px;color:var(--muted);font-weight:600}
 .note{color:var(--muted);font-weight:600;padding-bottom:40px}
 .err{background:#fdecea;border:2px solid #c0392b;color:#7a1f16;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:600}
 </style>
@@ -37,7 +37,10 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
   <h1 id="ut"></h1>
 </header>
 <div id="msg"></div>
-<main><nav class="tiles" id="grid" aria-label="Activities"></nav></main>
+<main>
+<section class="grp" id="s-lab"><h2>Virtual labs &amp; explorations</h2><p class="gd">Guided activities with questions to answer along the way.</p><nav class="tiles" id="g-lab" aria-label="Virtual labs and explorations"></nav></section>
+<section class="grp" id="s-sim"><h2>Independent simulators</h2><p class="gd">Open-ended tools to explore on your own, as many times as you like.</p><nav class="tiles" id="g-sim" aria-label="Independent simulators"></nav></section>
+</main>
 </div>
 <script>
 /* Biology (on-level) unit page. The unit number is the data-unit value on the <html> tag above.
@@ -53,12 +56,12 @@ load("/assets/units.js",function(){
       document.getElementById("msg").innerHTML="";
       try{
         if(!window.BVL_UNITS_BIO)throw new Error("BVL_UNITS_BIO is missing");var U=BVL_UNITS_BIO.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in BVL_UNITS_BIO");
-        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/bio/">Back to home</a></p>';return}
+        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/bio/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/bio/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");
         var A=(U.activities||[]).map(function(a){var o={};for(var k in a)o[k]=a[k];o.theme=a.theme||U.theme;o.id=a.id||("rhs/bio/u"+N+"/"+(a.key.replace(/^bio-/,"")));return o});
-        if(!A.length){document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
-        BVL.tiles(document.getElementById("grid"),A);
+        if(!A.length){["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
+        ["lab","sim"].forEach(function(g){var items=A.filter(function(a){return(a.group||"lab")===g});document.getElementById("s-"+g).hidden=!items.length;if(items.length)BVL.tiles(document.getElementById("g-"+g),items)});
       }catch(e){problem("Teacher: this page could not read its settings from /assets/units.js ("+e.message+").")}
     }
     render();BVL.loadSchedule(render);
