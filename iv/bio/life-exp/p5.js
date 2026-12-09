@@ -30,6 +30,7 @@ const api=CH.bench({id:"p5",q:"What jobs does a cell do to stay alive?",scenes:S
    const m=fin.querySelector("#exm"),btn=fin.querySelector("#exb");
    const sig=bv.sigPad(fin.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();L.save();sync()});
    sync=()=>{const ok=!sig.empty()&&!need.length&&done();btn.disabled=!ok;m.className="fb bad";m.textContent=need[0]||(!done()?"Answer every question above to turn on the download button.":sig.empty()?"Sign your name above to turn on the download button.":"")};sync();
+   window.BVL.addReportBtn(btn,"Download my Grade Report",()=>CH.gradeReport(),m);
    btn.onclick=()=>{btn.disabled=true;D.sig=sig.data();L.saveNow();CH.pdf(m,{});setTimeout(()=>{btn.disabled=false},500)}}
   if(bv&&bv.mountSavePanel){const sv=document.createElement("div");b.appendChild(sv);bv.mountSavePanel(sv)}
   const nav=document.createElement("div");nav.className="navrow";nav.innerHTML='<a class="pbtn ghost" href="/iv/bio/life-exp.html" style="text-decoration:none">← Back to lesson home</a><a class="pbtn" href="/iv/bio/ch-exp.html" style="text-decoration:none">Next activity: Cellular Homeostasis →</a>';b.appendChild(nav);

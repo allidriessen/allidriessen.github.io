@@ -4,6 +4,7 @@ const L=window.LAB,D=L.D,W_=504,pt=L.pt;
 const TITLES={p1:"Part 1: Meet the Molecules",p2:"Part 2: Build the Reaction",p3:"Part 3: Investigation",p4:"Part 4: Summarize Your Learning"};
 const SUBS={t3a:"3A: Baseline",q16:"3B: Temperature",q23:"3C: pH",q26:"3D: Substrate concentration",q28a:"3E: Enzyme concentration"};
 const TBLT={t3a:"3A: Baseline counts (30 s)",t3b:"3B: Temperature data",t3c:"3C: pH data",t3d:"3D: Substrate concentration data",t3e:"3E: Enzyme concentration data"};
+L.gradeReport=()=>{L.load&&L.load();return BVL.gradeReport({D:L.D,title:"Enzymatic Reactions Virtual Lab",sub:"Honors Biology · Unit 2",file:"Enzymatic-Reactions-Virtual-Lab",sc:"ervl",items:()=>L.items.map(i=>({id:i.id,kind:i.t==="mc"?"mc":i.t==="w"?"w":"",part:i.part})),parts:Object.keys(TITLES).map(k=>[TITLES[k],k])})};
 L.buildPdf=()=>{const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=new Date(),id=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const url=location.origin+"/me/hon/enz-lab.html",banner=t=>{d.gap(8);d.room(70);d.box(54,d.y,W_,22,[15,118,110]);d.y+=4;d.text(t,{size:13,bold:true,color:[255,255,255],x:62,gap:0});d.y+=8};
  d.text("Enzymatic Reactions Virtual Lab",{size:20,bold:true,gap:2});

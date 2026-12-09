@@ -226,7 +226,7 @@ L.mountFinish=(host)=>{const b=window.BVL;
  if(!b||!b.user()){host.innerHTML='<h2>Download your worksheet</h2><p>Sign in on the <a href="/rhs/">home page</a> to create your PDF. (Your work on this page is not saved until you sign in.)</p>';return}
  const p=b.profile(),need=[];if(!p.teacher||!p.period)need.push("Choose your teacher and period in Profile settings on the home page.");
  host.innerHTML=`<h2>Save and hand in</h2><p>The PDF includes your name, teacher and period, your answers, your data tables and graphs, your first-try score, and your signature. Upload it to Schoology or open it in Notability. It includes everything you have finished so far.</p><p><b>Honor statement:</b> I completed this work myself, in my own words.</p><p class="note">Sign with your finger or Apple Pencil:</p><div id="sigw"></div><p class="fb" id="exm" aria-live="polite"></p><button class="pbtn" id="exb" disabled>⬇ Download Full PDF (and Import to Notability)</button>`;
- const m=host.querySelector("#exm"),btn=host.querySelector("#exb");
+ const m=host.querySelector("#exm"),btn=host.querySelector("#exb");b.addReportBtn(btn,"Download Grade Report for Schoology",()=>L.gradeReport(),m);
  const sync=()=>{const ok=!sig.empty()&&!need.length;btn.disabled=!ok;m.className="fb bad";m.textContent=need[0]||(sig.empty()?"Please sign above to enable the download.":"")};
  const sig=b.sigPad(host.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();L.save();sync()});sync();
  btn.onclick=()=>{btn.disabled=true;m.className="fb good";m.textContent="Making your PDF…";D.sig=sig.data();L.saveNow();

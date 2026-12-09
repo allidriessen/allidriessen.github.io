@@ -41,6 +41,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  CH.WORD_ORDER.forEach(k=>{const v=CH.WORDS[k];d.text(pt(v.t)+": "+pt(v.d),{size:10,x:62,w:W_-14,gap:3})});
  d.gap(6);d.rule();
  return{d,id,p}};
+CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'The Cell Cycle',sub:'Biology · Unit 3',file:'Cell-Cycle-Biology',sc:'biocc',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k]),honor:"Honor statement: I did this work myself."})};
 CH.pdf=(msgEl,o)=>{if(!window.BVL||!BVL.user()){msgEl.className="fb bad";msgEl.textContent="Sign in on the home page first so your work can be saved and printed.";return}
  try{L.load();const r=CH.buildPdf(o),nm="Cell-Cycle-Biology-"+r.p.name.replace(/\s+/g,"-")+".pdf";
   r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);msgEl.className="fb good";msgEl.textContent="Your PDF was saved. Check your Downloads or Files app. Upload it to Schoology."}

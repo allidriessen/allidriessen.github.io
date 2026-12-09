@@ -515,10 +515,11 @@ TR[0].out={cells:1};TR[1].out={cells:2};TR[2].out={cells:16};TR[3].out={cells:0}
 <script>
 /* ===== main: render, nav, dev helpers, PDF ===== */
 function render(){stopAnim();DEF={};board.on=null;const p=PARTS[S.part];$("#stage").innerHTML=p.stage();
- $("#nb").innerHTML=`<div class="nbh"><h2>Part ${S.part+1} · ${p.title}</h2><span>~${p.min} min</span></div>`+p.nb()+`<div class="nav"><button id="back" ${S.part?"":"disabled"}>← Back</button><small id="left"></small>${S.part===5?"":'<button id="next" class="go">Next →</button>'}</div>`+(S.part===5?'<div id="hand"></div>':"")+`<details class="savebox"><summary>Save my progress / get a resume code</summary><div id="svp"></div></details>`;
+ $("#nb").innerHTML=`<div class="nbh"><h2>Part ${S.part+1} · ${p.title}</h2><span>~${p.min} min</span></div>`+p.nb()+`<div class="nav"><button id="back" ${S.part?"":"disabled"}>← Back</button><small id="left"></small>${S.part===5?"":'<button id="next" class="go">Next →</button>'}</div>`+(S.part===5?'<div id="scx"></div><div id="hand"></div>':"")+`<details class="savebox"><summary>Save my progress / get a resume code</summary><div id="svp"></div></details>`;
  p.bind();$("#back").onclick=()=>{S.part--;render()};
  if(S.part<5)$("#next").onclick=()=>{S.done[S.part]=true;S.part++;render();window.scrollTo(0,0)};
  if(BV&&BV.mountSavePanel&&ME)BV.mountSavePanel($("#svp"));else $("#svp").innerHTML='<p class="sub">Sign in on the <a href="/rhs/">home page</a> to save your work and get a resume code.</p>';
+ if($("#scx")&&ME&&BV&&BV.selfCheck)BV.selfCheck($("#scx"),"rcc",["The phases of the cell cycle (Parts 1 and 2)","Checkpoints (Part 3)","Regulator proteins: gas pedals and brakes (Part 4)","What happens when regulation fails (Part 5)","How I can explain what keeps the number of cells in balance"]);
  mountHand();
  refresh();$("#nb").scrollTop=0}
 $("#prog").innerHTML=NAMES.map((n,i)=>`<button data-i="${i}">${i+1} ${n}</button>`).join("");
@@ -603,6 +604,7 @@ async function buildPDF(){const d=new PDFDoc(),A=S.a,INK=[25,25,35],BL=[58,86,16
  qa("Q8","Revised explanation of what keeps the number of cells in the body in balance:",A.p6c);
  d.text(S.a.tissue==="breast"?"Back to the case: the pathology lab slides three trays toward you…":"Back to the case: Dr. Brooks slides three trays toward you…",{size:9.5,bold:true,color:[150,110,0],gap:1});
  qa("Q9","Which two kinds of problems might the cells on a tray have? What would you look for?",A.p6d);
+ if(BV&&BV.pdfSelfCheck)BV.pdfSelfCheck(d,"rcc",PWD);
  const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,N)=>`${nm}  ·  Regulation of the Cell Cycle  ·  page ${i} of ${N}`);return d}
 const subId=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
 const sigData=()=>{try{return ME&&(BV.load("img:rcc-sig")||{}).d||""}catch(e){return""}};
@@ -640,7 +642,8 @@ function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||
  sc.parts.forEach((q,i)=>{row([N6[i],S.done[i]?"Yes":"No",`${q.ans} of ${q.n}`,`${q.ok} of ${q.n}`],d.y,false);d.y+=13});
  d.y+=8;d.at("Written answers: first line of each (graded by hand)",PM,d.y,10,true,BL);d.y+=15;
  wr.forEach(x=>{const t=firstLine(x.txt,PWD-54,8);d.at(x.lab,PM,d.y,8,true,GR);d.at(t||"(not answered)",PM+46,d.y,8,false,t?[20,20,30]:[170,60,60]);d.y+=11.5});
- d.y+=6;d.at("Honor statement: I completed this work myself, in my own words.",PM,d.y,8.5,true,[25,25,35]);d.y+=13;
+ {const sl=BV&&BV.scLine?BV.scLine("rcc"):"";d.y+=4;d.at("Self-reflection (0 to 5, 5 = I get it!):  "+(sl||"not rated"),PM,d.y,8.5,true,BL);d.y+=12}
+ d.y+=4;d.at("Honor statement: I completed this work myself, in my own words.",PM,d.y,8.5,true,[25,25,35]);d.y+=13;
  {const ys=d.y;if(sg)d.image(sg,1040,300,130,37,PM);else d.at("(No signature)",PM,ys,9,false,[170,60,60]);d.at("Signed by "+P.name+" on "+now.toLocaleString(),PM+150,ys+14,8.5,false,GR)}
  const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-Grade-Report-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,Nn)=>`${nm}  ·  Regulation of the Cell Cycle  ·  Grade report`);return d}
 /* hand-in box at the end of Part 6 */
