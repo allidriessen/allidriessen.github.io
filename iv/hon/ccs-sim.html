@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Communication Simulator</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<style>
+:root{--bg:#f1f4fc;--card:#fff;--ink:#1c2140;--mut:#4a527a;--line:#d6dcee;--acc:#3a56a8}
+@media (prefers-color-scheme:dark){:root{--bg:#14172b;--card:#1d2140;--ink:#eef0fb;--mut:#aab2d8;--line:#363c66;--acc:#8fa6ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Open Sans",system-ui,-apple-system,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+h1{margin:4px 0 2px;font-size:22px}.sub{margin:0 0 8px;color:var(--mut);font-size:14px}
+#stage{background:#f3f7ff;border:2px solid var(--line);border-radius:16px;touch-action:manipulation;display:block;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}.seg button+button{border-left:0}
+button,.chip{font:700 14px inherit;font-family:inherit;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer}
+button.on,.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.go{background:#2f8f83;border-color:#2f8f83;color:#fff}
+[hidden]{display:none!important}
+label{font-size:14px;display:flex;align-items:center;gap:6px}input[type=range]{width:120px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px}
+.chip.term.ok{background:#2f8f83;border-color:#2f8f83;color:#fff;opacity:.55}
+#info{background:#fff7d6;color:#3a2e00;border:2px solid #e8c95a;border-radius:12px;padding:10px 14px;min-height:56px;font-size:15px;margin-top:6px}
+#hint{margin:2px 0 6px;color:var(--mut);font-size:14px}#score{font-weight:800;font-size:14px}
+#mB{display:grid;grid-template-columns:1fr 2fr;gap:10px}#mDone{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px 10px}#mDone:empty{display:none}
+.mcol{display:flex;flex-direction:column;gap:8px}.mi{text-align:left;font-weight:600;line-height:1.3}.mi.on{background:var(--acc);color:#fff}.mi.ok{background:#2f8f83;border-color:#2f8f83;color:#fff}.mi.bad{background:#f7c9c9;border-color:#c0392b;color:#5a0e0e;animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#qz{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}#qz .q{font-size:17px;font-weight:700;margin:4px 0 12px}#qz .opts{display:flex;flex-direction:column;gap:8px}#qz .opts button{text-align:left;font-weight:600}
+#qz .opts button.ok{background:#2f8f83;border-color:#2f8f83;color:#fff}#qz .opts button.bad{background:#f7c9c9;border-color:#c0392b;color:#5a0e0e}
+#qz .fb{margin-top:10px;font-size:15px}
+details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}summary{font-weight:800;cursor:pointer}.gl{font-size:14px;margin:6px 0}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+#aRows{display:flex;flex-direction:column;gap:10px}.abar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}
+.arow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px;align-items:stretch}
+.agfx{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#f3f7ff}.agfx canvas{display:block;width:100%;aspect-ratio:5/3}
+.agfx b{position:absolute;left:6px;top:6px;background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.aslot{border:2px dashed var(--line);border-radius:12px;padding:4px;display:flex}.aslot.hov{border-color:var(--acc);background:rgba(58,86,168,.14)}
+.acard{flex:1;display:flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 10px 6px 4px;font-size:14px;line-height:1.3;user-select:none;-webkit-user-select:none;cursor:pointer}
+.acard .h{font-size:24px;color:var(--mut);touch-action:none;cursor:grab;padding:10px 8px}.acard.on{outline:3px solid var(--acc)}.acard.src{opacity:.35}
+.acard.ok{background:#2f8f83;border-color:#2f8f83;color:#fff;cursor:default}.acard.ok .h{display:none}.acard.ok{padding-left:10px}
+.acard.bad{background:#f7c9c9;border-color:#c0392b;color:#5a0e0e;animation:sh .4s}.acard.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3);margin:0}
+@media (max-width:640px){#mB,#mDone{grid-template-columns:1fr}.acard{font-size:12.5px}}
+</style></head><body><div class="wrap">
+<p style="margin:0 0 6px"><a href="/rhs/hon/u3.html" style="color:var(--mut);font-weight:700;text-decoration:none">← Unit 3: Cellular Dynamics</a></p>
+<h1>Cell Communication: How Cells Send and Receive Signals</h1>
+<p class="sub">Watch a signal travel from a sending cell to a target cell, compare the kinds of signaling, then switch to <b>Practice</b>.</p>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Mode"><button id="mL" class="on" type="button">📘 Learn</button><button id="mP" type="button">✏️ Practice</button></div>
+</div>
+<div class="bar" id="scenes"></div>
+<div class="bar" id="sub2" hidden><div class="seg"><button id="pA" class="on" type="button">Label the diagram</button><button id="pB" type="button">Match terms &amp; definitions</button><button id="pC" type="button">Practice questions</button><button id="pD" type="button">Match the animations</button></div><button id="newr" type="button">🔄 New round</button><span id="score"></span></div>
+<div id="hint"></div>
+<div id="cwrap"><canvas id="stage" width="900" height="540" aria-label="Cell signaling model"></canvas></div>
+<div class="bar" id="ctl">
+ <button id="pz" type="button">❚❚ Pause</button><button id="rp" type="button">↺ Replay</button>
+ <label>Speed <input id="spd" type="range" min="0.25" max="2" step="0.25" value="1"><b id="spv">1×</b></label>
+ <button id="lblbtn" type="button" class="on">Labels: on</button>
+ <span id="pathctl" hidden><span class="seg"><button class="stg" data-t="1.5" type="button">1 Reception</button><button class="stg" data-t="6.4" type="button">2 Transduction</button><button class="stg" data-t="10.2" type="button">3 Response</button></span> <button id="mut" type="button">🧬 Mutate the receptor</button></span>
+</div>
+<div class="legend" id="legend"></div>
+<div class="legend" id="bank" hidden></div>
+<div id="mB" hidden><div id="mBody" style="display:contents"></div></div>
+<div id="aB" hidden><div class="abar"><button id="achk" class="go" type="button">✔ Check answers</button><span class="note" style="margin:0">Drag the ⠿ handle (or tap two boxes) to swap them, so each box sits beside its animation.</span></div><div id="aRows"></div></div>
+<div id="qz" hidden></div>
+<div id="info">Pick a scene above, then tap a part of the picture or a name below to see what it does.</div>
+<details id="gl" open><summary>Key terms</summary><div id="glb"></div></details>
+<p class="note">Teaching model: real cells are far more crowded, and a real signaling pathway has many more steps. Ideas follow Crash Course Biology #25 and the Khan Academy article “Introduction to cell signaling.”</p>
+</div>
+<script src="/assets/bvl.js"></script>
+<script>if(window.BVL)BVL.guard("iv/hon/ccs-sim","2099-01-01")</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),cv=$("stage"),ctx0=cv.getContext("2d");let ctx=ctx0;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,E=k=>{k=cl(k,0,1);return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2},sm=(a,b,t)=>cl((t-a)/(b-a),0,1);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BG="#f3f7ff";let DPR=1;
+function fit(){DPR=Math.min(devicePixelRatio||1,2);const w=cv.clientWidth||900;cv.width=Math.round(w*DPR);cv.height=Math.round(w*DPR*.6);cv.style.height=(w*.6)+"px"}
+/* ---------- drawing helpers ---------- */
+function rrp(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function cell(x,y,w,h,fill,edge,nx,ny,nr,glow,t){rrp(x,y,w,h,Math.min(w,h)*.4);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=edge;ctx.stroke();
+ if(nr){if(glow>0){ctx.save();ctx.globalAlpha=glow*(.55+.25*Math.sin(t*6));ctx.fillStyle="#ffe45c";ctx.beginPath();ctx.arc(nx,ny,nr*1.45,0,6.3);ctx.fill();ctx.restore()}ctx.beginPath();ctx.arc(nx,ny,nr,0,6.3);ctx.fillStyle="#cdb7e8";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#6d4a96";ctx.stroke()}}
+function star(x,y,r,rot,a){ctx.save();ctx.globalAlpha*=(a==null?1:a);ctx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5+(rot||0);ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fillStyle="#ffd34d";ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle="#8a5a00";ctx.stroke();ctx.restore()}
+function hexa(x,y,r,a){ctx.save();ctx.globalAlpha*=(a==null?1:a);ctx.beginPath();for(let i=0;i<6;i++){const an=i*Math.PI/3;ctx.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}ctx.closePath();ctx.fillStyle="#7ec8e3";ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle="#1d6a8a";ctx.stroke();ctx.restore()}
+function ball(x,y,r,f,s){ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.fillStyle=f;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle=s;ctx.stroke()}
+/* receptor at the membrane point (x,y); ang = direction that points OUT of the cell; kind 0 = star-shaped cup (matches), 1 = square cup (other receptor), 2 = mutated (wrong shape) */
+function recep(x,y,ang,bound,kind){ctx.save();ctx.translate(x,y);ctx.rotate(ang);const c=kind===1?"#2f8f83":bound?"#a56bc4":"#8a4fa8",dk=kind===1?"#145c53":"#4a2a6a";
+ rrp(-22,-15,34,30,8);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=dk;ctx.stroke();
+ ctx.fillStyle=BG;ctx.beginPath();if(kind===0){ctx.moveTo(12,-10);ctx.lineTo(3,-10);ctx.arc(3,0,10,-Math.PI/2,Math.PI/2);ctx.lineTo(12,10)}else if(kind===1){ctx.rect(1,-8,12,16)}else{ctx.moveTo(12,-11);ctx.lineTo(0,-2);ctx.lineTo(7,6);ctx.lineTo(0,12);ctx.lineTo(12,12)}ctx.closePath();ctx.fill();
+ if(bound){ctx.fillStyle="rgba(255,225,60,.85)";ctx.beginPath();ctx.arc(-30,0,7+2*Math.sin(T*8),0,6.3);ctx.fill()}ctx.restore()}
+function bez(a,c,b,u){const k=1-u;return[k*k*a[0]+2*k*u*c[0]+u*u*b[0],k*k*a[1]+2*k*u*c[1]+u*u*b[1]]}
+function arrow(x1,y1,x2,y2,col,w){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w||3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.5),y2-9*Math.sin(a-.5));ctx.lineTo(x2-9*Math.cos(a+.5),y2-9*Math.sin(a+.5));ctx.fill()}
+function note(txt,x,y,a,col){ctx.save();ctx.globalAlpha*=a==null?1:a;ctx.font="800 15px 'Open Sans',system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(255,255,255,.95)";ctx.strokeText(txt,x,y);ctx.fillStyle=col||"#33406f";ctx.fillText(txt,x,y);ctx.restore()}
+const SENDF="#fbd3dc",SENDE="#c0394f",TARF="#e8def7",TARE="#8a4fa8",NONF="#e3efd8",NONE="#5f8a4a";
+let T=0,paused=false,spd=1,MODE="learn",SUB="label",SCENE="path",labelsOn=true,mut=false,sel=null;
+/* ---------- scenes ---------- */
+function relay(x0,y,xs,on,t,col){/* a row of relay molecules, on = array of activation progress */xs.forEach((x,i)=>{if(i)arrow(xs[i-1]+17,y,x-19,y,"#9aa3c9",2.5);const a=on[i];ball(x,y,16,a>0?"#ffb15c":"#d4d8ea",a>0?"#a85a12":"#8d94b8");if(a>0){ctx.save();ctx.globalAlpha=.5*a*(.6+.4*Math.sin(t*8+i));ctx.strokeStyle="#ffb15c";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,22,0,6.3);ctx.stroke();ctx.restore()}})}
+const PERIOD={path:15,auto:9,direct:10,para:12,endo:14,syn:10,plat:14};
+function sPath(t){const tt=t%15,m=mut;cell(40,150,210,200,SENDF,SENDE,110,250,32);cell(480,90,400,240,TARF,TARE,800,210,52,0,t);cell(480,365,400,150,NONF,NONE,800,440,36);
+ const rb=[tt>5.2&&!m,tt>5.2&&!m];recep(480,170,Math.PI,rb[0],m?2:0);recep(480,250,Math.PI,rb[1],m?2:0);recep(480,410,Math.PI,false,1);recep(480,470,Math.PI,false,1);
+ const st=[[165,225],[195,275],[150,285],[205,205]],en=[[466,170],[466,250],[438,410],[438,470]];
+ for(let i=0;i<4;i++){const fail=i>=2||m;let x,y,a=1,r=13;const s=st[i];const u=sm(1.6+i*.15,5,tt);
+  if(tt<1.6){x=s[0]+Math.sin(t*3+i)*5;y=s[1]+Math.cos(t*2.6+i)*5;a=sm(0,1,tt);r=13}
+  else{const e=E(u);const tx=fail?(i%2?438:438):en[i][0],ty=en[i][1];if(u<.28){const k=u/.28;x=lerp(s[0],262,k);y=lerp(s[1],250,k)}else{const k=E((u-.28)/.72);x=lerp(262,fail?438:en[i][0],k);y=lerp(250,en[i][1],k)}
+   if(i>=2||m){if(tt>5.2){const k=sm(5.2,8,tt);x=lerp(x,x-70-i*10,E(k));y=lerp(y,y+(i%2?40:-40)*(m&&i<2?-1:1),E(k));a=1-sm(8,9.5,tt)}}else{if(tt>12)a=1-sm(12,13.5,tt)}}
+  star(x,y,r,tt>5.2&&!fail?0:t*.5+i,a)}
+ /* transduction */
+ const act=[!m&&tt>6.5?E((tt-6.5)/.5):0,!m&&tt>7.4?E((tt-7.4)/.5):0,!m&&tt>8.3?E((tt-8.3)/.5):0];
+ relay(0,210,[570,650,730],act,t);arrow(494,210,550,210,"#9aa3c9",2.5);
+ if(!m&&tt>9&&tt<14.2){for(let k=0;k<5;k++){const u=sm(9+k*.15,10.6+k*.1,tt);if(u>0&&u<1){const y=210+(k-2)*10*Math.sin(u*Math.PI);ball(lerp(746,758,u)+Math.sin(u*3)*0,y,5.5,"#ffb15c","#a85a12")}}}
+ /* response */
+ const rs=!m&&tt>10.5?E((tt-10.5)/.8):0;if(rs>0){ctx.save();ctx.globalAlpha=.55*rs*(.65+.35*Math.sin(t*6));ctx.fillStyle="#ffe45c";ctx.beginPath();ctx.arc(800,210,76,0,6.3);ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(800,210,52,0,6.3);ctx.fillStyle="#cdb7e8";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#6d4a96";ctx.stroke();
+  for(let k=0;k<3;k++){const u=sm(11+k*.5,13.5+k*.3,tt);if(u>0&&u<1)ball(lerp(790,720,u),lerp(250,300,u),9,"#8a4fa8","#4a2a6a")}note("New protein made",760,317,sm(11,12,tt),"#4a2a6a")}
+ if(m&&tt>5.5)note("The ligand does not fit the changed receptor",680,300,sm(5.5,7,tt),"#a02b2b");
+ else if(tt>5.5&&tt<6.7)note("Reception",520,150,1,"#6d4a96");
+ if(tt>5.4&&!m)note("Non-target cell: no matching receptor",650,400,sm(5.4,7,tt),"#3a5a2a")}
+function sAuto(t){const tt=t%9;cell(300,210,300,200,SENDF,SENDE,450,320,44,tt>5.2?E((tt-5.2)/.6):0,t);recep(370,210,-Math.PI/2,tt>4.2,0);recep(530,210,-Math.PI/2,tt>4.2,0);
+ const ends=[[370,194],[530,194]],ctl=[[395,80],[505,80]];for(let i=0;i<2;i++){const u=sm(1+i*.2,4.2,tt);let x,y;if(tt<1+i*.2){x=450+(i?18:-18)+Math.sin(t*4+i)*4;y=290+Math.cos(t*3+i)*4}else if(u<.22){const k=u/.22;x=lerp(450+(i?18:-18),450+(i?10:-10),k);y=lerp(290,212,k)}else{const p=bez([450+(i?10:-10),212],ctl[i],ends[i],E((u-.22)/.78));x=p[0];y=p[1]}star(x,y,13,tt>4.2?0:t*.6,tt>8?1-sm(8,9,tt):1)}
+ if(tt>1.4&&tt<4)note("The cell releases a ligand…",450,60,1,"#c0394f");if(tt>=4.2&&tt<5.4)note("…that binds its OWN receptors",450,60,1,"#6d4a96");if(tt>5.4)note("The cell responds (for example, it divides)",450,450,sm(5.4,6.4,tt),"#4a2a6a")}
+function sDirect(t){const tt=t%10;cell(80,150,350,270,SENDF,SENDE,230,300,50);cell(470,150,350,270,TARF,TARE,650,285,50,tt>4.5?E((tt-4.5)/.6):0,t);
+ rrp(414,196,30,68,8);ctx.fillStyle="#7d8f2a";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#3b4510";ctx.stroke();rrp(456,196,30,68,8);ctx.fill();ctx.stroke();ctx.fillStyle="#eaf7ee";ctx.fillRect(430,226,40,8);
+ for(let i=0;i<4;i++){const u=((t*.35+i/4)%1),x=lerp(360,540,u);ball(x,230+Math.sin(u*12+i)*(u<.4||u>.6?14:0),5.5,"#2f8f83","#145c53")}
+ ctx.strokeStyle="#c0762b";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(430,350);ctx.lineTo(452,350);ctx.stroke();recep(470,350,Math.PI,tt>3.5,0);star(450,350,12,0);
+ note("Gap junction: small molecules pass straight through",450,120,1,"#5f6f1d");if(tt>4.8)note("Cell responds",650,380,sm(4.8,5.8,tt),"#4a2a6a")}
+function sPara(t){const tt=t%12;cell(50,200,210,150,SENDF,SENDE,125,275,32);cell(340,100,210,150,TARF,TARE,450,175,30,tt>6?E((tt-6)/.6)*(tt<11?1:1-sm(11,12,tt)):0,t);cell(340,300,210,150,TARF,TARE,450,375,30,tt>6.4?E((tt-6.4)/.6)*(tt<11?1:1-sm(11,12,tt)):0,t);cell(720,200,160,150,NONF,NONE,800,275,28);
+ recep(340,160,Math.PI,tt>5.4&&tt<11,0);recep(340,390,Math.PI,tt>5.8&&tt<11,0);recep(720,275,Math.PI,false,1);
+ const st=[[150,250],[175,300],[130,300],[190,265],[160,230]],en=[[326,160],[326,390],null,null,null];
+ for(let i=0;i<5;i++){const s=st[i];let x,y,a=1,col=0;if(tt<1){x=s[0]+Math.sin(t*3+i)*5;y=s[1]+Math.cos(t*2.5+i)*5;a=sm(0,.8,tt)}else{const u=sm(1+i*.2,5.4,tt);if(u<.25){const k=u/.25;x=lerp(s[0],268,k);y=lerp(s[1],275,k)}else{const k=E((u-.25)/.75);const e=en[i]||[560+i*18,275+(i-3)*28];x=lerp(268,e[0],k);y=lerp(275,e[1],k)}
+   if(i>=2){const dg=sm(4.2,6.2,tt);a=1-dg;col=dg}else if(tt>9.5)a=1-sm(9.5,11,tt)}
+  if(a>0){ctx.save();if(col>0)ctx.globalAlpha*=1-col*.3;star(x,y,13*(1-col*.4),t*.4+i,a);ctx.restore()}}
+ if(tt>4.4&&tt<8)note("Enzymes break the ligand down before it travels far",620,440,sm(4.4,5.4,tt),"#6a6a6a");if(tt>1.2&&tt<4)note("Short-range signal",440,70,1,"#c0394f");if(tt>=6.4&&tt<11)note("Only nearby cells respond",640,70,sm(6.4,7.4,tt),"#4a2a6a")}
+function blood(t){rrp(-30,235,960,90,45);ctx.fillStyle="#f7c7c7";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle="#c0394f";ctx.stroke();for(let i=0;i<9;i++){const x=((i*115+t*55)%1000)-50;ctx.beginPath();ctx.ellipse(x,280+Math.sin(i*2)*12,13,8,0,0,6.3);ctx.fillStyle="#b02a3a";ctx.fill()}}
+function sEndo(t,plat){const tt=t%14;const gF=plat?"#d9e6ff":"#ffe0b8",gE=plat?"#3a56a8":"#c0762b";cell(50,30,230,150,gF,gE,130,105,32);cell(250,385,230,130,NONF,NONE,365,450,28);const rs=tt>11.2?E((tt-11.2)/.6):0;cell(630,385,250,130,TARF,TARE,755,450,30,rs,t);blood(t);
+ recep(700,385,-Math.PI/2,tt>10.6,0);recep(810,385,-Math.PI/2,tt>10.6,0);recep(330,385,-Math.PI/2,false,1);recep(400,385,-Math.PI/2,false,1);
+ const xs=[[170,100],[205,125],[140,125]],sx=[130,230,330];for(let i=0;i<3;i++){let x,y,a=1,s=xs[i];if(tt<1+i*.3){x=s[0]+Math.sin(t*3+i)*5;y=s[1]+Math.cos(t*2.6+i)*5;a=sm(0,.8,tt)}else if(tt<3+i*.3){const k=E(sm(1+i*.3,3+i*.3,tt));x=lerp(s[0],sx[i],k);y=lerp(s[1],285,k)}else{const k=sm(3+i*.3,9.4,tt);const tx=i<2?(i?810:700):900;x=lerp(sx[i],tx,k);y=285+Math.sin(t*2+i)*12;if(i<2&&tt>9.4){const kk=E(sm(9.4,10.6,tt));x=tx;y=lerp(285,370,kk)}if(i===2&&tt>9.4)a=1-sm(9.4,10.4,tt)}
+  star(x,y,13,i<2&&tt>10.6?0:t*.5+i,a);if(plat&&a>.3){ctx.save();ctx.globalAlpha=a;ctx.font="800 10px sans-serif";ctx.textAlign="center";ctx.fillStyle="#5a3a00";ctx.fillText("LH",x,y+4);ctx.restore()}}
+ note(plat?"Pituitary cells release the hormone LH":"Endocrine cells release hormones",520,60,sm(.5,1.5,tt)*(1-sm(5,6,tt)),"#c0394f");note("Hormones travel in the bloodstream",450,222,sm(3.5,4.5,tt)*(1-sm(9,10,tt)),"#c0394f");note("Only cells with matching receptors respond",450,360,sm(8,9,tt),"#33406f");
+ if(plat&&tt>11.4){for(let k=0;k<3;k++){const u=sm(11.4+k*.4,13.4+k*.3,tt);if(u>0&&u<1){ctx.save();ctx.translate(lerp(755,690,u),lerp(450,490,u));ctx.rotate(.8);ctx.fillStyle="#2f8f83";ctx.fillRect(-6,-6,12,12);ctx.restore()}}note("Cell makes progesterone",755,508,sm(11.4,12.4,tt),"#145c53");ctx.save();ctx.globalAlpha=sm(12,13.4,tt);ctx.beginPath();ctx.ellipse(860,345,22,28,0,0,6.3);ctx.fillStyle="#fff4d6";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#b5873a";ctx.stroke();ctx.restore()}
+ if(!plat&&tt>11.4)note("Target cell responds",755,508,sm(11.4,12.4,tt),"#4a2a6a")}
+function sSyn(t){const tt=t%10;cell(40,150,360,250,"#ffe6c9","#c0762b",150,275,0);rrp(-60,250,140,50,22);ctx.fillStyle="#ffe6c9";ctx.fill();ctx.lineWidth=6;ctx.strokeStyle="#c0762b";ctx.stroke();ctx.fillStyle="#ffe6c9";ctx.fillRect(60,252,40,46);cell(480,130,400,290,TARF,TARE,700,290,50,tt>7?E((tt-7)/.6):0,t);
+ recep(480,240,Math.PI,tt>6.2,0);recep(480,330,Math.PI,tt>6.2,0);
+ const vs=[[300,210],[330,290],[250,330]];vs.forEach((v,i)=>{let x=v[0],y=v[1];if(i===0){const k=E(sm(.8,3,tt));x=lerp(v[0],382,k);y=lerp(v[1],285,k)}const open=i===0&&tt>3;if(!(i===0&&tt>3.4)){ctx.beginPath();ctx.arc(x+Math.sin(t*2+i)*2*(i>0),y,24,0,6.3);ctx.fillStyle="#fff8e0";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#b5873a";ctx.stroke();[[-7,-5],[6,-3],[0,8]].forEach(p=>star(x+p[0],y+p[1],6.5,0))}});
+ const rel=[[392,270],[392,300],[392,285]],tg=[[466,240],[466,330],[440,285]];for(let i=0;i<3;i++){if(tt>3.2){const u=sm(3.2+i*.15,6.2,tt);const x=lerp(rel[i][0],tg[i][0],E(u))+Math.sin(t*4+i)*3*(1-u),y=lerp(rel[i][1],tg[i][1],E(u));star(x,y,12,u>=1&&i<2?0:t*.5+i,i===2&&tt>6.2?1-sm(6.2,7.5,tt):1)}}
+ if(tt>7.2){ctx.save();ctx.globalAlpha=sm(7.2,7.8,tt)*(tt>9?1-sm(9,10,tt):1);ctx.strokeStyle="#f2a900";ctx.lineWidth=5;ctx.lineJoin="round";ctx.beginPath();let x=500,y=285;ctx.moveTo(x,y);for(let k=0;k<8;k++){x+=40;y=285+(k%2?18:-18);ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}
+ note("Neurotransmitters cross the synapse",440,110,sm(3.3,4.3,tt),"#c0762b");if(tt>7.4)note("Next neuron fires",700,112,sm(7.4,8.4,tt),"#4a2a6a")}
+const SC={path:sPath,auto:sAuto,direct:sDirect,para:sPara,endo:t=>sEndo(t,false),syn:sSyn,plat:t=>sEndo(t,true)};
+/* ---------- labels (one list per scene) ---------- */
+const L=(id,n,lx,ly,ax,ay,def,short)=>({id,n,lx,ly,ax,ay,def,short});
+const LB={
+path:[L("sender","Signaling cell",145,395,145,345,"The cell that makes and releases the signal. It is also called the sending cell.","The cell that sends (releases) a signal."),
+ L("ligand","Ligand (signal molecule)",170,85,190,242,"A signaling molecule. Its shape fits a specific receptor, like a key fits a lock (or like the wifi password that lets one device connect).","A signal molecule that binds to a specific receptor protein."),
+ L("target","Target cell",690,70,690,98,"The cell that has the right receptor for the signal, so it can receive the message and respond.","The cell that has the matching receptor and responds to the signal."),
+ L("receptor","Receptor protein",395,120,478,172,"A protein on the membrane with a binding site that fits only one ligand. Binding changes the receptor's shape, which starts the response inside the cell. This step is called reception.","A protein with a binding site that fits one specific ligand."),
+ L("relay","Signal transduction",640,352,650,222,"“To carry a signal across.” The receptor passes the message to relay molecules inside the cell, like a line of dominoes. One signal can switch on many molecules, so the message is amplified.","A chain of molecules that carries the signal from the receptor to the response."),
+ L("response","Cellular response",815,352,805,265,"What the cell does with the message: make a new protein, turn a gene on or off, change enzyme activity, move or change shape, divide, secrete a molecule, or self-destruct.","What the cell does after receiving the signal."),
+ L("nontarget","Non-target cell",680,533,680,516,"A cell without the matching receptor. The ligand cannot bind, so the cell does not respond. This is why one hormone can reach many cells but affect only some.","A cell without the matching receptor; it ignores the signal.")],
+auto:[L("cellA","Signaling cell = target cell",450,470,450,410,"In autocrine signaling the cell that makes the ligand is also the target. Cancer cells can use this to stimulate their own growth and division.","One cell sends a signal to itself."),
+ L("ligand","Ligand",450,40,450,120,"The signal molecule, released by the cell and bound by receptors on the same cell.","A signal molecule."),
+ L("receptor","Receptor",250,160,358,200,"A receptor on the same cell binds the ligand it just released.","A protein that binds the ligand.")],
+direct:[L("gap","Gap junction",450,180,450,200,"Protein channels in two touching cells line up and form a pore. Ions and small molecules pass straight from one cell to the other without crossing the extracellular fluid.","A channel joining the cytoplasm of two touching cells."),
+ L("mbl","Membrane-bound ligand",300,470,440,355,"The ligand is part of one cell's membrane. When the cells touch, it binds a receptor on the neighboring cell. This is also called contact-dependent (juxtacrine) signaling and matters in the immune system and development.","A ligand attached to a cell's surface that binds a neighbor's receptor."),
+ L("recep","Receptor",610,470,470,350,"The neighbor's receptor binds the ligand on the touching cell.","A protein that binds the ligand.")],
+para:[L("sender","Signaling cell",155,395,155,355,"Releases a ligand that diffuses only a short distance.","The cell that releases the ligand."),
+ L("near","Nearby target cells",450,480,450,452,"Cells close to the sender receive enough ligand to respond. Enzymes quickly break down the ligand, which keeps the signal local.","Close cells that have receptors and respond."),
+ L("far","Distant cell",800,390,800,352,"Too far away: the ligand is broken down before it arrives, so this cell does not respond (and it has a different receptor).","A cell too far away to receive the signal.")],
+endo:[L("gland","Endocrine (signaling) cell",165,225,165,180,"Gland cells that release hormones into the bloodstream.","A gland cell that releases hormones into the blood."),
+ L("blood","Bloodstream",780,225,780,248,"Carries hormones all around the body, so the signal can reach distant cells.","Carries hormones to distant cells."),
+ L("target","Target cell",755,533,755,515,"A cell with the matching receptor. It responds to the hormone.","A distant cell with matching receptors."),
+ L("non","Non-target cell",365,533,365,515,"Has different receptors, so it ignores the hormone even though the hormone passes by.","A cell without matching receptors.")],
+syn:[L("pre","Sending neuron",200,440,200,400,"The neuron that releases neurotransmitters from vesicles at its end.","The neuron that releases neurotransmitters."),
+ L("vesicle","Vesicle",270,125,300,210,"A membrane-bound sac that holds neurotransmitters. When it fuses with the membrane the neurotransmitters are released by exocytosis.","A sac that holds neurotransmitters."),
+ L("syn","Synapse",440,470,440,380,"The tiny gap between two neurons. Neurotransmitters diffuse across it in a fraction of a second. Synaptic signaling is a specialized type of paracrine signaling.","The small gap between two neurons."),
+ L("post","Receiving neuron",700,455,700,420,"Has receptors for the neurotransmitter. Binding can start a new electrical signal.","The neuron that receives the signal.")],
+plat:[L("pit","Pituitary gland (brain)",165,225,165,180,"In the platypus, cells of the pituitary gland make the hormones LH and FSH (luteinizing hormone and follicle-stimulating hormone) and release them into the blood.","The gland that releases LH into the blood."),
+ L("hormone","LH hormone",360,115,205,125,"Luteinizing hormone, a ligand that travels in the bloodstream. This is endocrine signaling.","A hormone: a signal molecule carried by the blood."),
+ L("target","Ovary cell (target)",755,533,755,515,"Ovary cells have receptors for LH. Binding tells the cell to produce progesterone, which helps the eggs develop.","A cell with LH receptors."),
+ L("non","Cell without LH receptors",365,533,365,515,"Does not respond to LH.","No matching receptor.")]};
+const SCN=[["path","1 · Signal pathway"],["auto","2 · Autocrine"],["direct","3 · Direct contact"],["para","4 · Paracrine"],["endo","5 · Endocrine"],["syn","6 · Synaptic"],["plat","7 · Example: platypus"]];
+const SINFO={path:"Reception: a ligand binds a receptor on the target cell. Transduction: relay molecules pass the signal inward. Response: the cell acts. Try “Mutate the receptor” to see why shape matters.",auto:"Autocrine signaling: the cell is its own target. Cancer cells often use this to stimulate their own growth.",direct:"Direct signaling: touching cells share signals through gap junctions or by binding membrane-bound ligands to receptors.",para:"Paracrine signaling: a ligand diffuses a short distance and is quickly broken down, so only nearby cells respond.",endo:"Endocrine signaling: a hormone travels in the bloodstream to distant target cells that have the matching receptor.",syn:"Synaptic signaling: a neuron releases neurotransmitters across a tiny gap (the synapse) to the next cell. It is a specialized type of paracrine signaling.",plat:"A female platypus (a monotreme, a mammal that lays eggs) is ready to produce eggs. Pituitary cells release LH. Only ovary cells with LH receptors respond by making progesterone."};
+const TERM=[["Cell signaling","The process by which cells send, receive and respond to messages from other cells and from the environment."],["Signaling cell","The cell that makes and releases a signal."],["Target cell","The cell with the matching receptor that receives the signal and responds."],["Ligand","A signal molecule that binds to a specific receptor protein."],["Receptor protein","A protein with a binding site that fits one specific ligand; binding starts a response."],["Signal transduction","A chain of molecules inside the cell that carries the signal from the receptor to the response, like dominoes."],["Amplification","When one signal switches on many molecules, so the response is larger than the original signal."],["Cellular response","What the cell does after getting the signal, such as making a protein, moving, dividing or self-destructing."],["Autocrine signaling","A cell releases a ligand that binds receptors on the same cell."],["Paracrine signaling","A ligand diffuses a short distance and affects nearby cells."],["Endocrine signaling","A hormone travels in the bloodstream to affect distant target cells."],["Direct signaling","Touching cells pass signals through gap junctions or membrane-bound ligands and receptors."],["Synaptic signaling","A neuron releases neurotransmitters across a synapse to the next cell."],["Hormone","A signal molecule made in one part of the body that travels in the blood to cells elsewhere."],["Neurotransmitter","A signal molecule released by a neuron across a synapse."],["Homeostasis","Keeping internal conditions stable; cell signaling helps cells coordinate to do this."]].map(a=>({id:a[0],n:a[0],short:a[1]}));
+/* ---------- practice ---------- */
+const PR={pins:{},order:[],done:{},mist:0,pickT:null,pinSel:null,flash:{},mB:null,Q:null};
+const PINS=LB.path;
+function score(){let t="";if(SUB==="label"){const n=PINS.length,d=Object.keys(PR.done).length;t=d===n?"🎉 All "+n+" matched! Mistakes: "+PR.mist+". Tap New round to try again.":`Matched ${d} of ${n} · Mistakes: ${PR.mist}`}else if(SUB==="match"&&PR.mB){const a=PR.mB.items.length,d=PR.mB.items.filter(i=>i.ok).length;t=d===a?"🎉 All "+a+" matched! Mistakes: "+PR.mB.mist+". Tap New round to try again.":`Matched ${d} of ${a} · Mistakes: ${PR.mB.mist}`}else if(SUB==="anim"&&PR.A){const d=Object.keys(PR.A.lock).length;t=d===6?"🎉 All 6 matched! Mistakes: "+PR.A.mist+". Tap New round to try again.":`Matched ${d} of 6 · Mistakes: ${PR.A.mist}`}else if(SUB==="quiz"&&PR.Q){t=PR.Q.i>=PR.Q.items.length?`Finished! Score: ${PR.Q.ok} of ${PR.Q.items.length}`:`Question ${PR.Q.i+1} of ${PR.Q.items.length} · Correct so far: ${PR.Q.ok}`}$("score").textContent=t}
+function newRound(){PR.done={};PR.mist=0;PR.pickT=null;PR.pinSel=null;PR.flash={};PR.pins={};shuf(PINS.map(p=>p.id)).forEach((id,i)=>PR.pins[id]=i+1);PR.order=shuf(PINS.map(p=>p.id));bank();match();quiz();aBuild();score()}
+function bank(){const b=$("bank");b.innerHTML="";PR.order.forEach(id=>{const s=PINS.find(p=>p.id===id),e=document.createElement("button");e.type="button";e.className="chip term"+(PR.done[id]?" ok":"")+(PR.pickT===id?" on":"");e.dataset.id=id;e.textContent=s.n;e.disabled=!!PR.done[id];b.appendChild(e)})}
+function tryPin(pin,term){const ok=pin===term;PR.flash[pin]={t:T,ok};PR.pickT=null;PR.pinSel=null;if(ok){PR.done[pin]=1;const s=PINS.find(p=>p.id===pin);$("info").innerHTML="<b>✔ "+s.n+".</b> "+s.def}else{PR.mist++;$("info").innerHTML="<b>Not quite.</b> Look at what that part of the picture is doing (sending, binding, relaying, or responding) and try again."}bank();score()}
+$("bank").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;const id=b.dataset.id;if(PR.pinSel){tryPin(PR.pinSel,id);return}PR.pickT=PR.pickT===id?null:id;bank()});
+function match(){const el=$("mBody");el.innerHTML="";const ts=shuf(TERM).slice(0,8),items=ts.map(t=>({id:t.id,n:t.n,d:t.short,ok:false}));let o,k=0;do{o=shuf(items);k++}while(k<200&&o.some((x,i)=>x===items[i]));PR.mB={items,mist:0,pick:null};
+ const dn=document.createElement("div");dn.id="mDone";el.appendChild(dn);const Lc=document.createElement("div"),Rc=document.createElement("div");Lc.className=Rc.className="mcol";items.forEach(i=>{const b=document.createElement("button");b.type="button";b.className="mi";b.dataset.k="t:"+i.id;b.textContent=i.n;Lc.appendChild(b)});o.forEach(i=>{const b=document.createElement("button");b.type="button";b.className="mi";b.dataset.k="d:"+i.id;b.textContent=i.d;Rc.appendChild(b)});el.appendChild(Lc);el.appendChild(Rc)}
+$("mBody").addEventListener("click",e=>{const b=e.target.closest(".mi");if(!b||b.disabled||!PR.mB)return;const [side,id]=b.dataset.k.split(":"),m=PR.mB,cur=m.pick,all=()=>[...$("mBody").querySelectorAll(".mi")];const setSel=()=>all().forEach(x=>x.classList.toggle("on",!!m.pick&&x.dataset.k===m.pick));
+ if(!cur){m.pick=b.dataset.k;setSel();return}const [s0,id0]=cur.split(":");if(s0===side){m.pick=b.dataset.k;setSel();return}
+ if(id0===id){m.items.find(i=>i.id===id).ok=true;const dn=$("mDone");["t:","d:"].forEach(pf=>{const x=$("mBody").querySelector('[data-k="'+pf+id+'"]');x.classList.add("ok");x.classList.remove("on");x.disabled=true;dn.appendChild(x)});m.pick=null}else{m.mist++;const a=$("mBody").querySelector('[data-k="'+cur+'"]');[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),600)});m.pick=null;setSel()}score()});
+const AD={path:["Signal pathway","A ligand binds a receptor (reception), relay molecules pass the message inward (transduction), and the cell responds."],auto:["Autocrine signaling","The cell releases a ligand that binds receptors on its own surface, so it signals itself."],direct:["Direct contact signaling","Touching cells share the message through gap junctions or by a ligand on one cell binding a receptor on its neighbor."],para:["Paracrine signaling","A short-range ligand is broken down quickly, so only nearby cells respond."],endo:["Endocrine signaling","Gland cells release hormones into the bloodstream, which carries them to distant target cells."],syn:["Synaptic signaling","A neuron releases neurotransmitters across a tiny gap to the next neuron."]};
+const AK=["path","auto","direct","para","endo","syn"];let ACV=[];
+function aBuild(){const el=$("aRows");el.innerHTML="";ACV=[];let o,k=0;do{o=shuf(AK);k++}while(k<200&&o.some((x,i)=>x===AK[i]));PR.A={lock:{},mist:0,sel:null,just:false};
+ AK.forEach((key,i)=>{const r=document.createElement("div");r.className="arow";const g=document.createElement("div");g.className="agfx";const c=document.createElement("canvas");c.width=300;c.height=180;c.setAttribute("aria-label","Animation "+(i+1));g.appendChild(c);const nb=document.createElement("b");nb.textContent=i+1;g.appendChild(nb);ACV.push([c,key]);
+  const sl=document.createElement("div");sl.className="aslot";const cd=document.createElement("div");cd.className="acard";cd.dataset.k=o[i];cd.innerHTML='<span class="h" aria-hidden="true">⠿</span><span><b></b><br></span>';cd.querySelector("b").textContent=AD[o[i]][0];cd.lastChild.appendChild(document.createTextNode(AD[o[i]][1]));sl.appendChild(cd);r.appendChild(g);r.appendChild(sl);el.appendChild(r)})}
+function aSwap(a,b){const sa=a.parentNode,sb=b.parentNode;if(sa===sb)return;sa.appendChild(b);sb.appendChild(a)}
+function aCheck(){const A=PR.A;if(!A)return;const slots=[...document.querySelectorAll(".aslot")];let bad=0;slots.forEach((sl,i)=>{const cd=sl.firstChild;if(A.lock[cd.dataset.k])return;if(cd.dataset.k===AK[i]){A.lock[cd.dataset.k]=1;cd.classList.remove("on","bad");cd.classList.add("ok")}else{bad++;cd.classList.remove("bad");void cd.offsetWidth;cd.classList.add("bad");setTimeout(()=>cd.classList.remove("bad"),900)}});A.sel=null;document.querySelectorAll(".acard.on").forEach(x=>x.classList.remove("on"));A.mist+=bad;const d=Object.keys(A.lock).length;
+ $("info").innerHTML=d===6?"<b>🎉 All 6 matched!</b> Mistakes: "+A.mist+". Tap New round to shuffle again.":bad?"<b>"+(6-bad)+" of 6 are in the right place so far.</b> Green boxes are locked in. For each pink box, watch its animation: where does the signal start, how far does it travel, and who receives it?":"<b>Nice.</b>";score()}
+$("achk").onclick=aCheck;
+$("aRows").addEventListener("click",e=>{const cd=e.target.closest(".acard"),A=PR.A;if(!cd||!A||A.lock[cd.dataset.k])return;if(A.just)return;if(!A.sel){A.sel=cd;cd.classList.add("on")}else if(A.sel===cd){A.sel=null;cd.classList.remove("on")}else{A.sel.classList.remove("on");aSwap(A.sel,cd);A.sel=null}});
+$("aRows").addEventListener("pointerdown",e=>{const h=e.target.closest(".h");if(!h)return;const cd=h.parentNode,A=PR.A;if(A.lock[cd.dataset.k])return;e.preventDefault();const r=cd.getBoundingClientRect(),gh=cd.cloneNode(true);gh.classList.add("ghost");gh.style.width=r.width+"px";gh.style.left=r.left+"px";gh.style.top=r.top+"px";document.body.appendChild(gh);cd.classList.add("src");const ox=e.clientX-r.left,oy=e.clientY-r.top;let hov=null;
+ const tgt=(x,y)=>{const sl=document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains("aslot"));return sl&&!A.lock[sl.firstChild.dataset.k]&&sl.firstChild!==cd?sl:null};
+ const mv=ev=>{gh.style.left=ev.clientX-ox+"px";gh.style.top=ev.clientY-oy+"px";const t=tgt(ev.clientX,ev.clientY);if(hov&&hov!==t)hov.classList.remove("hov");hov=t;if(t)t.classList.add("hov")};
+ const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);gh.remove();cd.classList.remove("src");if(hov)hov.classList.remove("hov");const t=ev.type==="pointerup"?tgt(ev.clientX,ev.clientY):null;if(t){aSwap(cd,t.firstChild);if(A.sel){A.sel.classList.remove("on");A.sel=null}}A.just=true;setTimeout(()=>A.just=false,80)};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)});
+const TYP=["Autocrine","Paracrine","Endocrine","Direct (contact or gap junction)","Synaptic"];
+const QS=[
+["A cancer cell makes a growth signal that binds receptors on its own surface and tells it to keep dividing.",TYP,0,"The sending cell and the target cell are the same cell: autocrine signaling."],
+["Cells in a wound release a chemical that diffuses a short distance. Enzymes quickly break it down, so only nearby cells respond.",TYP,1,"A short-range, quickly degraded signal is paracrine signaling."],
+["Cells in the pituitary gland release LH into the blood, and it reaches ovary cells far away.",TYP,2,"Hormones carried by the bloodstream to distant cells are endocrine signaling."],
+["Two heart muscle cells share ions and small molecules through protein channels that connect their cytoplasm.",TYP,3,"Gap junctions are a form of direct signaling between touching cells."],
+["A neuron releases neurotransmitters from vesicles into a tiny gap, and they bind receptors on the next neuron.",TYP,4,"This is synaptic signaling, a specialized type of paracrine signaling."],
+["An immune cell displays a signal protein on its surface that binds a receptor on a cell it touches.",TYP,3,"A membrane-bound ligand binding a neighbor's receptor is direct (contact-dependent) signaling."],
+["A hormone travels in the blood past every cell in the body, but only some cells respond. Why?",["Only cells with the matching receptor can receive the signal","Hormones are destroyed by most cells","Only cells near the gland get any hormone","Hormones are too large to reach most cells"],0,"A ligand only affects cells that have the receptor that fits it, like a password that only works on the right device."],
+["A mutation changes the shape of a receptor protein on a cell. What is the most likely result?",["The ligand may not bind, so the cell may not get the message","The cell makes more of the ligand and starts the response early","The receptor moves to the nucleus and keeps working","Nothing changes because any ligand fits any receptor"],0,"Receptors work by shape. A changed shape can stop the ligand from binding, which can disrupt homeostasis because the cell misses its message."],
+["Which step is signal transduction?",["A chain of relay molecules passes the message from the receptor into the cell","The ligand is made by the sending cell","The ligand diffuses through the extracellular fluid","The cell divides or makes a protein"],0,"Transduction is the relay inside the cell, like falling dominoes. Making the ligand is production, travel is the signal, and the final action is the response."],
+["A cell has fewer signaling proteins than normal. What is the most likely effect on homeostasis?",["The cell may not receive messages it needs to adjust its internal conditions","The cell speeds up every reaction to compensate","Nothing changes because signaling proteins are not needed","The cell stops making a membrane"],0,"Fewer signaling proteins can break the feedback loops that keep conditions stable."],
+["What is amplification in a signaling pathway?",["One signal molecule switches on many molecules inside the cell","The ligand gets bigger as it travels","The receptor makes extra ligand","The signal is blocked by the membrane"],0,"Each relay molecule can activate many more, so one ligand can cause a large response."]];
+function quiz(){const items=shuf(QS).slice(0,8).map(q=>{const opts=q[1].map((t,i)=>({t,c:i===q[2]}));return{q:q[0],opts:q[1]===TYP?opts:shuf(opts),ex:q[3]}});PR.Q={items,i:0,ok:0,answered:false};drawQ()}
+function drawQ(){const Q=PR.Q,el=$("qz");if(!Q)return;if(Q.i>=Q.items.length){el.innerHTML="<div class=q>🎉 Finished! You got "+Q.ok+" of "+Q.items.length+" correct.</div><button type=button class=go id=qagain>Try a new set</button>";$("qagain").onclick=()=>{quiz();score()};score();return}
+ const it=Q.items[Q.i];el.innerHTML="<div class=q></div><div class=opts></div><div class=fb></div>";el.querySelector(".q").textContent=it.q;const o=el.querySelector(".opts");it.opts.forEach((op,i)=>{const b=document.createElement("button");b.type="button";b.textContent=op.t;b.onclick=()=>{if(Q.answered)return;Q.answered=true;if(op.c)Q.ok++;[...o.children].forEach((x,j)=>{x.disabled=true;if(it.opts[j].c)x.classList.add("ok");else if(j===i)x.classList.add("bad")});const fb=el.querySelector(".fb");fb.innerHTML=(op.c?"<b>✔ Correct.</b> ":"<b>Not quite.</b> ")+it.ex+"<div style='margin-top:8px'><button type=button class=go id=qnext>"+(Q.i+1>=Q.items.length?"See my score":"Next question →")+"</button></div>";$("qnext").onclick=()=>{Q.i++;Q.answered=false;drawQ();score()};score()};o.appendChild(b)});score()}
+/* ---------- canvas labels & interaction ---------- */
+function labels(){const arr=LB[SCENE];if(!arr)return;ctx.textBaseline="alphabetic";arr.forEach(s=>{if(MODE==="practice"&&SCENE==="path"&&!PR.pins[s.id])return;const done=MODE==="practice"&&PR.done[s.id],show=MODE==="learn"?labelsOn:done;
+ const line=()=>{ctx.strokeStyle="#3a3f66";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(s.lx,s.ly<s.ay?s.ly+6:s.ly-17);ctx.lineTo(s.ax,s.ay);ctx.stroke();ctx.setLineDash([]);ball(s.ax,s.ay,3.5,"#3a3f66","#fff")};
+ if(show){line();ctx.font="800 14px 'Open Sans',system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(255,255,255,.95)";ctx.strokeText(s.n,s.lx,s.ly);ctx.fillStyle=sel===s.id&&MODE==="learn"?"#b3541e":"#1c2140";ctx.fillText(s.n,s.lx,s.ly)}
+ if(MODE==="practice"&&!done){const n=PR.pins[s.id],fl=PR.flash[s.id];let dx=0;const bad=fl&&!fl.ok&&T-fl.t<.5;if(bad)dx=Math.sin((T-fl.t)*60)*5;ctx.strokeStyle="#3a3f66";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(s.lx+dx,s.ly<s.ay?s.ly+13:s.ly-30);ctx.lineTo(s.ax,s.ay);ctx.stroke();ctx.setLineDash([]);ball(s.ax,s.ay,3.5,"#3a3f66","#fff");
+  const hot=PR.pickT!=null;ball(s.lx+dx,s.ly-8,13+(hot?1.5*Math.sin(T*7):0),bad?"#ffd0d0":"#fff",bad?"#c0392b":"#3a56a8");ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle="#1c2140";ctx.font="800 14px 'Open Sans',system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,s.lx+dx,s.ly-7);ctx.textBaseline="alphabetic"}})}
+function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;if(!paused)T+=dt*spd;const w=cv.width,s=w/900;ctx.setTransform(s,0,0,s,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,900,540);
+ (SC[SCENE]||sPath)(T);if(MODE==="practice"&&SUB!=="label"){}else labels();
+ if(SCENE==="path"){const tt=T%15,st=tt<5.2?0:tt<9.9?1:2;[...document.querySelectorAll(".stg")].forEach((b,i)=>b.classList.toggle("on",i===(tt<1.5?-1:tt<6.4?0:tt<10.2?1:2)))}
+ if(MODE==="practice"&&SUB==="anim"){ACV.forEach(([c,k])=>{const w=Math.round(c.clientWidth*DPR);if(!w)return;if(c.width!==w){c.width=w;c.height=Math.round(w*.6)}ctx=c.getContext("2d");ctx.fillText=ctx.strokeText=()=>{};ctx.setTransform(c.width/900,0,0,c.width/900,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,900,540);try{SC[k](T)}catch(_){}});ctx=ctx0}
+ requestAnimationFrame(frame)}
+cv.addEventListener("pointerup",e=>{const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*900/b.width,py=(e.clientY-b.top)*540/b.height;const arr=LB[SCENE]||[];
+ if(MODE==="practice"&&SUB==="label"){let hit=null;arr.forEach(s=>{if(PR.pins[s.id]&&!PR.done[s.id]&&Math.hypot(px-s.lx,py-(s.ly-8))<22)hit=s.id});if(hit){if(PR.pickT){tryPin(hit,PR.pickT)}else{PR.pinSel=hit;$("info").innerHTML="Now tap the term for <b>pin "+PR.pins[hit]+"</b> in the list below."}}return}
+ if(MODE!=="learn")return;let best=null,bd=60;arr.forEach(s=>{const d=Math.min(Math.hypot(px-s.ax,py-s.ay),Math.hypot(px-s.lx,py-s.ly));if(d<bd){bd=d;best=s}});if(best)pick(best.id)});
+function pick(id){const s=(LB[SCENE]||[]).find(x=>x.id===id);if(!s)return;sel=id;$("info").innerHTML="<b>"+s.n+".</b> "+s.def;[...$("legend").children].forEach(c=>c.classList.toggle("on",c.dataset.k===id))}
+/* ---------- UI ---------- */
+function buildScenes(){const el=$("scenes");el.innerHTML="";SCN.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=n;b.className=k===SCENE?"on":"";b.onclick=()=>{SCENE=k;sel=null;T=0;mut=false;refresh();$("info").textContent=SINFO[k]};el.appendChild(b)})}
+function buildLegend(){const lg=$("legend");lg.innerHTML="";if(MODE!=="learn"){lg.hidden=true;return}lg.hidden=false;(LB[SCENE]||[]).forEach(s=>{const b=document.createElement("button");b.type="button";b.className="chip"+(sel===s.id?" on":"");b.dataset.k=s.id;b.textContent=s.n;lg.appendChild(b)})}
+$("legend").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)pick(b.dataset.k)});
+function glossary(){const g=$("glb");g.innerHTML="";TERM.forEach(t=>{const d=document.createElement("div");d.className="gl";d.innerHTML="<b>"+t.n+"</b> — "+t.short;g.appendChild(d)})}
+function refresh(){const pr=MODE==="practice",B=pr&&SUB==="match",Q=pr&&SUB==="quiz",A=pr&&SUB==="anim";if(pr&&SUB==="label"&&SCENE!=="path"){SCENE="path";T=0;mut=false}
+ $("sub2").hidden=!pr;$("scenes").hidden=pr;$("cwrap").hidden=B||Q||A;$("ctl").hidden=B||Q||A;$("mB").hidden=!B;$("aB").hidden=!A;$("qz").hidden=!Q;$("bank").hidden=!(pr&&SUB==="label");$("pathctl").hidden=!(SCENE==="path");$("lblbtn").hidden=pr;$("mut").hidden=pr;$("mut").classList.toggle("on",mut);$("mut").textContent=mut?"🧬 Receptor mutated (tap to fix)":"🧬 Mutate the receptor";
+ $("mL").classList.toggle("on",!pr);$("mP").classList.toggle("on",pr);["A","B","C","D"].forEach((x,i)=>$("p"+x).classList.toggle("on",SUB===["label","match","quiz","anim"][i]));$("lblbtn").textContent="Labels: "+(labelsOn?"on":"off");$("lblbtn").classList.toggle("on",labelsOn);
+ [...$("scenes").children].forEach(b=>b.classList.toggle("on",b.dataset.k===SCENE));buildLegend();$("gl").hidden=pr;
+ $("hint").textContent=!pr?"Choose a scene, tap parts of the picture or the names below, and press Replay to watch again.":SUB==="label"?"Tap a term below, then tap the numbered pin it belongs to (or tap a pin first, then the term).":SUB==="match"?"Tap a term, then tap its definition. Matches move to the top, side by side.":SUB==="anim"?"Match each animation (left) with the box that names and describes it (right). Drag the ⠿ handle to swap boxes, then press Check answers.":"Read each situation and choose the best answer.";
+ if(pr)$("info").innerHTML=SUB==="label"?"Pick a term, then the pin it names.":SUB==="match"?"Pick a term on the left, then its definition on the right.":SUB==="anim"?"Watch each animation carefully, rearrange the boxes, then press Check answers.":"Answer the question; you will see an explanation each time."}
+$("mL").onclick=()=>{MODE="learn";refresh();$("info").textContent=SINFO[SCENE]};
+$("mP").onclick=()=>{MODE="practice";mut=false;newRound();refresh()};
+$("pA").onclick=()=>{SUB="label";newRound();refresh()};$("pB").onclick=()=>{SUB="match";newRound();refresh()};$("pC").onclick=()=>{SUB="quiz";newRound();refresh()};$("pD").onclick=()=>{SUB="anim";newRound();refresh()};
+$("newr").onclick=()=>{newRound();refresh()};$("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"▶ Play":"❚❚ Pause"};$("rp").onclick=()=>{T=0;paused=false;$("pz").textContent="❚❚ Pause"};
+$("spd").oninput=e=>{spd=+e.target.value;$("spv").textContent=spd+"×"};$("lblbtn").onclick=()=>{labelsOn=!labelsOn;refresh()};
+$("mut").onclick=()=>{mut=!mut;T=0;paused=false;$("pz").textContent="❚❚ Pause";refresh()};
+document.querySelectorAll(".stg").forEach(b=>b.onclick=()=>{T=+b.dataset.t;paused=false;$("pz").textContent="❚❚ Pause"});
+addEventListener("resize",fit);fit();buildScenes();glossary();newRound();refresh();$("info").textContent=SINFO.path;requestAnimationFrame(frame);
+window.__cm={set:(m,s,sc)=>{MODE=m;SUB=s;if(sc)SCENE=sc;T=0;newRound();refresh()},setT:t=>{T=t;paused=true},PR:PR};
+})();
+</script></body></html>

@@ -1,0 +1,113 @@
+/* Biology (on-level) The Cell Cycle: additions on top of /iv/hon/ch-exp/ch.css (copied from /iv/bio/ch-exp/bio.css).
+   Bigger text, read-aloud buttons, word bank, and hints. */
+body{font-size:17px}
+.q>p,.czb{font-size:17px;line-height:1.6}
+.opt{font-size:17px;min-height:52px;padding:12px 16px}
+.opt.gone{opacity:.4;text-decoration:line-through;cursor:default}
+.info,.bgb,.say{font-size:16.5px;line-height:1.6}
+.fb{font-size:15.5px}
+.fb.bad b{color:#7a1f16}
+select.bl{font-size:16px;min-height:44px}
+/* read-aloud */
+.spk{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;margin:0 8px 0 0;vertical-align:middle;border:2px solid var(--line);border-radius:50%;background:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.spk:hover,.spk:focus-visible{border-color:var(--teal)}
+.spk.on{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 4px #3a56a833}
+.bgb:has(>.spk),.info:has(>.spk),.say:has(>.spk),.czb:has(>.spk){position:relative;padding-left:50px;min-height:42px}
+.bgb>.spk,.info>.spk,.say>.spk,.czb>.spk{position:absolute;left:4px;top:4px;margin:0}
+.czb>p:first-of-type{margin-top:6px}
+/* word bank */
+.wbox{background:#fffdf3;border:2px solid #e6c84a;border-radius:14px;margin:12px 0;padding:0 14px}
+.wbox>summary{cursor:pointer;font-weight:800;font-size:17px;padding:10px 0;min-height:44px}
+.wbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:0 0 12px}
+.wbc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #efe3b0;border-radius:12px;padding:8px 10px}
+.wbc .spk{width:32px;height:32px;min-width:32px;font-size:15px;margin:0}
+.wbp{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.wbp img,.wbp svg{width:44px;height:44px}
+.wbc b{display:block;font-size:16px;color:#1c2140}
+.wbc span{display:block;font-size:14.5px;line-height:1.45;color:#3d4466}
+.wbb{position:fixed;right:12px;bottom:60px;z-index:60;font:800 16px 'Open Sans',sans-serif;background:#f5b700;color:#241a38;border:0;border-radius:999px;padding:12px 18px;min-height:48px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.wbpanel{position:fixed;inset:0;z-index:90;background:rgba(20,17,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.wbin{background:#fffdf3;border-radius:16px;max-width:980px;width:100%;padding:12px 16px}
+.wbhd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wbhd h2{margin:6px 0}
+/* membrane picture with numbers */
+.picw{line-height:0;width:fit-content;max-width:100%;margin:8px auto;border:3px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.picw canvas{display:block;width:100%;height:auto}
+.bigpic{font-size:52px;line-height:1;float:right;margin:0 0 6px 12px}
+.stp{font-size:15.5px}
+table.vt{border-collapse:collapse;width:100%;font-size:16px}.vt td{border:1px solid var(--line);padding:8px 10px;vertical-align:middle}
+/* Part 1: Introduction. Amoeba job clips and the body-to-membrane zoom */
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.jobc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.jobc h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:4px}
+.jobc canvas{display:block;width:100%;height:auto;border-radius:10px}
+.jobc p{margin:8px 0 2px;font-size:15.5px;line-height:1.5}
+.jnow{font-size:14px;color:#3a56a8;font-weight:700;min-height:20px}
+.bridge{background:#fff8d6;border:2px solid #e6c84a;border-radius:14px;padding:12px 16px;margin:12px 0}
+.zsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.zs{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13.5px;color:var(--mute);line-height:1.35}
+.zs b{display:block;font-size:15.5px;color:var(--ink)}
+.zs.on{background:var(--teal);border-color:var(--teal);color:#fff}.zs.on b{color:#fff}
+.zs.dn{border-color:var(--ok)}.zs.dn b::before{content:"✓ ";color:var(--ok)}
+#zstage{width:fit-content;max-width:100%;margin:8px auto;border:3px solid var(--line);border-radius:14px;overflow:hidden;line-height:0;background:#fff}
+#zcv{display:block}
+.zctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+.zbtn{font-size:18px;min-height:54px;padding:12px 22px}
+@media(max-width:600px){.jobs{grid-template-columns:1fr}.zsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* paused-at-start message over the simulation, and the pulsing Play button */
+.spov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:rgba(36,26,56,.88);color:#fff;font:700 17px 'Open Sans',sans-serif;line-height:1.4;padding:12px 18px;border-radius:14px;text-align:center;max-width:80%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.spov.go{background:rgba(20,128,63,.92)}
+@keyframes bpulse{0%,100%{box-shadow:0 0 0 0 rgba(20,128,63,.7)}50%{box-shadow:0 0 0 10px rgba(20,128,63,0)}}
+#spz.pulse{background:#14803f;border-color:#14803f;color:#fff;animation:bpulse 1.3s infinite}
+/* ===== The Cell Cycle additions ===== */
+.story{background:#fff8ef;border:2px solid #e8c9a8;border-radius:14px;padding:12px 16px 12px 50px;margin:10px 0;position:relative;font-size:16.5px;line-height:1.6}
+.story>.spk{position:absolute;left:6px;top:8px;margin:0}
+.story .jd{font-weight:800;color:#8d2f4f;margin:6px 0 0}
+.story p{margin:4px 0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:10px 0}
+@media(max-width:720px){.stage{grid-template-columns:1fr}}
+.panel{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px;line-height:0}
+.panel svg{display:block;width:100%;height:auto}
+.cap{line-height:1.55;font-size:16.5px;background:#f3f6fd;border-radius:10px;padding:10px 12px 10px 50px;margin-top:8px;position:relative;min-height:56px}
+.cap>.spk{position:absolute;left:6px;top:8px;margin:0}
+.cap b.ph{display:inline-block;color:#fff;border-radius:8px;padding:0 8px;margin-right:4px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.stp2{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font:700 14.5px 'Open Sans',sans-serif;color:var(--mute,#55608a);cursor:pointer;min-height:40px}
+.stp2.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.stp2.dn::before{content:"✓ ";color:var(--ok)}.stp2.on.dn::before{color:#fff}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.big{font-size:18px;min-height:54px;padding:12px 22px}
+.cnt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0;line-height:1.3}
+.cnt div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;font-size:14px;color:#55608a}
+.cnt b{display:block;font-size:26px;color:#1c2140}
+.zs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.zs3 .zs{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13.5px;color:#55608a;line-height:1.35}
+.zs3 .zs b{display:block;font-size:15.5px;color:var(--ink)}
+.zs3 .zs.on{background:var(--teal);border-color:var(--teal);color:#fff}.zs3 .zs.on b{color:#fff}
+.zv{max-width:460px;margin:0 auto}
+.shd .wsl{cursor:pointer}
+.shd .wsl:hover{filter:brightness(1.08)}
+.ckt{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0}.ckt td,.ckt th{border:2px solid var(--line);padding:8px 10px;vertical-align:middle;text-align:left}.ckt th{background:#eef2fb}
+.gatecard{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}
+.gatecard svg{width:100%;height:auto;display:block}
+.cl{list-style:none;margin:0;padding:0;font-size:16.5px;line-height:1.6}.cl li{padding:2px 0}
+.cl .y{color:var(--ok);font-weight:800}.cl .n{color:var(--bad);font-weight:800}
+@media(max-width:560px){.gatecard{grid-template-columns:1fr}}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.gc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;line-height:1.35}
+.gc svg{display:block;margin:0 auto;width:110px;height:92px}
+.gc b{display:block;font-size:16px}.gc span{display:block;font-size:15px;color:#3d4466}
+.gc .life{display:inline-block;margin-top:4px;background:#fff3c4;border:1px solid #e6c84a;border-radius:8px;padding:1px 8px;font-weight:800;color:#5a4400}
+.scopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
+@media(max-width:640px){.scopes{grid-template-columns:1fr}}
+.scw{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.scw h3{margin:2px 0 6px;font-size:17px}
+.scw svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
+.scw .sc{cursor:pointer}.scw .sc .ring{stroke:transparent}
+.scw .sc.fd .ring{stroke:#2c64d8}.scw .sc.fx .ring{stroke:#6b7078}
+.scw .sc.oops .ring{stroke:#c0392b}
+.scw .tally{font-size:15.5px;line-height:1.5;margin-top:6px}
+.mode{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.mode .pbtn.on{outline:4px solid #f5b700}
+.dcard .gcs svg{width:64px;height:54px;display:block;margin:0 auto}
+.scw .sc:focus{outline:none}.scw .sc:focus-visible .ring{stroke:#f5b700}

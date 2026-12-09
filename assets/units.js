@@ -19,18 +19,18 @@ window.BVL_UNITS=[
  {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
  ]},
  {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
-  {key:"ervl",group:"lab",title:"Enzymatic Reactions Virtual Lab",desc:"Guided lab: how do temperature, pH, and concentrations change enzyme activity?",url:"/u2/ervl.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row u2/ervl) when ready */
-  {key:"ers",group:"sim",title:"Enzymatic Reactions Simulator",desc:"",url:"/u2/ers.html",release:"2026-09-21"},
-  {key:"ersbe",group:"sim",title:"Enzymatic Reactions Simulator: Build the Equation",desc:"",url:"/u2/ersbe.html",release:"2026-09-28"}
+  {key:"ervl",id:"me/hon/enz-lab",group:"lab",title:"Enzymatic Reactions Virtual Lab",desc:"Guided lab: how do temperature, pH, and concentrations change enzyme activity?",url:"/me/hon/enz-lab.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row me/hon/enz-lab) when ready */
+  {key:"ers",id:"me/hon/enz-sim",group:"sim",title:"Enzymatic Reactions Simulator",desc:"",url:"/me/hon/enz-sim.html",release:"2026-09-21"},
+  {key:"ersbe",id:"me/hon/enzeq-sim",group:"sim",title:"Enzymatic Reactions Simulator: Build the Equation",desc:"",url:"/me/hon/enzeq-sim.html",release:"2026-09-28"}
  ]},
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
-  {key:"cce",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/u3/cce.html",release:"2026-10-26"},
-  {key:"ch",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/u3/ch.html",release:"2099-01-01"},   /* in development: set the real date when ready */
-  {key:"csds",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/u3/csds.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row u3/csds) when ready */
-  {key:"memb",group:"sim",title:"Cell Membrane Structure & Function",desc:"Zoom from a whole cell into the phospholipid bilayer and its proteins, then practice matching terms to structures.",url:"/u3/memb.html",release:"2099-01-01"},   /* set u3/memb */
-  {key:"trans",group:"sim",title:"Membrane Transport Simulator",desc:"Build your own membrane in the sandbox, then review and practice passive and active transport: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/u3/trans.html",release:"2099-01-01"},   /* set u3/trans */
-  {key:"comm",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/u3/comm.html",release:"2099-01-01"},   /* set u3/comm */
-  {key:"rcc",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/u3/rcc.html",release:"2099-01-01"}   /* in development: set the real date (or the Google Sheet row u3/rcc) when ready */
+  {key:"cce",id:"iv/hon/cce-exp",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/iv/hon/cce-exp.html",release:"2026-10-26"},
+  {key:"ch",id:"iv/hon/ch-exp",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/iv/hon/ch-exp.html",release:"2099-01-01"},   /* in development: set the real date when ready */
+  {key:"csds",id:"iv/hon/csd-sim",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/iv/hon/csd-sim.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row iv/hon/csd-sim) when ready */
+  {key:"memb",id:"iv/hon/mem-sim",group:"sim",title:"Cell Membrane Structure & Function",desc:"Zoom from a whole cell into the phospholipid bilayer and its proteins, then practice matching terms to structures.",url:"/iv/hon/mem-sim.html",release:"2099-01-01"},   /* set iv/hon/mem-sim */
+  {key:"trans",id:"iv/hon/trans-sim",group:"sim",title:"Membrane Transport Simulator",desc:"Build your own membrane in the sandbox, then review and practice passive and active transport: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/iv/hon/trans-sim.html",release:"2099-01-01"},   /* set iv/hon/trans-sim */
+  {key:"comm",id:"iv/hon/ccs-sim",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/iv/hon/ccs-sim.html",release:"2099-01-01"},   /* set iv/hon/ccs-sim */
+  {key:"rcc",id:"iv/hon/rcc-exp",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/iv/hon/rcc-exp.html",release:"2099-01-01"}   /* in development: set the real date (or the Google Sheet row iv/hon/rcc-exp) when ready */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
@@ -48,8 +48,8 @@ window.BVL_UNITS=[
 
 /* ===== DIVISIONS: the two buttons at the top of the home page =====
    "honors" uses BVL_UNITS above. "bio" (on-level Biology) uses BVL_UNITS_BIO below.
-   Its pages live in the /bio/ folder, for example /bio/u3/home.html.
-   In the Google Sheet, on-level rows start with "bio/", for example bio/u3 or bio/u3/ch.
+   Its unit pages are /rhs/bio/u1.html and so on; its activities live in /iv/bio/ and the other topic folders.
+   In the old Google Sheet, on-level rows start with "bio/" (for example bio/u3/ch); the new IDs are rhs/bio/u3 and iv/bio/ch-exp.
    If a "bio/" row is missing from the sheet, the dates below are used. */
 window.BVL_DIVS=[
  {id:"honors",title:"Honors Biology",sub:"Honors Biology units and activities"},
@@ -61,9 +61,9 @@ window.BVL_UNITS_BIO=[
  {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
  ]},
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
-  {key:"bio-life",title:"A Day in the Life of a Cell",desc:"Observe a living cell eat, react, clean up and divide.",url:"/bio/u3/life.html",release:"2026-11-30"},
-  {key:"bio-ch",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/bio/u3/ch.html",release:"2026-11-30"},
-  {key:"bio-cc",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/bio/u3/cc.html",release:"2026-12-08"}   /* released Dec 8, 2026 (the Google Sheet row bio/u3/cc can override this) */
+  {key:"bio-life",id:"iv/bio/life-exp",title:"A Day in the Life of a Cell",desc:"Observe a living cell eat, react, clean up and divide.",url:"/iv/bio/life-exp.html",release:"2026-11-30"},
+  {key:"bio-ch",id:"iv/bio/ch-exp",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/iv/bio/ch-exp.html",release:"2026-11-30"},
+  {key:"bio-cc",id:"iv/bio/cc-exp",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/iv/bio/cc-exp.html",release:"2026-12-08"}   /* released Dec 8, 2026 (the Google Sheet row iv/bio/cc-exp can override this) */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
@@ -78,3 +78,46 @@ window.BVL_UNITS_BIO=[
  {n:9,title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
  ]}
 ];
+
+/* ===== OLD → NEW IDs. The site now uses topic/level/name-type IDs (for example iv/hon/rcc-exp).
+   While the Google Sheet still has rows under the old IDs (for example u3/rcc), the site also looks up the old ID,
+   so nothing changes until you move to the new sheet. You can delete this list once the sheet uses only new IDs. ===== */
+window.BVL_ALIAS={
+ "me/hon/enz-lab": "u2/ervl",
+ "me/hon/enz-sim": "u2/ers",
+ "me/hon/enzeq-sim": "u2/ersbe",
+ "iv/hon/ch-exp": "u3/ch",
+ "iv/hon/cce-exp": "u3/cce",
+ "iv/hon/rcc-exp": "u3/rcc",
+ "iv/hon/mem-sim": "u3/memb",
+ "iv/hon/trans-sim": "u3/trans",
+ "iv/hon/csd-sim": "u3/csds",
+ "iv/hon/ccs-sim": "u3/comm",
+ "iv/bio/life-exp": "bio/u3/life",
+ "iv/bio/ch-exp": "bio/u3/ch",
+ "iv/bio/cc-exp": "bio/u3/cc",
+ "iv/hon/cce-exp/p1": "u3/cce/p1",
+ "iv/hon/cce-exp/p2": "u3/cce/p2",
+ "iv/hon/cce-exp/p3": "u3/cce/p3",
+ "iv/hon/cce-exp/p4": "u3/cce/p4",
+ "iv/hon/cce-exp/p5": "u3/cce/p5",
+ "iv/hon/cce-exp/p6": "u3/cce/p6",
+ "rhs/hon/u1": "u1",
+ "rhs/bio/u1": "bio/u1",
+ "rhs/hon/u2": "u2",
+ "rhs/bio/u2": "bio/u2",
+ "rhs/hon/u3": "u3",
+ "rhs/bio/u3": "bio/u3",
+ "rhs/hon/u4": "u4",
+ "rhs/bio/u4": "bio/u4",
+ "rhs/hon/u5": "u5",
+ "rhs/bio/u5": "bio/u5",
+ "rhs/hon/u6": "u6",
+ "rhs/bio/u6": "bio/u6",
+ "rhs/hon/u7": "u7",
+ "rhs/bio/u7": "bio/u7",
+ "rhs/hon/u8": "u8",
+ "rhs/bio/u8": "bio/u8",
+ "rhs/hon/u9": "u9",
+ "rhs/bio/u9": "bio/u9"
+};
