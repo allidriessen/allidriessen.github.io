@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Release sheet check</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:820px;margin:20px auto;padding:0 14px;color:#241a38}pre{background:#f3f0f8;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font-size:12px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left;font-size:13px}table{border-collapse:collapse}.ok{color:#14803f;font-weight:700}.no{color:#c0392b;font-weight:700}</style></head>
+<body><h1>Release sheet check</h1><p>For the teacher. This page fetches the release spreadsheet the same way the site does and shows what it found.</p><div id="o">Checking…</div>
+<script src="/assets/units.js"></script><script src="/assets/bvl.js"></script>
+<script>
+(async()=>{const o=document.getElementById("o"),u=BVL.cfg.scheduleUrl,esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));let h="<p>Sheet address used by the site:</p><pre>"+esc(u||"(none)")+"</pre>";
+ try{const r=await fetch(u+"&cb="+Date.now(),{cache:"no-store"});h+="<p>Fetch: HTTP "+r.status+" "+(r.ok?'<span class=ok>reachable</span>':'<span class=no>failed</span>')+"</p>";const t=await r.text();h+="<p>First 400 characters received:</p><pre>"+esc(t.slice(0,400))+"</pre>";
+  const s=BVL._ingest(t);if(!s){h+='<p class=no>The site could not read this as a release sheet (no "id" column found, or it is not CSV). Is the published link for the Publish tab, in CSV format?</p>'}
+  else{const ids=Object.keys(s);h+="<p><span class=ok>Read OK:</span> "+ids.length+" rows, layout "+(s[ids[0]]&&s[ids[0]].v3?"Publish tab (new)":"older layout")+".</p>";
+   BVL.sched=s;const items=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]).reduce((a,u)=>a.concat(u.activities||[]),[]).filter(x=>x&&x.id);
+   h+="<table><tr><th>Activity ID</th><th>In sheet?</th><th>Public sees</th><th>Honors sees</th><th>Biology sees</th></tr>"+items.map(i=>{const r=BVL.row(i.id,"hon"),f=k=>BVL.released({id:i.id},k)?'<span class=ok>open</span>':'<span class=no>closed</span>';return"<tr><td>"+esc(i.id)+"</td><td>"+(r?"yes":"<b>no</b>")+"</td><td>"+f("pub")+"</td><td>"+f("hon")+"</td><td>"+f("bio")+"</td></tr>"}).join("")+"</table>";
+   h+="<p>First sheet IDs: "+esc(ids.slice(0,12).join(", "))+"</p>"}
+ }catch(e){h+="<p class=no>Could not fetch the sheet: "+esc(e.message||e)+"</p><p>This usually means the published link is wrong, or the sheet is no longer published to the web.</p>"}
+ o.innerHTML=h})();
+</script></body></html>
