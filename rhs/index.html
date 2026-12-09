@@ -56,7 +56,9 @@ h1{margin:0;font-size:clamp(40px,8vw,76px);font-weight:800;line-height:1.02;lett
 <section id="signin" aria-label="Sign in"></section>
 <div id="err"></div>
 <section id="pick" class="pick" hidden><h2>Which class are you in?</h2><nav class="divs" style="display:flex" id="picks" aria-label="Choose your class"></nav></section>
+  <footer id="site-footer"></footer>
 </div>
+<script src="/assets/footer.js"></script>
 <script>
 function problem(t){document.getElementById("err").insertAdjacentHTML("beforeend",'<div class="err">'+t+'</div>')}
 function load(src,ok,bad){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.body.appendChild(s)}
@@ -71,7 +73,7 @@ function start(){
       var c=BVL.user()&&BVL.course();
       if(c){location.replace(BVL.courseUrl(c)+location.search);return}
       var p=document.getElementById("pick");
-      if(BVL.user()){p.hidden=false;document.getElementById("picks").innerHTML=BVL.cfg.courses.map(function(x){return'<button type="button" class="divb" data-c="'+x.id+'">'+x.title+'</button>'}).join("");
+      if(BVL.user()){p.hidden=false;document.getElementById("picks").innerHTML=BVL.cfg.courses.filter(function(x){return x.id!=="open"}).map(function(x){return'<button type="button" class="divb" data-c="'+x.id+'">'+x.title+'</button>'}).join("");
         document.getElementById("picks").onclick=function(e){var b=e.target.closest(".divb");if(!b)return;BVL.setCourse(b.dataset.c);location.replace(BVL.courseUrl(b.dataset.c)+location.search)}}
       else p.hidden=true}
     try{BVL.mountSignIn(document.getElementById("signin"),go)}catch(e){problem("The sign-in box had a problem: "+e.message)}
