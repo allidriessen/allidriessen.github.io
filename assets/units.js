@@ -30,18 +30,18 @@ window.BVL_UNITS=[
  {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
  ]},
  {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
-  {key:"ervl",id:"me/hon/enz-lab",group:"lab",title:"Enzymatic Reactions Virtual Lab",desc:"Guided lab: how do temperature, pH, and concentrations change enzyme activity?",url:"/me/hon/enz-lab.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row me/hon/enz-lab) when ready */
+  {key:"ervl",id:"me/hon/enz-lab",group:"lab",title:"Enzymatic Reactions Virtual Lab",desc:"Guided lab: how do temperature, pH, and concentrations change enzyme activity?",url:"/me/hon/enz-lab.html",release:"2026-11-01"},   /* set the real release date (or the Google Sheet row me/hon/enz-lab) when ready */
   {key:"ers",id:"me/hon/enz-sim",group:"sim",title:"Enzymatic Reactions Simulator",desc:"",url:"/me/hon/enz-sim.html",release:"2026-09-21"},
   {key:"ersbe",id:"me/hon/enzeq-sim",group:"sim",title:"Enzymatic Reactions Simulator: Build the Equation",desc:"",url:"/me/hon/enzeq-sim.html",release:"2026-09-28"}
  ]},
  {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"cce",id:"iv/hon/cce-exp",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/iv/hon/cce-exp.html",release:"2026-10-26"},
-  {key:"ch",id:"iv/hon/ch-exp",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/iv/hon/ch-exp.html",release:"2099-01-01"},   /* in development: set the real date when ready */
-  {key:"csds",id:"iv/hon/csd-sim",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/iv/hon/csd-sim.html",release:"2099-01-01"},   /* set the real release date (or the Google Sheet row iv/hon/csd-sim) when ready */
-  {key:"memb",id:"iv/hon/mem-sim",group:"sim",title:"Cell Membrane Structure & Function",desc:"Zoom from a whole cell into the phospholipid bilayer and its proteins, then practice matching terms to structures.",url:"/iv/hon/mem-sim.html",release:"2099-01-01"},   /* set iv/hon/mem-sim */
-  {key:"trans",id:"iv/hon/trans-sim",group:"sim",title:"Membrane Transport Simulator",desc:"Build your own membrane in the sandbox, then review and practice passive and active transport: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/iv/hon/trans-sim.html",release:"2099-01-01"},   /* set iv/hon/trans-sim */
-  {key:"comm",id:"iv/hon/ccs-sim",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/iv/hon/ccs-sim.html",release:"2099-01-01"},   /* set iv/hon/ccs-sim */
-  {key:"rcc",id:"iv/hon/rcc-exp",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/iv/hon/rcc-exp.html",release:"2099-01-01"}   /* in development: set the real date (or the Google Sheet row iv/hon/rcc-exp) when ready */
+  {key:"ch",id:"iv/hon/ch-exp",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/iv/hon/ch-exp.html",release:"2026-11-01"},   /* in development: set the real date when ready */
+  {key:"csds",id:"iv/hon/csd-sim",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/iv/hon/csd-sim.html",release:"2026-11-01"},   /* set the real release date (or the Google Sheet row iv/hon/csd-sim) when ready */
+  {key:"memb",id:"iv/hon/mem-sim",group:"sim",title:"Cell Membrane Structure & Function",desc:"Zoom from a whole cell into the phospholipid bilayer and its proteins, then practice matching terms to structures.",url:"/iv/hon/mem-sim.html",release:"2026-11-01"},   /* set iv/hon/mem-sim */
+  {key:"trans",id:"iv/hon/trans-sim",group:"sim",title:"Membrane Transport Simulator",desc:"Build your own membrane in the sandbox, then review and practice passive and active transport: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/iv/hon/trans-sim.html",release:"2026-11-01"},   /* set iv/hon/trans-sim */
+  {key:"comm",id:"iv/hon/ccs-sim",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/iv/hon/ccs-sim.html",release:"2026-11-01"},   /* set iv/hon/ccs-sim */
+  {key:"rcc",id:"iv/hon/rcc-exp",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/iv/hon/rcc-exp.html",release:"2026-11-01"}   /* in development: set the real date (or the Google Sheet row iv/hon/rcc-exp) when ready */
  ]},
  {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},

@@ -228,7 +228,10 @@ B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[i
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
 B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
  if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
-  if(r.v3){if(!r.listed)return false;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
+  if(r.v3){if(!r.listed){/* not listed in the sheet for this course: keep it closed for the public, but for signed-in courses use the date built into units.js (so a blank cell cannot lock activities that were already open) */
+   if(r.pub)return false;let ur=it.release;if(!ur){const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(it.id).toLowerCase())ur=x.release||u.release}))}
+   return !!ur&&new Date(ur+"T00:00:00")<=new Date()}
+  const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(r.pub)return false;const a=pdate(r.rel);
   if(a){const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(!r.v2)return false}
