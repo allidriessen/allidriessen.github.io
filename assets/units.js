@@ -90,6 +90,10 @@ window.BVL_UNITS_BIO=[
  ]}
 ];
 
+/* Concepts has its OWN unit list. It starts as a copy of Biology's, and you can edit it on its own: add, remove or move activities
+   between Concepts units without touching Biology. (Or move activities with the con_unit column in the sheet, no code.) */
+window.BVL_UNITS_CON=JSON.parse(JSON.stringify(window.BVL_UNITS_BIO));
+
 /* ===== OLD → NEW IDs. The site now uses topic/level/name-type IDs (for example iv/hon/rcc-exp).
    While the Google Sheet still has rows under the old IDs (for example u3/rcc), the site also looks up the old ID,
    so nothing changes until you move to the new sheet. You can delete this list once the sheet uses only new IDs. ===== */

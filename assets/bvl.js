@@ -135,15 +135,27 @@ B.fromOpen=()=>{try{const f=sessionStorage.getItem("bvl:from"),u=B.user&&B.user(
 B.homeUrl=()=>{if(/^\/openaccess\//.test(location.pathname))return ROOT+"openaccess/";if(B.fromOpen())return ROOT+"openaccess/";const c=B.course&&B.course();return c?B.courseUrl(c):ROOT+"rhs/"};
 B.isActivity=()=>/^\/(iv|me|eco|evo)\/(hon|bio)\//.test(location.pathname)&&!/\/cce-exp\/p/.test(location.pathname);
 /* the unit an activity belongs to, found from units.js */
-B.unitFor=id=>{const L=[["hon",window.BVL_UNITS],["bio",window.BVL_UNITS_BIO]];id=String(id).toLowerCase();for(const[c,arr]of L)for(const u of(arr||[]))for(const a of(u.activities||[]))if(a.id&&a.id.toLowerCase()===id)return{n:u.n,title:u.title,lv:c};return null};
+/* Which unit an activity belongs to FOR EACH COURSE. units.js gives the default (BVL_UNITS for Honors, BVL_UNITS_BIO for Biology, BVL_UNITS_CON for Concepts);
+   the sheet's hon_unit / bio_unit / con_unit column (a unit number) overrides it for that course only. */
+B.unitLists=()=>({hon:window.BVL_UNITS||[],bio:window.BVL_UNITS_BIO||[],con:window.BVL_UNITS_CON||window.BVL_UNITS_BIO||[]});
+B.unitOf=(id,c)=>{id=String(id||"").toLowerCase();const L=B.unitLists()[c]||[];let su=NaN;
+ try{const r=B.row&&B.row(id,c);if(r&&r.unit!=="")su=parseInt(r.unit,10)}catch(e){}
+ if(!isNaN(su)&&L.some(u=>u.n===su))return su;
+ for(const u of L)for(const a of(u.activities||[]))if(a.id&&a.id.toLowerCase()===id)return u.n;return null};
+B.unitFor=(id,c)=>{c=c||B.course&&B.course();if(!/^(hon|bio|con)$/.test(c||""))c="hon";const n=B.unitOf(id,c),U=n==null?null:(B.unitLists()[c]||[]).find(u=>u.n===n);return U?{n:U.n,title:U.title,lv:c}:null};
+/* the activities to show on a unit page: the course's own list for that unit, minus any the sheet moved elsewhere, plus any the sheet moved here */
+B.unitActs=(c,N,U)=>{const Ls=B.unitLists(),order=[c].concat(["hon","bio","con"].filter(x=>x!==c)),seen={},out=[];
+ order.forEach(k=>(Ls[k]||[]).forEach(hu=>(hu.activities||[]).forEach(a=>{const key=(a.id||(k+":"+a.key)).toLowerCase();if(seen[key])return;seen[key]=1;
+  if(a.id?B.unitOf(a.id,c)!==N:!(k===c&&hu.n===N))return;
+  const o={};for(var x in a)o[x]=a[x];o.theme=a.theme||U.theme;o.id=a.id||("rhs/"+c+"/u"+N+"/"+(a.key||"").replace(/^bio-/,""));out.push(o)})));return out};
 B.bar=()=>{if(window.BVL_NOBAR)return;const act=B.isActivity();let d=document.querySelector(".bvl-bar");if(!d){d=document.createElement("div");d.className="bvl-bar";if(act){const t=document.createElement("div");t.className="bvl-top";t.innerHTML='<span class="bvl-l"><a class="bvl-logo" id="bvllogo" href="'+ROOT+'" aria-label="Exploratory Biology home"><img src="'+ROOT+'assets/favicon-96x96.png" alt="" width="28" height="28"></a><a class="bvl-ret" id="bvlret" href="'+ROOT+'"></a></span><span class="bvl-r"></span>';document.body.insertBefore(t,document.body.firstChild);t.querySelector(".bvl-r").appendChild(d)}else document.body.appendChild(d)}
  const u=B.user(),H=B.homeUrl();d.innerHTML=u?`<a href="${H}">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${H}">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
  const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()};
  if(act){const ret=document.getElementById("bvlret"),lg=document.getElementById("bvllogo"),id=location.pathname.replace(/^\//,"").replace(/\.html$/,"");
   const fill=()=>{if(B.fromOpen()){ret.href=ROOT+"openaccess/";ret.textContent="← All activities";lg.href=ROOT+"openaccess/";return}
-   const un=B.unitFor(id),c=(B.course&&B.course())||(un&&un.lv==="bio"?"bio":"hon");lg.href=B.courseUrl?B.courseUrl(c):ROOT+"rhs/";
-   if(un){const cc=c==="con"||c==="bio"?(un.lv==="bio"&&c==="con"?"con":c):"hon";ret.href=ROOT+"rhs/"+(un.lv==="bio"&&c==="hon"?"hon":cc)+"/u"+un.n+".html";ret.textContent="← Back to Unit "+un.n}else{ret.href=lg.href;ret.textContent="← Back to class home"}};
-  fill();if(!window.BVL_UNITS){const x=document.createElement("script");x.src=ROOT+"assets/units.js";x.onload=()=>{if(window.BVL_CFG)B.cfg=window.BVL_CFG;fill()};document.head.appendChild(x)}}};
+   const c0=B.course&&B.course(),c=/^(hon|bio|con)$/.test(c0||"")?c0:"hon",un=B.unitFor(id,c);lg.href=B.courseUrl?B.courseUrl(c):ROOT+"rhs/";
+   if(un){ret.href=ROOT+"rhs/"+c+"/u"+un.n+".html";ret.textContent="← Back to Unit "+un.n}else{ret.href=lg.href;ret.textContent="← Back to class home"}};
+  fill();if(B.loadSchedule)B.loadSchedule(fill);if(!window.BVL_UNITS){const x=document.createElement("script");x.src=ROOT+"assets/units.js";x.onload=()=>{if(window.BVL_CFG)B.cfg=window.BVL_CFG;fill()};document.head.appendChild(x)}}};
 /* ---- sign-in form ---- */
 /* teacher dropdowns are listed alphabetically by last name */
 const lastName=t=>String(t).trim().split(/\s+/).pop().toLowerCase();
@@ -298,7 +310,7 @@ function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x
    Columns: id, title, description, type, level, topic, also, then pub_/hon_/bio_/con_ release, close, override, order. */
 function ingest3(rows){const h=rows[0].map(nh),col=n=>h.indexOf(n),o={};
  rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
-  ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order")}});
+  ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order"),unit:g(k+"unit")}});
   o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),blk}});return o}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
  {const h0=rows[0].map(nh);if(h0.indexOf("id")>=0&&h0.indexOf("honrelease")>=0&&h0.indexOf("pubrelease")>=0)return ingest3(rows)}
@@ -318,13 +330,13 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  go(0)})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
 B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k0=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),k=fk||(k0==="open"?"pub":k0),b=e.blk[k]||{};
-  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,aud:k,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
+  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,aud:k,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord||b.unit),unit:b.unit||"",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
  if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
 /* the date built into units.js for an activity (the page's own hard-coded fallback can be older, e.g. 2099) */
-const unitRel=id=>{let ur="";const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(id).toLowerCase())ur=x.release||u.release||ur}));return ur};
+const unitRel=id=>{let ur="";const L=(window.BVL_UNITS||[]).concat(window.BVL_UNITS_BIO||[],window.BVL_UNITS_CON||[]);L.forEach(u=>(u.activities||[]).forEach(x=>{if(x.id&&x.id.toLowerCase()===String(id).toLowerCase())ur=x.release||u.release||ur}));return ur};
 B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
  if(r){if(/^(hid|lock|clos|no\b|off)/.test(r.ov))return false;if(/^(open|show|yes|on\b)/.test(r.ov))return true;
   if(r.v3){if(!r.listed){/* not listed in the sheet for this course: keep it closed for the public, but for signed-in courses use the date built into units.js (so a blank cell cannot lock activities that were already open) */

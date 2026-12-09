@@ -44,7 +44,7 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
 </div>
 <script>
 /* Biology (on-level) unit page. The unit number is the data-unit value on the <html> tag above.
-   Titles and fallback dates come from BVL_UNITS_BIO in /assets/units.js; the Google Sheet rows that start with "bio/" control release. */
+   Titles and fallback dates come from BVL_UNITS_CON in /assets/units.js; the Google Sheet rows that start with "bio/" control release. */
 var N=+document.documentElement.dataset.unit;
 function problem(t){document.getElementById("msg").insertAdjacentHTML("beforeend",'<div class="err">'+t+'</div>')}
 function load(src,ok,bad){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.body.appendChild(s)}
@@ -54,11 +54,11 @@ load("/assets/units.js",function(){
     function render(){
       document.getElementById("msg").innerHTML="";
       try{
-        if(!window.BVL_UNITS_BIO)throw new Error("BVL_UNITS_BIO is missing");var U=BVL_UNITS_BIO.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in BVL_UNITS_BIO");
+        if(!window.BVL_UNITS_CON)throw new Error("BVL_UNITS_CON is missing");var U=BVL_UNITS_CON.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in BVL_UNITS_CON");
         if(!BVL.released({id:"rhs/con/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/con/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/con/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");
-        var A=(U.activities||[]).map(function(a){var o={};for(var k in a)o[k]=a[k];o.theme=a.theme||U.theme;o.id=a.id||("rhs/con/u"+N+"/"+(a.key.replace(/^bio-/,"")));return o});
+        var A=BVL.unitActs("con",N,U);
         if(!A.length){["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
         ["lab","sim"].forEach(function(g){var items=A.filter(function(a){return(a.group||"lab")===g});document.getElementById("s-"+g).hidden=!items.length;if(items.length)BVL.tiles(document.getElementById("g-"+g),items)});
       }catch(e){problem("Teacher: this page could not read its settings from /assets/units.js ("+e.message+").")}

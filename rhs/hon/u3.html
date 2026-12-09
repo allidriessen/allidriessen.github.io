@@ -58,7 +58,7 @@ load("/assets/units.js",function(){
         if(!BVL.released({id:"rhs/hon/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/hon/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/hon/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");
-        var A=(U.activities||[]).map(function(a){var o={};for(var k in a)o[k]=a[k];o.theme=a.theme||U.theme;o.id=a.id||("rhs/hon/u"+N+"/"+a.key);return o});
+        var A=BVL.unitActs("hon",N,U);
         if(!A.length){["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
         ["lab","sim"].forEach(function(g){var items=A.filter(function(a){return(a.group||"sim")===g});document.getElementById("s-"+g).hidden=!items.length;if(items.length)BVL.tiles(document.getElementById("g-"+g),items)});
       }catch(e){problem("Teacher: this page could not read its settings from /assets/units.js ("+e.message+").")}
