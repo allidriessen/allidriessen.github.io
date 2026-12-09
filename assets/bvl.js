@@ -76,6 +76,11 @@ B.decode=c=>{try{return JSON.parse(decodeURIComponent(escape(atob(c.trim().repla
 B.report=()=>{const p=B.pack();if(!p)return"";return`Biology Virtual Labs: progress summary\nStudent: ${p.name}\nDate: ${new Date().toLocaleString()}\n\n`+Object.keys(p.data).filter(k=>!k.startsWith('img:')).map(k=>`• ${p.data[k].title||k}: ${p.data[k].summary||""}`).join("\n")};
 /* ---- styles ---- */
 const css=document.createElement("style");css.textContent=`
+.bvl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#241a38;padding:6px 10px;position:relative;z-index:46;font:600 14px 'Open Sans',system-ui,sans-serif}
+.bvl-top .bvl-l{display:flex;align-items:center;gap:12px}.bvl-top .bvl-logo{display:flex}.bvl-top .bvl-logo img{border-radius:6px;display:block}
+.bvl-top a.bvl-ret{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;min-height:20px}
+.bvl-top .bvl-bar{position:static;background:none;padding:0;box-shadow:none}
+.emb .bvl-top{display:none!important}
 .bvl-bar{position:fixed;top:8px;right:8px;z-index:45;background:rgba(36,26,56,.92);color:#fff;border-radius:999px;padding:5px 12px;font:600 13px 'Open Sans',system-ui,sans-serif;display:flex;gap:8px;align-items:center}
 .bvl-bar a,.bvl-bar button{color:#f6c1cf;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:4px}
 .bvl-box{background:#fff;color:#241a38;border:2px solid #ddd0ee;border-radius:14px;padding:14px 16px;margin:14px 0;font-family:'Open Sans',system-ui,sans-serif;line-height:1.5}
@@ -100,9 +105,33 @@ a.tile:hover,a.tile:focus-visible{transform:translateY(-3px);border-color:var(--
 @media(prefers-reduced-motion:reduce){.lw .lin,.tile{transition:none}}`;
 document.head.appendChild(css);
 /* ---- top bar ---- */
-B.bar=()=>{if(window.BVL_NOBAR)return;let d=document.querySelector(".bvl-bar");if(!d){d=document.createElement("div");d.className="bvl-bar";document.body.appendChild(d)}
- const u=B.user();d.innerHTML=u?`<a href="${ROOT}rhs/">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${ROOT}rhs/">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
- const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()}};
+/* ---- shared teacher unlock: one gear, one code, works on every page ----
+   Typing the teacher code turns on teacher mode for this browser tab (B.preview, remembered in sessionStorage), so every page
+   that checks BVL.preview lets the teacher move forward without finishing prompts. Pages can also listen for the "bvl:teacher" event. */
+B.unlockTeacher=code=>{if(String(code)!==String(B.cfg.teacherCode))return false;try{sessionStorage.setItem("bvl:preview","1")}catch(e){}B.preview=true;try{window.dispatchEvent(new Event("bvl:teacher"))}catch(e){}return true};
+B.lockTeacher=()=>{try{sessionStorage.removeItem("bvl:preview")}catch(e){}B.preview=false;location.reload()};
+B.mountGear=()=>{if(window.BVL_NOGEAR||document.getElementById("bvlgear"))return;
+ if(!document.getElementById("bvlgcss")){const st=document.createElement("style");st.id="bvlgcss";st.textContent=".bvl-gear{position:fixed;right:8px;bottom:8px;z-index:60;display:flex;gap:6px;align-items:center;font:600 13px 'Open Sans',system-ui,sans-serif}.bvl-gear button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(36,26,56,.12);color:#241a38;font-size:22px;cursor:pointer;opacity:.5}.bvl-gear button:hover,.bvl-gear button:focus-visible{opacity:1}.bvl-gear.on button{background:#241a38;color:#fff;opacity:1}.bvl-gear input{width:120px;padding:9px 10px;border:2px solid #241a38;border-radius:10px;font:inherit}.bvl-gear .gm{background:#241a38;color:#fff;border-radius:8px;padding:6px 10px}.emb .bvl-gear{display:none!important}";document.head.appendChild(st)}
+ const g=document.createElement("div");g.id="bvlgear";g.className="bvl-gear"+(B.preview?" on":"");g.innerHTML='<span class="gm" id="bvlgm" hidden></span><input type="password" id="bvlgc" placeholder="Teacher code" aria-label="Teacher code" autocomplete="off" hidden><button type="button" id="bvlgb" aria-label="Teacher options" title="Teacher options">⚙</button>';document.body.appendChild(g);
+ const m=g.querySelector("#bvlgm"),i=g.querySelector("#bvlgc"),b=g.querySelector("#bvlgb"),say=t=>{m.textContent=t;m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>{m.hidden=true},4000)};
+ const on=()=>{g.classList.add("on");say("Teacher mode on: every page is unlocked")};
+ b.onclick=()=>{if(B.preview){if(confirm("Turn teacher mode off for this tab?"))B.lockTeacher();return}i.hidden=!i.hidden;if(!i.hidden)i.focus()};
+ i.onkeydown=e=>{if(e.key!=="Enter")return;if(B.unlockTeacher(i.value)){i.hidden=true;i.value="";on()}else{i.value="";say("Incorrect code")}};
+ window.addEventListener("bvl:teacher",()=>g.classList.add("on"))};
+/* Where "back" and "Home" should go depends on where the visitor came from (see B.fixBack): the class pages (RHS) or the Open Access pages. */
+B.fromOpen=()=>{try{const f=sessionStorage.getItem("bvl:from"),u=B.user&&B.user();if(f==="open")return true;if(f==="rhs")return false;return !u&&!B.preview}catch(e){return !(B.user&&B.user())}};
+B.homeUrl=()=>{if(/^\/openaccess\//.test(location.pathname))return ROOT+"openaccess/";if(B.fromOpen())return ROOT+"openaccess/";const c=B.course&&B.course();return c?B.courseUrl(c):ROOT+"rhs/"};
+B.isActivity=()=>/^\/(iv|me|eco|evo)\/(hon|bio)\//.test(location.pathname)&&!/\/cce-exp\/p/.test(location.pathname);
+/* the unit an activity belongs to, found from units.js */
+B.unitFor=id=>{const L=[["hon",window.BVL_UNITS],["bio",window.BVL_UNITS_BIO]];id=String(id).toLowerCase();for(const[c,arr]of L)for(const u of(arr||[]))for(const a of(u.activities||[]))if(a.id&&a.id.toLowerCase()===id)return{n:u.n,title:u.title,lv:c};return null};
+B.bar=()=>{if(window.BVL_NOBAR)return;const act=B.isActivity();let d=document.querySelector(".bvl-bar");if(!d){d=document.createElement("div");d.className="bvl-bar";if(act){const t=document.createElement("div");t.className="bvl-top";t.innerHTML='<span class="bvl-l"><a class="bvl-logo" id="bvllogo" href="'+ROOT+'" aria-label="Exploratory Biology home"><img src="'+ROOT+'assets/favicon-96x96.png" alt="" width="28" height="28"></a><a class="bvl-ret" id="bvlret" href="'+ROOT+'"></a></span><span class="bvl-r"></span>';document.body.insertBefore(t,document.body.firstChild);t.querySelector(".bvl-r").appendChild(d)}else document.body.appendChild(d)}
+ const u=B.user(),H=B.homeUrl();d.innerHTML=u?`<a href="${H}">Home</a> Signed in: ${esc(u.name)} <a href="${ROOT}my-work.html">My work</a> <button id="bvlso">Sign out</button>`:`<a href="${H}">Home</a> Not signed in <a href="${ROOT}rhs/">Sign in to save</a>`;
+ const so=$(d,"#bvlso");if(so)so.onclick=()=>{B.signOut();location.reload()};
+ if(act){const ret=document.getElementById("bvlret"),lg=document.getElementById("bvllogo"),id=location.pathname.replace(/^\//,"").replace(/\.html$/,"");
+  const fill=()=>{if(B.fromOpen()){ret.href=ROOT+"openaccess/";ret.textContent="← All activities";lg.href=ROOT+"openaccess/";return}
+   const un=B.unitFor(id),c=(B.course&&B.course())||(un&&un.lv==="bio"?"bio":"hon");lg.href=B.courseUrl?B.courseUrl(c):ROOT+"rhs/";
+   if(un){const cc=c==="con"||c==="bio"?(un.lv==="bio"&&c==="con"?"con":c):"hon";ret.href=ROOT+"rhs/"+(un.lv==="bio"&&c==="hon"?"hon":cc)+"/u"+un.n+".html";ret.textContent="← Back to Unit "+un.n}else{ret.href=lg.href;ret.textContent="← Back to class home"}};
+  fill();if(!window.BVL_UNITS){const x=document.createElement("script");x.src=ROOT+"assets/units.js";x.onload=()=>{if(window.BVL_CFG)B.cfg=window.BVL_CFG;fill()};document.head.appendChild(x)}}};
 /* ---- sign-in form ---- */
 /* teacher dropdowns are listed alphabetically by last name */
 const lastName=t=>String(t).trim().split(/\s+/).pop().toLowerCase();
@@ -263,16 +292,13 @@ B.tiles=(el,items00)=>{const seen=get("seen")||{},fresh=[];
   return`<a class="tile${isNew?" fresh":""}" style="--c:${c}" href="${it.url}">${B.lens(c,i+1,it.theme)}<div class="tt">${it.sub?`<small>${esc(it.sub)}</small>`:""}<b>${esc(ti)}</b>${ds?`<span>${esc(ds)}</span>`:""}</div></a>`}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 document.addEventListener("DOMContentLoaded",B.bar);
+const gearPage=()=>B.isActivity()||/^\/iv\/hon\/cce-exp\.html$/.test(location.pathname);
+const mg=()=>{if(gearPage())B.mountGear()};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mg);else mg();
 /* Where did the visitor come from? Open Access pages and class (rhs) pages leave a note for this browser tab.
    An activity page then points its "back to Unit N" link to the right place: the class unit page, or the Open Access page. */
 B.fixBack=()=>{try{const path=location.pathname,SS=window.sessionStorage;
  if(/^\/openaccess\/|^\/catalog\//.test(path)){SS.setItem("bvl:from","open");return}
  if(/^\/rhs\//.test(path)){SS.setItem("bvl:from","rhs");return}
- if(path==="/"||/^\/(teacheraccess)\//.test(path))return;
- const from=SS.getItem("bvl:from"),pub=!(B.user&&B.user())&&!B.preview;
- if(!(from==="open"||(!from&&pub)))return;
- document.querySelectorAll("a[href]").forEach(a=>{let u;try{u=new URL(a.getAttribute("href"),location.href)}catch(e){return}
-  if(u.origin!==location.origin||!/^\/rhs\/(hon|bio|con)\/u\d+\.html$/.test(u.pathname)||a.closest(".tiles,nav,.tile"))return;
-  a.setAttribute("href","/openaccess/");a.textContent=a.textContent.replace(/^(\s*←\s*)?.*$/s,"← Back to Open Access")})}catch(e){}};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",B.fixBack);else B.fixBack();
+ }catch(e){}};
+B.fixBack();
 })();

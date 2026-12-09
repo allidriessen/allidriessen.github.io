@@ -54,6 +54,7 @@ const $=id=>document.getElementById(id);
 const PG=window.PG={};
 const TCODE=()=>(window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher";
 PG.TEACH=!!(window.BVL&&BVL.preview);
+window.addEventListener("bvl:teacher",()=>{PG.TEACH=true;if(PG.sync)PG.sync();if(PG.onTeacher)PG.onTeacher()});
 PG.$=$;
 PG.flash=t=>{const e=$("toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(PG.flash.t);PG.flash.t=setTimeout(()=>e.hidden=true,2600)};
 PG.link=u=>u&&window.EMB?EMB.nav(u):u?location.href=u:PG.flash("This part is coming soon.");
