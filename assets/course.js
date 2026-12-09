@@ -1,0 +1,25 @@
+/* Class home page (/rhs/hon/, /rhs/bio/, /rhs/con/): shows that class's unit buttons to signed-in students.
+   Before sign-in no unit buttons are shown. Titles and fallback dates come from /assets/units.js; the Google Sheet controls release. */
+(function(){
+var C=document.currentScript.dataset.course;
+function $(i){return document.getElementById(i)}
+function problem(t){$("err").insertAdjacentHTML("beforeend",'<div class="err">'+t+'</div>')}
+function load(src,ok,bad){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.body.appendChild(s)}
+load("/assets/units.js",function(){
+  if(window.BVL_CFG&&BVL_CFG.siteSub)$("ss").textContent=BVL_CFG.siteSub;
+  start()
+},function(){problem("Teacher: the file /assets/units.js could not be loaded, so the unit buttons are hidden.")});
+function start(){
+  load("/assets/bvl.js",function(){
+    $("crs").textContent=BVL.courseTitle(C);
+    function draw(){
+      var g=$("grid"),u=BVL.user(),mine=u&&BVL.course();
+      if(u&&!BVL.preview&&mine!==C){location.replace(mine?BVL.courseUrl(mine)+location.search:"/rhs/"+location.search);return}
+      if(!u&&!BVL.preview){g.innerHTML='<p class="lead">Sign in above to see your units.</p>';return}
+      var list=C==="hon"?BVL_UNITS:BVL_UNITS_BIO;
+      BVL.tiles(g,list.map(function(x){return{id:"rhs/"+C+"/u"+x.n,key:(C==="hon"?"":(C==="bio"?"bio-":"con-"))+"unit"+x.n,sub:"Unit "+x.n,title:x.title,theme:x.theme,url:"/rhs/"+C+"/u"+x.n+".html",release:x.release}}))}
+    try{BVL.mountSignIn($("signin"),draw)}catch(e){problem("The sign-in box had a problem: "+e.message)}
+    try{draw();BVL.loadSchedule(function(){try{draw()}catch(e){}})}catch(e){problem("Teacher: the unit buttons could not be drawn ("+e.message+").")}
+  },function(){problem("Teacher: the file /assets/bvl.js could not be loaded, so sign-in and the unit buttons are unavailable.")});
+}
+})();

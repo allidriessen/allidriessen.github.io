@@ -15,6 +15,13 @@ window.BVL_CFG={
   siteTitle:"Exploratory Biology",   // or "Biology Simulations & Labs"
   siteSub:"Explore, experiment, and investigate. New units appear as we discover them in class.",
   /* the "Publish" tab of the Release Dates spreadsheet (published as CSV). If it cannot be read, the site falls back to the older tabs. */
+  /* Teachers listed in the sign-in for each class. Add or change names between the quotation marks.
+     Leave a list empty ([]) and students type their teacher's last name instead. */
+  teachersByCourse:{
+    hon:["Ms. Driessen","Ms. Bennett"],
+    bio:[],
+    con:["Ms. Driessen"]
+  },
   scheduleUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1885273711&single=true&output=csv"
 };
 window.BVL_UNITS=[

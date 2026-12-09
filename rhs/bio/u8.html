@@ -32,7 +32,7 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
 <header>
-  <a class="brandlink" href="/rhs/?d=bio"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="" width="64" height="73"></picture><span>← Home</span></a>
+  <a class="brandlink" href="/rhs/bio/"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="" width="64" height="73"></picture><span>← Home</span></a>
   <p class="un" id="un"></p>
   <h1 id="ut"></h1>
 </header>
@@ -49,10 +49,11 @@ document.getElementById("un").textContent="Biology · Unit "+N;
 load("/assets/units.js",function(){
   load("/assets/bvl.js",function(){
     function render(){
+      if(BVL.course&&BVL.course()==="con"&&!BVL.preview){location.replace(location.pathname.replace("/rhs/bio/","/rhs/con/")+location.search);return}
       document.getElementById("msg").innerHTML="";
       try{
         if(!window.BVL_UNITS_BIO)throw new Error("BVL_UNITS_BIO is missing");var U=BVL_UNITS_BIO.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in BVL_UNITS_BIO");
-        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/?d=bio">Back to home</a></p>';return}
+        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";document.getElementById("grid").innerHTML="";document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/bio/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/bio/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");
         var A=(U.activities||[]).map(function(a){var o={};for(var k in a)o[k]=a[k];o.theme=a.theme||U.theme;o.id=a.id||("rhs/bio/u"+N+"/"+(a.key.replace(/^bio-/,"")));return o});
