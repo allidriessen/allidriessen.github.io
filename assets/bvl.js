@@ -195,19 +195,19 @@ const nh=x=>String(x||"").trim().toLowerCase().replace(/[^a-z]/g,"");
 function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x,i)=>{if(i>=2&&String(x).trim())bl.push({i,k:/public/i.test(x)?"pub":/bio/i.test(x)&&!/honor/i.test(x)?"bio":"hon"})});
  if(!bl.length||hd.indexOf("id")<0)return null;bl.forEach((b,j)=>{const end=j+1<bl.length?bl[j+1].i:hd.length;b.c={};for(let c=b.i;c<end;c++)if(hd[c]&&b.c[hd[c]]==null)b.c[hd[c]]=c});
  const col=n=>hd.indexOf(n),o={};
- rows.slice(2).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),e={v2:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),blk:{}};
+ rows.slice(2).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),e={v2:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),blk:{}};
   bl.forEach(b=>{const q=n=>b.c[n]==null?"":String(r[b.c[n]]||"").trim();e.blk[b.k]={ord:q("order"),rel:q("releasedate"),close:q("closedate"),ov:q("override").toLowerCase()}});o[id]=e});return o}
 /* NEW sheet layout (the "Publish" tab): one header row, then one row per ID.
    Columns: id, title, description, type, level, topic, also, then pub_/hon_/bio_/con_ release, close, override, order. */
 function ingest3(rows){const h=rows[0].map(nh),col=n=>h.indexOf(n),o={};
- rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
+ rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
   ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order")}});
   o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),blk}});return o}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
  {const h0=rows[0].map(nh);if(h0.indexOf("id")>=0&&h0.indexOf("honrelease")>=0&&h0.indexOf("pubrelease")>=0)return ingest3(rows)}
  if(rows.length>2&&nh(rows[1].join(" ")).indexOf("id")>=0&&rows[0].some((x,i)=>i>=3&&/public|honors|biology/i.test(x)))return ingest2(rows);const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
  if(ix("id")<0)return null;
- rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
+ rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
 let SQ=[],SL=false;
 /* Most activity pages do not load units.js themselves, so load the site settings first (sheet link, teacher lists) */
 const ensureCfg=f=>{if(B.cfg.scheduleUrl||window.BVL_CFG&&window.BVL_CFG.scheduleUrl){if(window.BVL_CFG)B.cfg=window.BVL_CFG;return f()}const x=document.createElement("script");x.src=ROOT+"assets/units.js";x.onload=()=>{if(window.BVL_CFG)B.cfg=window.BVL_CFG;f()};x.onerror=()=>f();document.head.appendChild(x)};
