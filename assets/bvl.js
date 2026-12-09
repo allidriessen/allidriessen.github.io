@@ -35,7 +35,7 @@ B.resetPin=async(f,l,pin,code)=>{
  if(!/^\d{4}$/.test(pin))return{err:"The new PIN must be exactly 4 numbers."};
  const id=norm(f,l),us=B.users();if(!us[id])return{err:"No saved profile with that name on this device."};
  us[id].h=await hash(id+"|"+pin);set("users",us);set("current",{id,name:us[id].name});return{ok:1}};
-B.profile=()=>{const u=B.user();if(!u)return null;const x=B.users()[u.id]||{};return{name:u.name,id:u.id,teacher:x.teacher||"",period:x.period||""}};
+B.profile=()=>{const u=B.user();if(!u)return null;const x=B.users()[u.id]||{};return{name:u.name,id:u.id,teacher:x.teacher||"",period:x.period||"",course:x.course||""}};
 B.setProfile=(t,p)=>{const u=B.user();if(!u)return;const us=B.users();if(us[u.id]){us[u.id].teacher=t;us[u.id].period=p;set("users",us)}};
 B.seed=salt=>{const u=B.user(),s=(u?u.id:"guest")+"|"+salt;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%100000};
 B.pasteCount=()=>{const u=B.user();return u?(get("pb:"+u.id)||0):0};
@@ -181,7 +181,14 @@ function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x
  const col=n=>hd.indexOf(n),o={};
  rows.slice(2).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),e={v2:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),blk:{}};
   bl.forEach(b=>{const q=n=>b.c[n]==null?"":String(r[b.c[n]]||"").trim();e.blk[b.k]={ord:q("order"),rel:q("releasedate"),close:q("closedate"),ov:q("override").toLowerCase()}});o[id]=e});return o}
+/* NEW sheet layout (the "Publish" tab): one header row, then one row per ID.
+   Columns: id, title, description, type, level, topic, also, then pub_/hon_/bio_/con_ release, close, override, order. */
+function ingest3(rows){const h=rows[0].map(nh),col=n=>h.indexOf(n),o={};
+ rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
+  ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order")}});
+  o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),blk}});return o}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
+ {const h0=rows[0].map(nh);if(h0.indexOf("id")>=0&&h0.indexOf("honrelease")>=0&&h0.indexOf("pubrelease")>=0)return ingest3(rows)}
  if(rows.length>2&&nh(rows[1].join(" ")).indexOf("id")>=0&&rows[0].some((x,i)=>i>=3&&/public|honors|biology/i.test(x)))return ingest2(rows);const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
  if(ix("id")<0)return null;
  rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
@@ -191,12 +198,16 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000);
  fetch(url+(url.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(o){B.sched=o;set(sKey(),{t:Date.now(),o})}}).catch(()=>{}).then(()=>{clearTimeout(tm);done()})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
-B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(!e||!e.v2)return e||null;
+B.row=id=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),b=e.blk[k]||{};
+  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
+ if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
 B.released=it=>{if(B.preview)return true;const r=B.row(it.id);
- if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;if(r.pub)return false;const a=pdate(r.rel);
+ if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
+  if(r.v3){if(!r.listed)return false;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
+  if(r.pub)return false;const a=pdate(r.rel);
   if(a){const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(!r.v2)return false}
  return !it.release||new Date(it.release+"T00:00:00")<=new Date()};
@@ -216,7 +227,9 @@ const TH={
 };
 B.lens=(c,s,t)=>`<div class="lw" aria-hidden="true"><svg class="lin" viewBox="0 0 100 100"><defs><clipPath id="lc${s}"><circle cx="42" cy="42" r="32"/></clipPath></defs><g clip-path="url(#lc${s})">${(TH[t]||TH.cells)(c,s)}</g></svg><svg viewBox="0 0 100 100"><circle cx="42" cy="42" r="32" fill="none" stroke="${c}" stroke-width="6"/><path d="M66 66L92 92" stroke="${c}" stroke-width="10" stroke-linecap="round"/></svg></div>`;
 /* optional "order" column in the sheet: items sort by it (an item with no number keeps its place in the list; on a tie, numbered items go first) */
-B.tiles=(el,items0)=>{const seen=get("seen")||{},fresh=[];
+B.tiles=(el,items00)=>{const seen=get("seen")||{},fresh=[];
+ /* new sheet: an ID that is not listed for this audience is not shown at all (teacher preview still shows everything) */
+ const items0=items00.filter(it=>{if(B.preview)return true;const r=B.row(it.id);return !(r&&r.v3&&!r.listed)});
  const items=items0.map((it,i)=>{const r=B.row(it.id),n=r&&r.ord!==""?parseFloat(r.ord):NaN;return{it,i,n,k:isNaN(n)?i+1:n}}).sort((a,b)=>a.k-b.k||(isNaN(a.n)-isNaN(b.n))||a.i-b.i);
  el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,c=it.color||COLORS[i%COLORS.length],open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);
   if(!open)return`<div class="tile locked" style="--c:${c}" aria-label="Not yet discovered">${B.lens(c,i+1,it.theme)}<div class="tt"><b>Not yet discovered</b></div></div>`;
