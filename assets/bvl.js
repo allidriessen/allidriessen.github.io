@@ -221,7 +221,7 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  go(0)})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
 B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k0=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),k=fk||(k0==="open"?"pub":k0),b=e.blk[k]||{};
-  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
+  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,aud:k,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
  if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
@@ -231,7 +231,7 @@ const unitRel=id=>{let ur="";const L=(window.BVL_UNITS||[]).concat(window.BVL_UN
 B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
  if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
   if(r.v3){if(!r.listed){/* not listed in the sheet for this course: keep it closed for the public, but for signed-in courses use the date built into units.js (so a blank cell cannot lock activities that were already open) */
-   if(r.pub)return false;const ur=unitRel(it.id)||it.release;
+   if(r.pub)return false;{const sg=String(it.id).toLowerCase().split("/"),lv=sg[1];if(/^(hon|bio)$/.test(lv)&&!(lv===r.aud||(lv==="bio"&&r.aud==="con")))return false}const ur=unitRel(it.id)||it.release;
    return !!ur&&new Date(ur+"T00:00:00")<=new Date()}
   const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(r.pub)return false;const a=pdate(r.rel);
