@@ -105,6 +105,16 @@ a.tile:hover,a.tile:focus-visible{transform:translateY(-3px);border-color:var(--
 @media(prefers-reduced-motion:reduce){.lw .lin,.tile{transition:none}}`;
 document.head.appendChild(css);
 /* ---- top bar ---- */
+/* ---- bottom of every activity page: save box (with per-activity erase) and the Standards dropdown ---- */
+B.mountActFooter=()=>{const id=B.pageId(),a=B.ACT[id];if(!a||document.getElementById("bvlfoot"))return;
+ document.querySelectorAll("#rs,#sv").forEach(e=>{if(e.tagName!=="svg"&&!e.closest("svg"))e.remove()});
+ if(!document.getElementById("bvlfcss")){const st=document.createElement("style");st.id="bvlfcss";st.textContent="#bvlfoot{max-width:980px;margin:26px auto 0;padding:0 14px 8px;text-align:left;font-family:'Open Sans',system-ui,sans-serif;color:#241a38}#bvlfoot details.fb{background:#fff;border:2px solid #d6dcee;border-radius:14px;margin:0 0 10px;padding:0}#bvlfoot details.fb>summary{cursor:pointer;font-weight:700;padding:14px 16px;min-height:22px}#bvlfoot .fbi{padding:0 16px 14px}.emb #bvlfoot{display:none}";document.head.appendChild(st)}
+ const f=document.createElement("section");f.id="bvlfoot";
+ f.innerHTML=(a.own?"":`<details class="fb" id="bvlfsave"><summary>Save my progress / get a resume code</summary><div class="fbi" id="bvlfsv"></div></details>`)+`<details class="fb"><summary>Standards addressed (NGSS and Minnesota)</summary><div class="fbi" id="bvlfstd"><p>Standards for this activity are being added.</p></div></details>`;
+ const anchor=document.getElementById("site-footer");if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(f,anchor);else document.body.appendChild(f);
+ if(!a.own)B.mountSavePanel(document.getElementById("bvlfsv"));
+ const x=document.createElement("script");x.src=ROOT+"assets/standards.js";x.onload=()=>{const S=window.BVL_STANDARDS&&BVL_STANDARDS[id];if(S&&S.length)document.getElementById("bvlfstd").innerHTML="<ul>"+S.map(t=>`<li><b>${esc(t.code)}</b> ${esc(t.text||"")}</li>`).join("")+"</ul>"};x.onerror=()=>{};document.head.appendChild(x)};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>B.mountActFooter());else setTimeout(()=>B.mountActFooter(),0);
 /* ---- shared teacher unlock: one gear, one code, works on every page ----
    Typing the teacher code turns on teacher mode for this browser tab (B.preview, remembered in sessionStorage), so every page
    that checks BVL.preview lets the teacher move forward without finishing prompts. Pages can also listen for the "bvl:teacher" event. */
@@ -166,6 +176,17 @@ B.mountSignIn=(el,done)=>{const u=B.user();
 B.resetActivity=k=>{const u=B.user();if(!u)return false;B.noSave=true;const d=get("data:"+u.id)||{};
  const m=typeof k==="function"?k:x=>[].concat(k).some(e=>e.endsWith("*")?x.startsWith(e.slice(0,-1)):(x===e||x==="sc:"+e||x.startsWith("img:"+e+":")));
  Object.keys(d).forEach(x=>{if(m(x))delete d[x]});return set("data:"+u.id,d)};
+/* ---- the activities that save work: the page id, a name, and which saved items belong to it ---- */
+const keyMatch=k=>x=>x===k||x==="sc:"+k||x.indexOf("img:"+k+":")===0||x.indexOf("img:"+k+"-")===0;
+B.ACT={
+ "iv/hon/ch-exp":{name:"Cellular Homeostasis & Membrane Transport",m:keyMatch("ch")},
+ "iv/hon/rcc-exp":{name:"Regulation of the Cell Cycle",m:keyMatch("rcc"),own:1},
+ "iv/hon/cce-exp":{name:"Cancer Cell Exploration",m:x=>x.indexOf("cancer-cell-exploration-")===0||x==="cce-ws"||x==="sc:cce"||x.indexOf("img:sk:")===0},
+ "me/hon/enz-lab":{name:"Enzymatic Reactions Virtual Lab",m:keyMatch("ervl")},
+ "iv/bio/life-exp":{name:"A Day in the Life of a Cell",m:keyMatch("biolife")},
+ "iv/bio/ch-exp":{name:"Cellular Homeostasis (Biology)",m:keyMatch("bioch")},
+ "iv/bio/cc-exp":{name:"The Cell Cycle (Biology)",m:keyMatch("biocc")}};
+B.pageId=()=>location.pathname.replace(/^\//,"").replace(/\.html$/,"");
 B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML="";return}
  el.innerHTML=`<details class="bvl-rs" style="margin-top:14px;text-align:left"><summary style="cursor:pointer">Start this activity over</summary><p style="margin:8px 0">This clears your saved answers and progress for <b>${name}</b> only. Your work in other activities is not changed.</p><button type="button" class="bvl-rsb">Reset this activity</button></details>`;
@@ -185,12 +206,16 @@ B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=
 B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
  const n=rec.rows.length;d.room(30+n*17);d.text("Understanding self-check (0 = I do not understand yet, 5 = I get it!)",{size:11,bold:true,color:[58,86,168],gap:3});
  rec.rows.forEach((r,i)=>{const val=rec.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)};
+/* "Erase my work for this activity": on an activity page it erases that activity; on My work you pick which one */
+B.eraseOne=()=>{const here=B.ACT[B.pageId()];if(here)return`<p class="bvl-s" style="margin:10px 0 4px">Or restart only this activity:</p><button class="g" data-a="one">Erase my work for this activity</button>`;
+ const u=B.user(),d=u&&get("data:"+u.id)||{},opts=Object.keys(B.ACT).filter(id=>Object.keys(d).some(B.ACT[id].m)).map(id=>`<option value="${id}">${esc(B.ACT[id].name)}</option>`).join("");
+ return opts?`<p class="bvl-s" style="margin:10px 0 4px">Or erase the work for just one activity:</p><div class="bvl-row"><select id="bvleo" aria-label="Activity to erase">${opts}</select><button class="g" data-a="one">Erase my work for this activity</button></div>`:""};
 B.mountSavePanel=el=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML=`<div class="bvl-box"><h3>Save your work</h3><p>Sign in on the <a href="${ROOT}rhs/">home page</a> so your progress is saved on this iPad.</p></div>`;return}
  const d=get("data:"+u.id)||{},ks=Object.keys(d).filter(k=>!k.startsWith('img:'));
- el.innerHTML=`<div class="bvl-box"><h3>Save and hand in your work</h3><p class="bvl-s"><b>Erase ALL my work</b> (at the bottom) clears everything you have saved in every activity. To restart just one activity, use <b>Reset this activity</b> on that activity's home page.</p><p class="bvl-s">Your progress saves automatically in this browser on this device. It has not been sent to your teacher; your answers go on your worksheet.</p>
+ el.innerHTML=`<div class="bvl-box"><h3>Save and hand in your work</h3><p class="bvl-s"><b>Erase ALL my work</b> clears everything you have saved in every activity. To restart just one activity, use <b>Erase my work for this activity</b> underneath it.</p><p class="bvl-s">Your progress saves automatically in this browser on this device. It has not been sent to your teacher; your answers go on your worksheet.</p>
  <ul>${ks.map(k=>`<li><b>${esc(d[k].title||k)}</b>: ${esc(d[k].summary||"")}</li>`).join("")||"<li>No saved progress yet.</li>"}</ul>
- <div class="bvl-row"><button data-a="copy">Copy progress summary</button><button data-a="print">Print / save as PDF</button><button data-a="file">Save progress file</button><label class="bvl-btn">Load progress file<input type="file" accept=".json,application/json" hidden></label><button data-a="code">Get resume code</button><button class="g" data-a="reset">Erase ALL my work</button></div>
+ <div class="bvl-row"><button data-a="copy">Copy progress summary</button><button data-a="print">Save Progress Summary PDF</button><button data-a="file">Save progress file</button><label class="bvl-btn">Load progress file<input type="file" accept=".json,application/json" hidden></label><button data-a="code">Get resume code</button><button class="g" data-a="reset">Erase ALL my work</button></div>${B.eraseOne()}
  <textarea rows="3" placeholder="Resume code (starts with LB1.): copy it, or paste one here"></textarea><button class="g" data-a="load">Load resume code</button><div class="bvl-msg" aria-live="polite"></div>
  <details class="bvl-help"><summary>What do "Save" and "Load" progress file mean? How do I move my work to another device?</summary>
  <p><b>Your work lives on this device.</b> Everything you type, draw, and answer is saved inside this browser on this iPad or computer. If you use a different device, or clear your browser data, it will not be there.</p>
@@ -209,6 +234,7 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
   file(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(B.pack())],{type:"application/json"}));a.download="bio-lab-progress-"+u.id.replace(/\s+/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();m("Progress file saved to your downloads.","k")},
   code(){ta.value=B.code();ta.select();m("Resume code ready. Copy it and keep it somewhere safe.","k")},
   load(){if(B.unpack(B.decode(ta.value)))location.reload();else m("That code could not be read.","e")},
+  one(){const sel=el.querySelector("#bvleo"),id=sel?sel.value:B.pageId(),a=B.ACT[id];if(!a)return m("Choose an activity first.","e");if(confirm("Erase ALL of your saved answers and progress for "+a.name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(a.m);location.reload()}},
   reset(){if(confirm("Erase ALL saved work for "+u.name+" on this device, in EVERY activity? This cannot be undone.")){try{localStorage.removeItem(P+"data:"+u.id)}catch(e){}location.reload()}}};
  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=A[b.dataset.a]);
  $(el,"input[type=file]").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}if(B.unpack(o))location.reload();else m("That file could not be read.","e")};r.readAsText(f)}};
