@@ -209,14 +209,16 @@ function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows
  if(ix("id")<0)return null;
  rows.slice(1).forEach(r=>{const id=(r[ix("id")]||"").trim().toLowerCase().replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>(ix(n)<0?"":(r[ix(n)]||"")).trim();o[id]={title:g("title"),desc:g("description"),rel:g("releasedate"),close:g("closedate"),ov:g("override").toLowerCase(),ord:g("order")}});return o}
 let SQ=[],SL=false;
-B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)return;SL=true;
+/* Most activity pages do not load units.js themselves, so load the site settings first (sheet link, teacher lists) */
+const ensureCfg=f=>{if(B.cfg.scheduleUrl||window.BVL_CFG&&window.BVL_CFG.scheduleUrl){if(window.BVL_CFG)B.cfg=window.BVL_CFG;return f()}const x=document.createElement("script");x.src=ROOT+"assets/units.js";x.onload=()=>{if(window.BVL_CFG)B.cfg=window.BVL_CFG;f()};x.onerror=()=>f();document.head.appendChild(x)};
+B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)return;SL=true;ensureCfg(()=>{B.sched=(get(sKey())||{}).o||B.sched||{};
  const done=()=>{B.schedLoaded=true;SQ.splice(0).forEach(f=>f())},list=[];
  /* try the new Publish-tab link first; if it cannot be reached or read, fall back to the older published tabs */
  if(B.cfg.scheduleUrl)list.push(B.cfg.scheduleUrl);{const p=B.profile&&B.profile(),lg=(p&&p.teacher&&B.cfg.sheetUrls[p.teacher])||B.cfg.sheetUrl;if(lg&&list.indexOf(lg)<0)list.push(lg)}
  if(!list.length||!window.fetch)return done();
  const go=i=>{if(i>=list.length)return done();const u=list[i],ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000);
   fetch(u+(u.includes("?")?"&":"?")+"cb="+Math.floor(Date.now()/60000),{cache:"no-store",signal:ctl&&ctl.signal}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const o=ingest(t);if(!o)return Promise.reject();B.sched=o;set(sKey(),{t:Date.now(),o});clearTimeout(tm);done()}).catch(()=>{clearTimeout(tm);go(i+1)})};
- go(0)};
+ go(0)})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
 B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k0=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),k=fk||(k0==="open"?"pub":k0),b=e.blk[k]||{};
   return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord),ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
@@ -224,7 +226,7 @@ B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[i
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
 /* an item is open if the sheet says so (override, then release/close dates); items missing from the sheet use it.release from units.js */
-B.released=(it,fk)=>{if(B.preview)return true;const r=B.row(it.id,fk);
+B.released=(it,fk)=>{if(B.preview)return true;if(B.cfg.forceOpenHon&&B.cfg.forceOpenHon.indexOf(String(it.id||"").toLowerCase())>=0){const pr=B.user&&B.user()&&B.profile&&B.profile();if(fk==="hon"||(pr&&pr.course==="hon"))return true}const r=B.row(it.id,fk);
  if(r){if(/^(hide|lock|close)/.test(r.ov))return false;if(/^open/.test(r.ov))return true;
   if(r.v3){if(!r.listed)return false;const a=pdate(r.rel);if(!a)return false;const b=pdate(r.close),now=new Date();return now>=a&&(!b||now<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1))}
   if(r.pub)return false;const a=pdate(r.rel);
