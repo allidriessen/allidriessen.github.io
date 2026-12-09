@@ -22,6 +22,8 @@ window.BVL_CFG={
     bio:["Mrs. Spraetz","Mr. Raebel","Mr. Brott","Ms. Bennett"],
     con:["Ms. Driessen"]
   },
+  /* Always open for signed-in Honors students, whatever the sheet says. Remove an ID from this list to let the sheet decide again. */
+  forceOpenHon:["iv/hon/rcc-exp"],
   scheduleUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1885273711&single=true&output=csv"
 };
 window.BVL_UNITS=[
