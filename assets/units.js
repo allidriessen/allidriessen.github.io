@@ -13,7 +13,9 @@
 window.BVL_CFG={
   teacherCode:"teacher",   // change this. Add ?preview=YOURCODE to a page address to see everything unlocked.
   siteTitle:"Exploratory Biology",   // or "Biology Simulations & Labs"
-  siteSub:"Explore, experiment, and investigate. New units appear as we discover them in class."
+  siteSub:"Explore, experiment, and investigate. New units appear as we discover them in class.",
+  /* the "Publish" tab of the Release Dates spreadsheet (published as CSV). If it cannot be read, the site falls back to the older tabs. */
+  scheduleUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1885273711&single=true&output=csv"
 };
 window.BVL_UNITS=[
  {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
