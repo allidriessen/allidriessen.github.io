@@ -158,7 +158,7 @@ const pRead=h=>`<div class="read">${h}</div>`;
 const det=(t,h,open)=>`<details class="c"${open?" open":""}><summary>${t}</summary><div>${h}</div></details>`;
 const NAMES=["Recap","The wheel","Checkpoints","Regulators","When it breaks","Summarize"];
 /* question numbers restart at Q1 in each part (single source for notebook + PDF) */
-const QN={1:{q1:1,q2:2,q3:3,q4:4,q5:5},2:{q1:1,q2:2,q3:3,q4:4},3:{q1:1,q2:2,q3:3,q4:4,q5:5,q6:6},4:{qo:1,q1:2,q2:3,q3:4,q4:5,q5:6},5:{q1:1,q2:2,q3:3,q4:4},6:{q1:1,q2:2,a1:3,q7:4,a2:5,a3:6,a4:7,q8:8,q9:9}};
+const QN={1:{q1:1,q2:2,q3:3,q4:4,q5:5},2:{q1:1,q2:2,q3:3,q4:4},3:{q1:1,q2:2,q3:3,q4:4,q5:5,q6:6},4:{qo:1,q1:2,q2:3,q3:4,q4:5,q5:6},5:{q1:1,q2:2,q3:3,q4:4},6:{q1:1,q2:2,a1:3,a2:4,a3:5,a4:6,q7:7,q8:8,q9:9}};
 const qt=(p,k)=>`<span class="qn">Q${QN[p][k]}</span>`;
 function showCells(n,col){const g=$("#dots");if(!g)return;let h="";const cols=Math.ceil(Math.sqrt(Math.max(n,1))),rows=Math.ceil(n/cols),sp=26;
  for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols;h+=`<circle cx="${300+(c-(cols-1)/2)*sp}" cy="${300+(r-(rows-1)/2)*sp}" r="10" fill="${col||"#7a5ac8"}" stroke="#fff" stroke-width="2"/>`}
@@ -477,10 +477,10 @@ const PARTS=[
    +`<div class="item"><label class="q"><span class="ck" data-ck="flow"></span>${qt(6,"q1")} Complete the flowchart on the wheel.</label></div>`
    +`<div class="item"><label class="q"><span class="ck" data-ck="chain"></span>${qt(6,"q2")} Model: order the five terms. The numbered arrows are used in the next questions.</label><div id="chainb"><div style="display:flex;gap:3px;flex-wrap:nowrap;align-items:stretch">${[1,2,3,4,5].map(i=>`<div class="slot" data-s="c${i}" style="flex:1 1 0;min-width:0;min-height:44px;font-size:12px;padding:3px"><span class="num">${i}</span><span class="sv" data-ph="…"></span></div>`+(i<5?`<div class="arw" title="Arrow ${i}"><i>${i}</i><span>→</span></div>`:"")).join("")}</div><div class="tray"></div></div></div>`
    +ta("ar1",`${qt(6,"a1")} <b>Arrow 1:</b> How can a carcinogen damage a cell?`,8,"Because…",2)
-   +ta("p6b",`${qt(6,"q7")} A regulatory protein can end up with the wrong shape. Proteins are built from instructions inside the cell. What do you think could go wrong <i>before</i> a protein is built that would give it the wrong shape? Write 3–5 sentences. A good guess is fine: this is the question we will investigate next.`,50,"I think…",4)
    +ta("ar2",`${qt(6,"a2")} <b>Arrow 2:</b> How could damage inside a cell change a regulatory protein? (Think about what a protein needs in order to work.)`,8,"Because…",2)
    +ta("ar3",`${qt(6,"a3")} <b>Arrow 3:</b> When a regulatory protein is changed (stuck “on” or no longer working), what happens to the cell cycle?`,8,"Because…",2)
    +ta("ar4",`${qt(6,"a4")} <b>Arrow 4:</b> How could the cell cycle lead to tumor growth?`,8,"Because…",2)
+   +ta("p6b",`${qt(6,"q7")} A regulatory protein can end up with the wrong shape. Proteins are built from instructions inside the cell. What do you think could go wrong <i>before</i> a protein is built that would give it the wrong shape? Write 3–5 sentences. A good guess is fine: this is the question we will investigate next.`,50,"I think…",4)
    +`<div class="item"><label class="q">Your prediction from Part 1 (Q5):</label><div class="read" style="margin:0 0 6px">${esc(S.a.p1q5||"(none)")}</div></div>`
    +ta("p6c",`${qt(6,"q8")} Revise your explanation of what keeps the number of cells in the body in balance. Use at least two new terms from this lesson.`,25)
    +`<div class="cliff"><b>Back to the case study.</b> ${S.a.tissue==="breast"?"Consider the tissue samples that may have been collected from Maren's breast.":"Consider the tissue samples that may have been collected from Jamie's gut lining."}</div>`
@@ -598,7 +598,7 @@ async function buildPDF(){const d=new PDFDoc(),A=S.a,INK=[25,25,35],BL=[58,86,16
  {const ch=A.chain||{},nm={carc:"carcinogen",mut:"cell damage",reg:"regulatory proteins",cyc:"cell cycle",can:"tumor"};
   d.text("Q2 · Model:  "+[1,2,3,4,5].map(i=>nm[ch["c"+i]]||"?").join("  →  "),{size:10,bold:true,color:BL,gap:3});
   const AQ=["How can a carcinogen damage a cell?","How could damage change a regulatory protein?","What happens to the cell cycle when a regulatory protein is changed?","How could the cell cycle lead to tumor growth?"],arw=i=>d.text(`Q${QN[6]["a"+i]} · Arrow ${i} (${nm[ch["c"+i]]||"?"} → ${nm[ch["c"+(i+1)]]||"?"}): ${AQ[i-1]}`,{size:8.5,bold:true,color:[90,96,130],gap:0})||d.text(A["ar"+i]||"(no answer)",{size:10,x:PM+10,w:PWD-10,gap:4});
-  arw(1);qa("Q"+QN[6].q7,"What could go wrong before a protein is built to give it the wrong shape?",A.p6b);arw(2);arw(3);arw(4);d.gap(1)}
+  arw(1);arw(2);arw(3);arw(4);qa("Q"+QN[6].q7,"What could go wrong before a protein is built to give it the wrong shape?",A.p6b);d.gap(1)}
  qa("Q8","Revised explanation of what keeps the number of cells in the body in balance:",A.p6c);
  d.text(S.a.tissue==="breast"?"Back to the case: the pathology lab slides three trays toward you…":"Back to the case: Dr. Brooks slides three trays toward you…",{size:9.5,bold:true,color:[150,110,0],gap:1});
  qa("Q9","Which two kinds of problems might the cells on a tray have? What would you look for?",A.p6d);
@@ -618,7 +618,7 @@ function scoreAll(){const A=S.a,W=S.w,parts=[0,0,0,0,0,0].map(()=>({n:0,ans:0,ok
  {const a=S.ok.p5b?1:0;add(5,1,a,a&&!W.p5b?1:0)}
  brd(6,"flow",5,cnt("flow"));brd(6,"chain",5,cnt("chain"));
  return{parts,n:parts.reduce((s,q)=>s+q.n,0),ans:parts.reduce((s,q)=>s+q.ans,0),ok:parts.reduce((s,q)=>s+q.ok,0)}}
-const WR=[[1,"p1q1","q1"],[1,"p1q2","q2"],[1,"p1q4","q4"],[1,"p1q5","q5"],[2,"p2g0","q3"],[3,"cp_g1","q2"],[3,"cp_g2","q3"],[3,"cp_gm","q4"],[3,"p3a","q5"],[3,"p3b","q6"],[4,"p4e","q5"],[5,"p5a","q2"],[5,"p5c","q4"],[6,"ar1","a1"],[6,"p6b","q7"],[6,"ar2","a2"],[6,"ar3","a3"],[6,"ar4","a4"],[6,"p6c","q8"],[6,"p6d","q9"]];
+const WR=[[1,"p1q1","q1"],[1,"p1q2","q2"],[1,"p1q4","q4"],[1,"p1q5","q5"],[2,"p2g0","q3"],[3,"cp_g1","q2"],[3,"cp_g2","q3"],[3,"cp_gm","q4"],[3,"p3a","q5"],[3,"p3b","q6"],[4,"p4e","q5"],[5,"p5a","q2"],[5,"p5c","q4"],[6,"ar1","a1"],[6,"ar2","a2"],[6,"ar3","a3"],[6,"ar4","a4"],[6,"p6b","q7"],[6,"p6c","q8"],[6,"p6d","q9"]];
 const firstLine=(t,w,sz)=>{const l=String(t||"").split(/\n/).map(x=>x.trim()).find(Boolean);return l?clampLines(l,w,sz,1)[0]:""};
 /* one-page grade report for Schoology */
 function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||{name:S.name||"(name)",teacher:"",period:"",id:""},now=new Date(),SID=subId(),sc=scoreAll(),sg=sigData();
