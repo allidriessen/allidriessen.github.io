@@ -189,7 +189,7 @@ const COLORS=["#1f7a8c","#d99a1e","#b5338a","#6a46ad","#2f8f6b","#c4572b","#3f78
 const sUrl=()=>{if(B.cfg.scheduleUrl)return B.cfg.scheduleUrl;const p=B.profile&&B.profile();return(p&&p.teacher&&B.cfg.sheetUrls[p.teacher])||B.cfg.sheetUrl},sKey=()=>{if(B.cfg.scheduleUrl)return"sched2";const p=B.profile&&B.profile();return p&&p.teacher&&B.cfg.sheetUrls[p.teacher]?"sched:"+p.teacher:"sched"};
 B.sched=(get(sKey())||{}).o||{};B.schedLoaded=false;
 function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
-function pdate(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[1]-1,+m[2]);return null}
+function pdate(s){s=(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[1]-1,+m[2]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);if(m)return new Date(2000+ +m[3],m[1]-1,+m[2]);if(/[A-Za-z]{3}/.test(s)&&/\d{4}/.test(s)){const t=new Date(s);if(!isNaN(t))return new Date(t.getFullYear(),t.getMonth(),t.getDate())}return null}
 const nh=x=>String(x||"").trim().toLowerCase().replace(/[^a-z]/g,"");
 /* new layout: row 1 has block labels (Public / Honors... / Biology...), row 2 has column names, then one row per ID */
 function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x,i)=>{if(i>=2&&String(x).trim())bl.push({i,k:/public/i.test(x)?"pub":/bio/i.test(x)&&!/honor/i.test(x)?"bio":"hon"})});
@@ -232,7 +232,7 @@ B.released=(it,fk)=>{if(B.preview)return true;const r=B.row(it.id,fk);
   if(!r.v2)return false}
  return !it.release||new Date(it.release+"T00:00:00")<=new Date()};
 /* put at the top of a page that should be locked until released */
-B._ingest=ingest;B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p></div>'};chk();B.loadSchedule(chk)};
+B._ingest=ingest;B.guard=(id,fallback)=>{const chk=()=>{if(B.released({id,release:fallback}))return;document.body.innerHTML='<div style="font-family:\'Open Sans\',system-ui,sans-serif;max-width:560px;margin:90px auto;padding:0 20px"><h1>Not yet discovered</h1><p>This opens later. <a href="/rhs/">Back to home</a></p>'+(/[?&]why\b/.test(location.search)?'<pre style="white-space:pre-wrap;font-size:12px;background:#f3f3f3;padding:8px">'+JSON.stringify({id:id,signedIn:!!(B.user&&B.user()),course:(B.profile&&B.profile()||{}).course,row:B.row(id),inSheet:!!B.sched[String(id).toLowerCase()],aliasTo:(window.BVL_ALIAS||{})[id]},null,1)+'</pre>':'')+'</div>'};chk();B.loadSchedule(chk)};
 const BG='<rect width="100" height="100" fill="#fbe6ee"/>';
 const TH={
  earth:()=>'<rect width="100" height="100" fill="#cfe9f7"/><circle cx="42" cy="42" r="27" fill="#3b82c4"/><path d="M28 34q8-8 15-1t3 9q-9 5-16 0z" fill="#4caf6a"/><path d="M46 48q9-3 13 4t-6 11q-9-3-7-15z" fill="#4caf6a"/>',
