@@ -7,7 +7,7 @@ function typeOf(id,sheetType){var m=id.match(/-(lab|exp|sim)$/);if(m)return TYPE
 function build(){
   var out=[],sc=BVL.sched||{},ids=Object.keys(sc).filter(function(k){return sc[k].v3&&!/^rhs\//.test(k)&&sc[k].type!=="unit"});
   var base={};
-  [].concat(window.BVL_UNITS||[],window.BVL_UNITS_BIO||[]).forEach(function(u){(u.activities||[]).forEach(function(a){if(a.id)base[a.id]=a})});
+  [].concat(window.BVL_UNITS||[],window.BVL_UNITS_BIO||[],window.BVL_UNITS_CON||[]).forEach(function(u){(u.activities||[]).forEach(function(a){if(a.id)base[a.id]=a})});
   if(!ids.length)ids=Object.keys(base);
   ids.forEach(function(id){
     var e=sc[id]&&sc[id].v3?sc[id]:null,a=base[id]||{},sg=id.split("/");
