@@ -25,8 +25,8 @@ main.innerHTML=`
 <p><b>Histology</b> is the study of the microscopic structure of tissues. <b>Pathology</b> is the study of disease. Therefore, <b>histopathology</b> is the diagnosis and study of diseases of the tissues, and involves examining tissues and/or cells under a microscope. Histopathologists are responsible for making tissue diagnoses and helping clinicians manage a patient's care.</p></div>
 
 <div class="box" id="s4a"><h2>Part 4A: Can you correctly diagnose the healthy vs. cancer samples?</h2>
-<p>Now you are the histopathologist! Below are eight tissue samples stained with a pink and purple dye (H&amp;E), so the nuclei look purple. <b>Four are normal and four are cancer.</b> Samples <b>A</b> and <b>B</b> are already identified as normal. Use them as a reference. Then label samples <b>C through H</b> as <b>Normal</b> or <b>Cancer</b>, and check. You will be told how many are correct, but not which ones, and you can try again. Tap a picture to enlarge it.</p>
-<div class="refs"><figure><div class="gfx"><img src="img/h_a.jpg" alt="Sample A, normal tissue"></div><figcaption>Sample A: normal</figcaption></figure><figure><div class="gfx"><img src="img/h_b.jpg" alt="Sample B, normal tissue"></div><figcaption>Sample B: normal</figcaption></figure></div>
+<p>Now you are the histopathologist! Below are seven tissue samples stained with a pink and purple dye (H&amp;E), so the nuclei look purple. <b>Three are normal and four are cancer.</b> Sample <b>B</b> is already identified as normal. Use it as a reference. Then label samples <b>C through H</b> as <b>Normal</b> or <b>Cancer</b>, and check. You will be told how many are correct, but not which ones, and you can try again. Tap a picture to enlarge it.</p>
+<div class="refs"><figure><div class="gfx"><img src="img/h_b.jpg" alt="Sample B, normal tissue"></div><figcaption>Sample B: normal</figcaption></figure></div>
 <div id="c4a"></div></div>
 
 <div class="box" id="s4b" hidden><h2>Part 4B: Benign or malignant? Real tissue slides</h2>
@@ -46,13 +46,13 @@ function round(r){PG.classify($("c4b"+r),{key:"4b"+r,labels:["Benign","Malignant
 function show4b(){$("s4b").hidden=false;if(!$("c4b1").children.length)round(1)}
 /* ---------- 4A: truth: 0 = normal, 1 = cancer ---------- */
 const H4=[["c",1],["d",0],["e",1],["f",0],["g",1],["h",1]];
-const NORMAL_HINT="Look again at Sample X. Compare it with normal samples A and B. Are the cells similar to each other and evenly spaced, with small nuclei?";
-const CANCER_HINT="Look again at Sample X. Compare it with normal samples A and B. Are the cells crowded and different in size and shape, with large, dark nuclei?";
+const NORMAL_HINT="Look again at Sample X. Compare it with normal sample B. Are the cells similar to each other and evenly spaced, with small nuclei?";
+const CANCER_HINT="Look again at Sample X. Compare it with normal sample B. Are the cells crowded and different in size and shape, with large, dark nuclei?";
 PG.classify($("c4a"),{key:"4a",labels:["Normal","Cancer"],counts:[2,4],seed:SEED*3+1,noun:"sample",
  items:H4.map(t=>({html:'<img src="img/h_'+t[0]+'.jpg" alt="Tissue sample '+t[0].toUpperCase()+'">',cap:"Sample "+t[0].toUpperCase(),truth:t[1]})),
  hint:(k,T)=>(T[k].truth?CANCER_HINT:NORMAL_HINT).replace("Sample X",T[k].cap),
  onSolved:cw=>{const op=L=>L.map(x=>({id:x,cap:"Sample "+x.toUpperCase(),html:'<img src="img/h_'+x+'.jpg" alt="Sample '+x.toUpperCase()+'">',url:"img/h_"+x+".jpg"}));
-  PG.pick(cw,{key:"p4an",title:"Tap the normal sample you will describe:",opts:op(["a","b","d","f"])});WS.box(cw,"p4a1",WS.PROMPT.p4a1);
+  PG.pick(cw,{key:"p4an",title:"Tap the normal sample you will describe:",opts:op(["b","d","f"])});WS.box(cw,"p4a1",WS.PROMPT.p4a1);
   PG.pick(cw,{key:"p4ac",title:"Tap the cancer sample you will describe:",opts:op(["c","e","g","h"])});WS.box(cw,"p4a2",WS.PROMPT.p4a2);show4b()}});
 
 PG.onTeacher=()=>{show4b();$("r2").hidden=false;if(!$("c4b2").children.length)round(2)};
