@@ -93,6 +93,9 @@ window.BVL_UNITS_BIO=[
 /* Concepts has its OWN unit list. It starts as a copy of Biology's, and you can edit it on its own: add, remove or move activities
    between Concepts units without touching Biology. (Or move activities with the con_unit column in the sheet, no code.) */
 window.BVL_UNITS_CON=JSON.parse(JSON.stringify(window.BVL_UNITS_BIO));
+/* Concepts-only activities */
+window.BVL_UNITS_CON.find(u=>u.n===3).activities.push(
+ {key:"con-cce",group:"lab",id:"iv/bio/cce-exp",title:"Cancer Cell Exploration",desc:"Drive a cell around the cell cycle race track, then compare normal and cancer cells.",url:"/iv/bio/cce-exp.html",release:"2099-01-01"});   /* in development: set the real date (or the Google Sheet row iv/bio/cce-exp) when ready */
 
 /* ===== OLD → NEW IDs. The site now uses topic/level/name-type IDs (for example iv/hon/rcc-exp).
    While the Google Sheet still has rows under the old IDs (for example u3/rcc), the site also looks up the old ID,
