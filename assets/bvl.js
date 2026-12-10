@@ -199,7 +199,8 @@ B.ACT={
  "me/hon/enz-lab":{name:"Enzymatic Reactions Virtual Lab",m:keyMatch("ervl")},
  "iv/bio/life-exp":{name:"A Day in the Life of a Cell",m:keyMatch("biolife")},
  "iv/bio/ch-exp":{name:"Cellular Homeostasis (Biology)",m:keyMatch("bioch")},
- "iv/bio/cc-exp":{name:"The Cell Cycle (Biology)",m:keyMatch("biocc")}};
+ "iv/bio/cc-exp":{name:"The Cell Cycle (Biology)",m:keyMatch("biocc")},
+ "iv/bio/cce-exp":{name:"Cancer Cell Exploration (Concepts)",m:keyMatch("bioce")}};
 B.pageId=()=>location.pathname.replace(/^\//,"").replace(/\.html$/,"");
 B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML="";return}
