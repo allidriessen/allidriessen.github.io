@@ -98,7 +98,7 @@ var items=[];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function shown(a){return BVL.preview||BVL.released({id:a.id,release:a.release},"pub")}
 var ART={eco:"/assets/oa/banner-eco.jpg",me:"/assets/oa/banner-me.jpg",iv:"/assets/oa/banner-iv.jpg",evo:"/assets/oa/banner-evo.jpg"},POS={eco:"50% 62%"};
-var open=null;try{open=JSON.parse(localStorage.getItem("bvl:oaopen")||"null")}catch(e){}
+var open={};
 function ordOf(a){var b=a.entry&&a.entry.blk||{},o=[(b.pub||{}).ord,(b[level]||{}).ord];for(var i=0;i<o.length;i++){var n=parseFloat(o[i]);if(!isNaN(n))return n}return 1e6}
 function draw(){
   document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.l===level))});
@@ -106,11 +106,11 @@ function draw(){
   var list=items.filter(function(a){return a.level===level&&shown(a)}).map(function(a,i){return{a:a,i:i,o:ordOf(a)}}).sort(function(x,y){return x.o-y.o||x.i-y.i}).map(function(x){return x.a});
   document.getElementById("topics").innerHTML=LIB.TOPICS.map(function(t){
     var mine=list.filter(function(a){return a.topic===t.id||a.also===t.id});
-    var isOpen=open&&open[t.id]!=null?!!open[t.id]:mine.length>0;
+    var isOpen=!!open[t.id];
     var h=mine.map(function(a){return'<a class="act" href="'+esc(a.url)+'"><span class="th" style="background-image:url(/assets/oa/icon-'+t.id+'.jpg)"></span><span><b>'+esc(a.title)+(a.topic!==t.id?'<i class="chip">also fits here</i>':"")+"</b><small>"+esc(a.type||"")+"</small></span></a>"}).join("");
     return'<section class="row '+t.id+'" data-t="'+t.id+'"><button type="button" class="ban" id="b-'+t.id+'" aria-expanded="'+isOpen+'" aria-controls="p-'+t.id+'"><img src="'+ART[t.id]+'" alt="" style="object-position:'+(POS[t.id]||"50% 50%")+'"><span class="tt">'+esc(t.title)+'</span><span class="ch" aria-hidden="true">&#9662;</span></button><div class="pan" id="p-'+t.id+'" role="region" aria-labelledby="b-'+t.id+'"'+(isOpen?"":" hidden")+'>'+(h?'<div class="gr">'+h+"</div>":'<p class="soon">Activities coming soon.</p>')+"</div></section>"}).join("")}
 document.getElementById("topics").addEventListener("click",function(e){var b=e.target.closest(".ban");if(!b)return;var o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!o));b.nextElementSibling.hidden=o;
-  open=open||{};document.querySelectorAll("#topics .row").forEach(function(r){open[r.dataset.t]=r.querySelector(".ban").getAttribute("aria-expanded")==="true"});try{localStorage.setItem("bvl:oaopen",JSON.stringify(open))}catch(x){}});
+  document.querySelectorAll("#topics .row").forEach(function(r){open[r.dataset.t]=r.querySelector(".ban").getAttribute("aria-expanded")==="true"});});
 document.querySelector(".seg").onclick=function(e){var b=e.target.closest("button");if(!b)return;level=b.dataset.l;try{localStorage.setItem("bvl:oalevel",level)}catch(x){}draw()};
 LIB.start(function(list){items=list;
   try{BVL.mountSignIn(document.getElementById("signin"),function(){var c=BVL.course();if(c&&c!=="open"){location.href=BVL.courseUrl(c)}else draw()})}catch(e){}
