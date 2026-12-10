@@ -103,7 +103,8 @@ function show(n,file,keep){if(!rel(n))return;cur=n;
  if(!keep)scrollTo({top:Math.max(0,document.getElementById("tabs").offsetTop-10),behavior:"auto"})}
 const FILEPART={"p1.html":1,"p2.html":2,"p3a.html":3,"p3b.html":3,"p4.html":4,"p5.html":5,"p6.html":6};
 addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.cce!==1)return;
- if(d.t==="h"){for(const k in frames)if(frames[k].contentWindow===e.source&&+k!==3)frames[k].style.height=Math.max(300,d.h+4)+"px";return}
+ if(d.t==="h"){for(const k in frames)if(frames[k].contentWindow===e.source&&+k!==3)frames[k].style.height=Math.max(300,d.h+8)+"px";return}
+ if(d.t==="top"){const st=document.getElementById("stage").getBoundingClientRect().top;if(st<0)scrollTo({top:Math.max(0,scrollY+st-10),behavior:"auto"});return}
  if(d.t==="go"){const n=FILEPART[d.file];if(n)show(n,d.file);else scrollTo({top:0,behavior:"smooth"})}});
 addEventListener("resize",()=>fit(3));
 /* teacher unlock typed on the lesson page also unlocks every part frame */
