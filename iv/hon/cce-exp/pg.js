@@ -20,6 +20,7 @@ button{font:inherit;cursor:pointer}
 .box{background:#fff;border:2px solid #ddd0ee;border-radius:14px;padding:12px 16px;margin:12px 0}
 .box h2,.box h3{margin:4px 0 6px}
 .note{font-size:13px;color:#6b5a85}
+.nxnote{margin:8px 2px 0;font-size:15px;font-weight:600;color:#4b2e83;min-height:1.2em}.nxnote.ok{color:#14803f}
 .nav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .q{margin:12px 0}.q p{font-weight:700;margin:0 0 6px}
@@ -68,14 +69,17 @@ PG.init=cfg=>{
  document.title=cfg.part+": "+cfg.title+" · Cancer Cell Exploration";
  document.body.insertAdjacentHTML("afterbegin",`<div class="wrap"><header class="ph"><div><div class="ey">Cancer Cell Exploration</div><h1>${cfg.part}: ${cfg.title}</h1></div><button class="pbtn ghost" id="hm">🏠 All parts</button></header>
  <main id="pg"></main>
+ <p class="nxnote" id="nn" aria-live="polite"></p>
  <div class="nav"><button class="pbtn ghost" id="bk" ${cfg.backUrl?"":"hidden"}>← Back</button><button class="pbtn" id="nx" ${cfg.nextUrl||cfg.nextLabel?"":"hidden"}>${cfg.nextLabel||"Next →"}</button></div>
  <div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="toast" id="toast" hidden></div></div>`);
  const home=cfg.homeUrl||"../cce-exp.html";
  $("hm").onclick=()=>PG.link(home);$("bk").onclick=()=>PG.link(cfg.backUrl);
  PG.locked=cfg.nextLocked!==false;
- PG.sync=()=>{const n=$("nx");if(n)n.disabled=PG.locked&&!PG.TEACH};
+ PG.note=(t,ok)=>{const e=$("nn");if(e){e.textContent=t||"";e.classList.toggle("ok",!!ok)}};
+ PG.sync=()=>{const n=$("nx");if(n)n.disabled=PG.locked&&!PG.TEACH;if(PG.custom)return PG.custom();const lk=PG.locked&&!PG.TEACH;if(lk&&cfg.lockMsg)PG.note(cfg.lockMsg);else PG.note(cfg.openMsg||"",!!cfg.lockMsg)};
  $("nx").onclick=()=>{if(cfg.onNext)return cfg.onNext();PG.link(cfg.nextUrl)};
  PG.unlock=()=>{PG.locked=false;PG.sync()};
+ PG.sync();
  $("tg").onclick=()=>{if(PG.TEACH)return;const e=$("tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
  $("tc").onkeydown=e=>{if(e.key==="Enter"){if(e.target.value===TCODE()){PG.TEACH=true;e.target.hidden=true;e.target.value="";PG.flash("Teacher mode: Next is unlocked");PG.sync();if(PG.onTeacher)PG.onTeacher()}else{e.target.value="";PG.flash("Incorrect code")}}};
  PG.sync();return $("pg")};
@@ -88,11 +92,12 @@ PG.hint=(host,text)=>{const w=document.createElement("div");w.innerHTML=`<button
 PG.quiz=(host,qs,opts)=>{opts=opts||{};const key=opts.key;let n=0;if(window.WS)WS.mcReg(key,qs);
  host.innerHTML=(opts.title===""?"":`<h3>${opts.title||"Check your understanding"}</h3>`)+qs.map((q,i)=>{const ord=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);return `<div class="q"><p>${i+1}. ${q.q}${Array.isArray(q.a)?" <i>(Select two answers.)</i>":""}</p>${ord.map(k=>`<button class="opt" data-q="${i}" data-k="${k}">${q.o[k]}</button>`).join("")}<div class="ws hide"></div></div>`}).join("");
  const ok=(blk)=>{const w=blk.querySelector(".ws");w.textContent="✅ Correct!";w.classList.remove("hide")};
+ const prog=()=>{if(!opts.onProgress)return;const B=[...host.querySelectorAll(".q")],rem=[];B.forEach((blk,i)=>{if(!blk.dataset.ok){const need=[].concat(qs[i].a).length;rem.push({n:i+1,need:need,got:+blk.dataset.c||0})}});opts.onProgress(qs.length-rem.length,qs.length,rem)};
  host.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,q=qs[i],blk=b.parentElement,A=[].concat(q.a);if(blk.dataset.ok||b.classList.contains("right")||b.classList.contains("wrong"))return;
-  if(A.includes(+b.dataset.k)){b.classList.add("right");blk.dataset.c=(+blk.dataset.c||0)+1;if(+blk.dataset.c===A.length){blk.dataset.ok=1;if(window.WS)WS.mc(key+":"+i,{d:1});ok(blk);if(++n===qs.length&&opts.onDone)opts.onDone()}}
+  if(A.includes(+b.dataset.k)){b.classList.add("right");blk.dataset.c=(+blk.dataset.c||0)+1;if(+blk.dataset.c===A.length){blk.dataset.ok=1;if(window.WS)WS.mc(key+":"+i,{d:1});ok(blk);if(++n===qs.length&&opts.onDone)opts.onDone()}prog()}
   else{b.classList.add("wrong");if(window.WS){const c=WS.mcGet(key+":"+i)||{w:0};WS.mc(key+":"+i,{w:(c.w||0)+1})}b.textContent+="  (Not quite. Re-read and try another answer.)"}});
  if(window.WS)qs.forEach((q,i)=>{const c=WS.mcGet(key+":"+i);if(c&&c.d){const blk=host.querySelectorAll(".q")[i];[].concat(q.a).forEach(k=>blk.querySelector(`.opt[data-k="${k}"]`).classList.add("right"));blk.dataset.ok=1;ok(blk);n++}});
- if(n===qs.length&&opts.onDone)opts.onDone()};
+ prog();if(n===qs.length&&opts.onDone)opts.onDone()};
 
 /* "which one are you describing?" picker: the chosen picture is saved for the PDF.
    cfg:{key, title, opts:[{id, cap, html, svg | url}], px, ph}  (svg = SVG text, url = image address) */

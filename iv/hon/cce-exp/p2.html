@@ -87,6 +87,7 @@ th{background:#efe8f8}
 <div class="box hide" id="wr"></div>
 <div class="box hide" id="ch"></div>
 <div id="fin"></div>
+<p id="nn" aria-live="polite" style="margin:8px 2px 0;font-size:15px;font-weight:600;color:#4b2e83;min-height:1.2em"></p>
 <div class="nav"><button class="pbtn ghost" id="bk">← Back</button><button class="pbtn" id="nx">Next</button></div>
 <div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="tb" id="tb" hidden></div><div class="toast" id="toast" hidden></div>
 </div>
@@ -227,7 +228,7 @@ function saveP(){if(!window.BVL)return;BVL.save(AK,{title:"Cancer Cell Explorati
 function loadP(){const d=window.BVL&&BVL.load(AK);if(d){S.done=d.done||S.done;PROG.q=d.q||{};PROG.step=d.step||0;PROG.qz3=d.qz3||0}}
 
 const S={done:[0,0,0,0,0,0]};const st={step:0,g:0,inv:0,anim:null,mt:[0,0],mp:[0,0],fin:[0,0],seen:0};
-function upd(){const i=st.step;$("nx").textContent=STEPS[i].nx;$("nx").disabled=i>0&&i<6&&!S.done[i]&&!TEACH;$("bk").style.visibility=i?"visible":"hidden"}
+function upd(){const i=st.step;$("nx").textContent=STEPS[i].nx;$("nx").disabled=i>0&&i<6&&!S.done[i]&&!TEACH;$("bk").style.visibility=i?"visible":"hidden";const lk=$("nx").disabled;$("nn").textContent=lk?"Next unlocks when you answer the questions for this stage.":(i>0&&i<6?"✅ You can go on.":"");$("nn").style.color=lk?"#4b2e83":"#14803f"}
 function go(n,fwd){
  $("stage").hidden=false;st.step=n;PROG.step=n;saveP();st.mp=[0,0];st.mt=[0,0];st.fin=[0,0];st.seen=0;st.anim=null;const C=STEPS[n];
  $("ht").textContent=C.t;$("hs").textContent=C.s;$("chip").textContent=C.chip;$("info").innerHTML=C.info;$("fin").innerHTML="";$("ctl").innerHTML="";$("qz").classList.add("hide");$("wr").classList.add("hide");$("ch").classList.add("hide");
