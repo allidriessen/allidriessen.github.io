@@ -122,8 +122,8 @@ a.ac:hover,a.ac:focus-visible{box-shadow:0 6px 16px rgba(0,0,0,.14);transform:tr
 .ac .mg{flex:none;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:filter 1.8s ease-out}
 .ac .at{display:flex;flex-direction:column;gap:3px;min-width:0}.ac .at b{font-size:17px;line-height:1.2}.ac .ad{font-size:13px;color:var(--muted,#6a647a)}
 .ac .pl{align-self:flex-start;font-style:normal;margin-top:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#dff3e6;color:#1d6b3a}
-.ac.lk .mg,.ac.fresh .mg{filter:blur(5px) grayscale(.4) opacity(.7)}.ac.lk .pl{background:#e8edf0;color:#5b7480}.ac.lk .at b{color:var(--muted,#6a647a);font-weight:600;font-size:15px}
-@media(prefers-color-scheme:dark){.ac .pl{background:#1f4a33;color:#b8f0cc}.ac.lk .pl{background:#26373f;color:#9ab3bd}}
+.ac.lk .mg,.ac.fresh .mg{filter:blur(5px) grayscale(.4) opacity(.7)}.ac .pl.new{background:#ffe3b0;color:#7a4300}.ac.lk .pl{background:#e8edf0;color:#5b7480}.ac.lk .at b{color:var(--muted,#6a647a);font-weight:600;font-size:15px}
+@media(prefers-color-scheme:dark){.ac .pl{background:#1f4a33;color:#b8f0cc}.ac .pl.new{background:#6b4300;color:#ffe3b0}.ac.lk .pl{background:#26373f;color:#9ab3bd}}
 @media(max-width:640px){.ucards,.uacts{grid-template-columns:1fr}.uhero{aspect-ratio:2/1}.uc{aspect-ratio:3.4/1}.uhero .utx{left:12px;max-width:66%;padding:8px 12px}.uc .utx{max-width:56%}}
 @media(prefers-reduced-motion:reduce){.ac .mg,.uc,.ac{transition:none}}`;
 document.head.appendChild(css);
@@ -401,15 +401,20 @@ B.tiles=(el,items00)=>{const seen=get("seen")||{},fresh=[];
    Each unit in units.js can have  short:"..."  (the title used on a small card; \n makes a line break). The full title is used on the big banner. */
 const ushort=(x,full)=>esc(x.short||full).replace(/\n/g,"<br>");
 const udate=s=>{const d=s&&new Date(s+"T00:00:00");return d&&!isNaN(d)?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):""};
+/* the small tag on an open activity card: "New" for the first 3 days after release, then "Released Dec 8". With no known date it just says "Open". */
+const relTag=(it,rw)=>{const a=rw&&rw.rel?pdate(rw.rel):(it.release?new Date(it.release+"T00:00:00"):null),now=new Date();
+ if(!a||isNaN(a)||a>now)return{t:"Open"};
+ if(now<new Date(a.getFullYear(),a.getMonth(),a.getDate()+3))return{t:"New",n:1};
+ return{t:"Released "+a.toLocaleDateString("en-US",a.getFullYear()===now.getFullYear()?{month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}};
 /* the activity cards: each carries the unit's magnifying glass */
 B.unitCards=(el,items00,N)=>{const seen=get("seen")||{},fresh=[];
  const items0=items00.filter(it=>{if(B.preview)return true;const r=B.row(it.id);return !(r&&r.v3&&!r.listed)});
  const items=items0.map((it,i)=>{const r=B.row(it.id),n=r&&r.ord!==""?parseFloat(r.ord):NaN;return{it,i,n,k:isNaN(n)?i+1:n}}).sort((a,b)=>a.k-b.k||(isNaN(a.n)-isNaN(b.n))||a.i-b.i);
  const mg='<img class="mg" src="/assets/units/mag-'+N+'.png" alt="" width="84" height="84">';
  el.classList.remove("tiles");el.classList.add("uacts");
- el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);
+ el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);const tg=relTag(it,rw);
   if(!open)return'<div class="ac lk" aria-label="Not yet discovered">'+mg+'<span class="at"><b>Not yet discovered</b></span></div>';
-  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'">'+mg+'<span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl">Open</i></span></a>'}).join("");
+  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'">'+mg+'<span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 /* the big banner at the top of a unit page */
 B.unitHero=(el,N,title)=>{if(!el)return;el.innerHTML='<div class="uhero"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
