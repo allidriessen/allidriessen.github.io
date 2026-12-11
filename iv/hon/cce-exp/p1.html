@@ -178,7 +178,7 @@ function build(t,canc,seed,o){
   if(canc){const mp=[];for(let k=0;k<16;k++){const a=k/16*6.2832,r=85+(R()-.5)*24;mp.push([275+Math.cos(a)*r,250+Math.sin(a)*r])}
    const W=[];let tries=0;while(W.length<(o.m||11)&&tries++<500){const a=R()*6.2832,r=72*Math.sqrt(R()),x=275+Math.cos(a)*r,y=250+Math.sin(a)*r;if(W.every(w=>Math.hypot(w.x-x,w.y-y)>30))W.push({x,y,r:14+R()*8})}
    W.forEach((w,i)=>cells.push(tcell(R,power(W,i,mp),{c:1,ratio:.42,off:.2,dark:.75,nj:.3,cm:.5,pj:4})));
-   for(let k=0;k<3;k++){const a=R()*6.2832,x=275+Math.cos(a)*84,y=250+Math.sin(a)*84;cells.push(mk(R,x,y,13,.25,[[0,0,8,.3,1]],1))}
+   const sm=[];for(let k=0;k<3;k++){let a,x,y,t=0;do{a=R()*6.2832;x=275+Math.cos(a)*84;y=250+Math.sin(a)*84}while(t++<60&&sm.some(q=>Math.hypot(q[0]-x,q[1]-y)<9));sm.push([x,y]);cells.push(mk(R,x,y,13,.25,[[0,0,8,.3,1]],1))}
    total=W.length+3}
  }
  return{cells,extra,total};
@@ -221,7 +221,7 @@ function skinLayers(R,canc,o){
 function scope(host,o){
  const id="f"+Math.random().toString(36).slice(2,7),R=rng(o.seed+99);
  const st={z:0,px:0,py:0,f:Math.round(8+R()*25),tg:Math.round(55+R()*35)},Z=[1,2,3.2],M=[40,100,400];
- host.innerHTML=`<div class="vw"><svg viewBox="0 0 400 400" role="img" aria-label="${o.label}"><defs><clipPath id="c${id}"><circle cx="200" cy="200" r="198"/></clipPath><filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0"/></filter></defs><g clip-path="url(#c${id})"><g id="g${id}" filter="url(#${id})"><rect x="-600" y="-600" width="1600" height="1600" fill="#fbe6ee"/>${o.extra}${o.cells.map(cellSVG).join("")}</g></g><circle cx="200" cy="200" r="199" fill="none" stroke="#1b1b1b" stroke-width="4"/></svg><div class="mag"></div><div class="fx"></div></div>
+ host.innerHTML=`<div class="vw"><svg viewBox="0 0 400 400" role="img" aria-label="${o.label}"><defs><clipPath id="c${id}"><circle cx="200" cy="200" r="198"/></clipPath><filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0"/></filter></defs><g clip-path="url(#c${id})"><g id="g${id}" filter="url(#${id})"><rect x="-600" y="-600" width="1600" height="1600" fill="#fbe6ee"/>${o.extra}${o.cells.map((c,i)=>[c,i]).sort((a,b)=>a[0].c-b[0].c).map(a=>cellSVG(a[0],a[1])).join("")}</g></g><circle cx="200" cy="200" r="199" fill="none" stroke="#1b1b1b" stroke-width="4"/></svg><div class="mag"></div><div class="fx"></div></div>
  <div class="ctl"><button class="b" data-z="-1" aria-label="Zoom out">−</button><button class="b" data-z="1" aria-label="Zoom in">+</button><label>Focus<input type="range" min="0" max="100" value="${st.f}" aria-label="Focus"></label></div>`;
  const svg=host.querySelector("svg"),g=host.querySelector("#g"+id),bl=host.querySelector("feGaussianBlur"),mag=host.querySelector(".mag"),fx=host.querySelector(".fx");
  let blur=0;
@@ -280,11 +280,11 @@ function pair(host,T,sd,o,nm,onDone){
   else{c.classList.add("miss");setTimeout(()=>c.classList.remove("miss"),900);say("❌ Not a cancer cell. Compare its size, shape, and nucleus with its neighbors, then try again.","no")}}});
  (PROG.found["f"+sd]||[]).forEach(k=>{set.add(k);found++;const e=document.querySelector(`#Rr [data-i="${k}"]`);if(e)e.classList.add("hit")});document.getElementById("n").textContent=found;if(found&&found===K.total)fire();
  const ht=document.getElementById("ht");if(ht)ht.onclick=()=>{const k=K.cells.findIndex((c,q)=>c.c&&!set.has(q)),e=document.querySelector(`#Rr [data-i="${k}"]`);if(e){e.classList.add("div");setTimeout(()=>e.classList.remove("div"),2500)}}}
-function sampleSVG(X,f){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs><clipPath id="c"><circle cx="200" cy="200" r="198"/></clipPath></defs><circle cx="200" cy="200" r="199" fill="#111"/><g clip-path="url(#c)"><rect width="400" height="400" fill="#fbe6ee"/>${X.extra}${X.cells.map((c,i)=>cellSVG(c,i)).join("")}${(f||[]).map(i=>`<path d="${X.cells[i].d}" fill="none" stroke="#16a34a" stroke-width="5"/>`).join("")}</g></svg>`}
+function sampleSVG(X,f){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs><clipPath id="c"><circle cx="200" cy="200" r="198"/></clipPath></defs><circle cx="200" cy="200" r="199" fill="#111"/><g clip-path="url(#c)"><rect width="400" height="400" fill="#fbe6ee"/>${X.extra}${X.cells.map((c,i)=>[c,i]).sort((a,b)=>a[0].c-b[0].c).map(a=>cellSVG(a[0],a[1])).join("")}${(f||[]).map(i=>`<path d="${X.cells[i].d}" fill="none" stroke="#16a34a" stroke-width="5"/>`).join("")}</g></svg>`}
 function captureTab(i,info){if(!window.WS)return;WS.sec("t"+i,{found:info.found.length,total:info.K.total});WS.capture("t"+i+"h",sampleSVG(info.H,[]));WS.capture("t"+i+"c",sampleSVG(info.K,info.found))}
 function captureSim(){if(!window.WS)return;WS.sec("t3",{tn:PT[0],tc:PT[1],nn:SIMN[0],nc:SIMN[1]});[0,1].forEach(w=>{const e=document.getElementById("s"+w);if(e)WS.capture("t3"+(w?"c":"h"),e.outerHTML.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"'))})}
 function scopeTab(i){const C=CONTENT[i];document.getElementById("body").innerHTML=`<div id="pv"></div><div id="after"></div>`;
- pair(document.getElementById("pv"),i,i*10+1,{n:5+(UOFF+i)%4,m:9+(UOFF+i)%5},C.tissue.split(" (")[0].toLowerCase(),(info)=>{const a=document.getElementById("after");
+ pair(document.getElementById("pv"),i,i*10+1,{n:5+(UOFF+i)%4,m:9+(UOFF+i)%5,hint:1},C.tissue.split(" (")[0].toLowerCase(),(info)=>{const a=document.getElementById("after");
   a.innerHTML=`<div class="banner"><b>You found all the cancer cells! 🎉</b><p>Your sample images will be added to your PDF automatically. Now answer the questions below.</p></div><div class="box" id="qz"></div><div class="box" id="wr"><h3>Written response</h3></div>`;
   quiz(document.getElementById("qz"),C.qs,C.ws,()=>finish(i,a),"q"+i);
   if(window.WS){WS.box(document.getElementById("wr"),"p1t"+i,WS.PROMPT["p1t"+i]);captureTab(i,info)}
