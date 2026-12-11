@@ -17,7 +17,7 @@
 <script src="/iv/hon/cce-exp/pg.js"></script>
 <script>
 const $=PG.$;
-const main=PG.init({releaseId:"iv/hon/cce-exp/p5",part:"Part 5",title:"Summary and Key Points",backUrl:"p4.html",nextUrl:"p6.html",nextLabel:"Next: Part 6 →"});
+const main=PG.init({releaseId:"iv/hon/cce-exp/p5",part:"Part 5",title:"Summary and Key Points",backUrl:"p4.html",nextUrl:"p6.html",nextLabel:"Next: Part 6 →",lockMsg:"Next unlocks when all 5 questions are answered correctly.",openMsg:"✅ All 5 questions are correct. You can go on to Part 6."});
 main.innerHTML=`
 <div class="box"><h2>The big ideas</h2><p>You have compared cells, followed a tumor from a polyp to metastasis, seen how a tumor can affect an organ, and examined tissue like a pathologist. Here are the most important points.</p>
 <div class="cards3">
@@ -35,6 +35,8 @@ const QS=[
  {q:"Which TWO routes can cancer cells use to travel to other parts of the body?",o:["Blood vessels","Lymphatic vessels","Nerves only","The skin only"],a:[0,1]},
  {q:"How can a lung tumor harm the body even before it spreads?",o:["It can interfere with the lungs' ability to move air and exchange gases","It makes the lungs work better","It cannot cause harm until it has spread"],a:0},
  {q:"What does a histopathologist do?",o:["Examines tissue under a microscope to help diagnose disease","Removes tumors during surgery","Prescribes medicine"],a:0}];
-PG.quiz($("qz"),QS,{key:"p5",title:"Quick check",onDone:()=>PG.unlock()});
+PG.quiz($("qz"),QS,{key:"p5",title:"Quick check",onDone:()=>PG.unlock(),onProgress:(d,t,rem)=>{
+ if(!rem.length){PG.custom=null;PG.sync();return}
+ PG.custom=()=>{if(PG.TEACH){PG.note("");return}PG.note(d+" of "+t+" questions correct. Still to do: "+rem.map(r=>"question "+r.n+(r.need>1?" (pick "+r.need+" answers; "+r.got+" of "+r.need+" picked)":"")).join(", ")+".")};PG.custom()}});
 WS.box($("wr"),"p5w",WS.PROMPT.p5w,5);
 </script></body></html>
