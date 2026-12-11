@@ -17,7 +17,7 @@ function start(){
       if(u&&!BVL.preview&&mine!==C){location.replace(mine?BVL.courseUrl(mine)+location.search:"/rhs/"+location.search);return}
       if(!u&&!BVL.preview){g.innerHTML='<p class="lead">Sign in above to see your units.</p>';return}
       var list=C==="hon"?BVL_UNITS:(C==="con"?(window.BVL_UNITS_CON||BVL_UNITS_BIO):BVL_UNITS_BIO);
-      BVL.tiles(g,list.map(function(x){return{id:"rhs/"+C+"/u"+x.n,key:(C==="hon"?"":(C==="bio"?"bio-":"con-"))+"unit"+x.n,sub:"Unit "+x.n,title:x.title,theme:x.theme,url:"/rhs/"+C+"/u"+x.n+".html",release:x.release}}))}
+      BVL.unitHome(g,list,C)}
     try{BVL.mountSignIn($("signin"),draw)}catch(e){problem("The sign-in box had a problem: "+e.message)}
     try{draw();BVL.loadSchedule(function(){try{draw()}catch(e){}})}catch(e){problem("Teacher: the unit buttons could not be drawn ("+e.message+").")}
   },function(){problem("Teacher: the file /assets/bvl.js could not be loaded, so sign-in and the unit buttons are unavailable.")});

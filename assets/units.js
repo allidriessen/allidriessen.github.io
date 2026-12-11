@@ -27,14 +27,14 @@ window.BVL_CFG={
   scheduleUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1090994197&single=true&output=csv"
 };
 window.BVL_UNITS=[
- {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
+ {n:1,short:"Ecosystem Interactions\n& Dynamics",title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
  ]},
- {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
+ {n:2,short:"Matter & Energy",title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
   {key:"ervl",id:"me/hon/enz-lab",group:"lab",title:"Enzymatic Reactions Virtual Lab",desc:"Guided lab: how do temperature, pH, and concentrations change enzyme activity?",url:"/me/hon/enz-lab.html",release:"2026-11-01"},   /* set the real release date (or the Google Sheet row me/hon/enz-lab) when ready */
   {key:"ers",id:"me/hon/enz-sim",group:"sim",title:"Enzymatic Reactions Simulator",desc:"",url:"/me/hon/enz-sim.html",release:"2026-09-21"},
   {key:"ersbe",id:"me/hon/enzeq-sim",group:"sim",title:"Enzymatic Reactions Simulator: Build the Equation",desc:"",url:"/me/hon/enzeq-sim.html",release:"2026-09-28"}
  ]},
- {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
+ {n:3,short:"Cellular Dynamics",title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"cce",id:"iv/hon/cce-exp",group:"lab",title:"Cancer Cell Exploration",desc:"How are cancer cells different from normal cells?",url:"/iv/hon/cce-exp.html",release:"2026-10-26"},
   {key:"ch",id:"iv/hon/ch-exp",group:"lab",title:"Cellular Homeostasis",desc:"",url:"/iv/hon/ch-exp.html",release:"2026-11-01"},   /* in development: set the real date when ready */
   {key:"csds",id:"iv/hon/csd-sim",group:"sim",title:"Cell Size Diffusion Simulator",desc:"Why are cells small? Compare how fast molecules fill cells of different sizes and shapes.",url:"/iv/hon/csd-sim.html",release:"2026-11-01"},   /* set the real release date (or the Google Sheet row iv/hon/csd-sim) when ready */
@@ -43,17 +43,17 @@ window.BVL_UNITS=[
   {key:"comm",id:"iv/hon/ccs-sim",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/iv/hon/ccs-sim.html",release:"2026-11-01"},   /* set iv/hon/ccs-sim */
   {key:"rcc",id:"iv/hon/rcc-exp",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/iv/hon/rcc-exp.html",release:"2026-11-01"}   /* in development: set the real date (or the Google Sheet row iv/hon/rcc-exp) when ready */
  ]},
- {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
+ {n:4,short:"Life's Molecular Code",title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
- {n:5,title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
+ {n:5,short:"From Genes to Proteins",title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
  ]},
- {n:6,title:"Inheritance and Variation: Passing and Changing Genes Through Generations",theme:"chromo",release:"2027-03-01",activities:[
+ {n:6,short:"Inheritance\n& Variation",title:"Inheritance and Variation: Passing and Changing Genes Through Generations",theme:"chromo",release:"2027-03-01",activities:[
  ]},
- {n:7,title:"Patterns of Heredity",theme:"punnett",release:"2027-03-22",activities:[
+ {n:7,short:"Patterns of Heredity",title:"Patterns of Heredity",theme:"punnett",release:"2027-03-22",activities:[
  ]},
- {n:8,title:"Natural Selection & Evolution of Populations",theme:"tree",release:"2027-04-12",activities:[
+ {n:8,short:"Natural Selection\n& Evolution",title:"Natural Selection & Evolution of Populations",theme:"tree",release:"2027-04-12",activities:[
  ]},
- {n:9,title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
+ {n:9,short:"Human Body Systems",title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
  ]}
 ];
 
@@ -67,26 +67,26 @@ window.BVL_DIVS=[
  {id:"bio",title:"Biology",sub:"Biology units and activities"}
 ];
 window.BVL_UNITS_BIO=[
- {n:1,title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
+ {n:1,short:"Ecosystem Interactions\n& Dynamics",title:"Ecosystem Interactions & Dynamics",theme:"earth",release:"2026-08-17",activities:[
  ]},
- {n:2,title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
+ {n:2,short:"Matter & Energy",title:"Matter & Energy",theme:"atoms",release:"2026-09-21",activities:[
  ]},
- {n:3,title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
+ {n:3,short:"Cellular Dynamics",title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"bio-life",group:"lab",id:"iv/bio/life-exp",title:"A Day in the Life of a Cell",desc:"Observe a living cell eat, react, clean up and divide.",url:"/iv/bio/life-exp.html",release:"2026-11-30"},
   {key:"bio-ch",group:"lab",id:"iv/bio/ch-exp",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/iv/bio/ch-exp.html",release:"2026-11-30"},
   {key:"bio-cc",group:"lab",id:"iv/bio/cc-exp",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/iv/bio/cc-exp.html",release:"2026-12-08"}   /* released Dec 8, 2026 (the Google Sheet row iv/bio/cc-exp can override this) */
  ]},
- {n:4,title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
+ {n:4,short:"Life's Molecular Code",title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
- {n:5,title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
+ {n:5,short:"From Genes to Proteins",title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
  ]},
- {n:6,title:"Inheritance and Variation: Passing and Changing Genes Through Generations",theme:"chromo",release:"2027-03-01",activities:[
+ {n:6,short:"Inheritance\n& Variation",title:"Inheritance and Variation: Passing and Changing Genes Through Generations",theme:"chromo",release:"2027-03-01",activities:[
  ]},
- {n:7,title:"Patterns of Heredity",theme:"punnett",release:"2027-03-22",activities:[
+ {n:7,short:"Patterns of Heredity",title:"Patterns of Heredity",theme:"punnett",release:"2027-03-22",activities:[
  ]},
- {n:8,title:"Natural Selection & Evolution of Populations",theme:"tree",release:"2027-04-12",activities:[
+ {n:8,short:"Natural Selection\n& Evolution",title:"Natural Selection & Evolution of Populations",theme:"tree",release:"2027-04-12",activities:[
  ]},
- {n:9,title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
+ {n:9,short:"Human Body Systems",title:"Human Body Systems",theme:"body",release:"2027-05-03",activities:[
  ]}
 ];
 

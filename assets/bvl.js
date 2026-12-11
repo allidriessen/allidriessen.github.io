@@ -102,7 +102,30 @@ a.tile:hover,a.tile:focus-visible{transform:translateY(-3px);border-color:var(--
 .lw{position:relative;width:84px;height:84px;flex:none}.lw svg{position:absolute;inset:0;width:100%;height:100%}
 .lw .lin{filter:blur(0);transition:filter 1.8s ease-out}
 .tile.locked .lin,.tile.fresh .lin{filter:blur(7px)}
-@media(prefers-reduced-motion:reduce){.lw .lin,.tile{transition:none}}`;
+@media(prefers-reduced-motion:reduce){.lw .lin,.tile{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.uhero,.uc{position:relative;display:block;overflow:hidden;color:#111;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.uhero img,.uc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.uhero{border-radius:16px;aspect-ratio:4/1;margin:0 0 14px}.uc{border-radius:14px;aspect-ratio:4/1;transition:transform .15s}
+a.uc:hover,a.uhero:hover{transform:translateY(-2px)}
+.utx{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.8);backdrop-filter:blur(2px);box-shadow:0 2px 10px rgba(0,0,0,.18);color:#111}
+.uhero .utx{left:22px;max-width:48%;padding:12px 18px;border-radius:14px}.uc .utx{left:12px;max-width:50%;padding:7px 12px;border-radius:10px}
+.utx .un2{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:600}
+.utx .ut2{display:block;font-weight:700;line-height:1.2;font-size:15px}.uhero .utx .ut2{font-size:clamp(17px,3vw,24px);line-height:1.15}
+.utx .cu{display:inline-block;background:#1f7a8c;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;margin-bottom:5px}
+.uc.lk img,.uhero.lk img{filter:blur(9px);transform:scale(1.12)}.uc .ch{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.92);color:#12303a;border-radius:99px;font-size:11px;padding:2px 9px;font-weight:600}
+.ucards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.uh2{margin:34px 0 10px;font-size:clamp(20px,3vw,26px);font-weight:800}
+.uacts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ac{display:flex;gap:14px;align-items:center;background:var(--card,#fff);border:1px solid var(--line,#e6e0d4);border-radius:16px;padding:14px 14px 14px 10px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s}
+a.ac:hover,a.ac:focus-visible{box-shadow:0 6px 16px rgba(0,0,0,.14);transform:translateY(-2px);outline:none}
+.ac .mg{flex:none;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:filter 1.8s ease-out}
+.ac .at{display:flex;flex-direction:column;gap:3px;min-width:0}.ac .at b{font-size:17px;line-height:1.2}.ac .ad{font-size:13px;color:var(--muted,#6a647a)}
+.ac .pl{align-self:flex-start;font-style:normal;margin-top:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#dff3e6;color:#1d6b3a}
+.ac.lk .mg,.ac.fresh .mg{filter:blur(5px) grayscale(.4) opacity(.7)}.ac .pl.new{background:#ffe3b0;color:#7a4300}.ac.lk .pl{background:#e8edf0;color:#5b7480}.ac.lk .at b{color:var(--muted,#6a647a);font-weight:600;font-size:15px}
+@media(prefers-color-scheme:dark){.ac .pl{background:#1f4a33;color:#b8f0cc}.ac .pl.new{background:#6b4300;color:#ffe3b0}.ac.lk .pl{background:#26373f;color:#9ab3bd}}
+@media(max-width:640px){.ucards,.uacts{grid-template-columns:1fr}.uhero{aspect-ratio:2/1}.uc{aspect-ratio:3.4/1}.uhero .utx{left:12px;max-width:66%;padding:8px 12px}.uc .utx{max-width:56%}}
+@media(prefers-reduced-motion:reduce){.ac .mg,.uc,.ac{transition:none}}`;
 document.head.appendChild(css);
 /* ---- top bar ---- */
 /* ---- bottom of every activity page: save box (with per-activity erase) and the Standards dropdown ---- */
@@ -372,6 +395,47 @@ B.tiles=(el,items00)=>{const seen=get("seen")||{},fresh=[];
   if(!open)return`<div class="tile locked" style="--c:${c}" aria-label="Not yet discovered">${B.lens(c,i+1,it.theme)}<div class="tt"><b>Not yet discovered</b></div></div>`;
   return`<a class="tile${isNew?" fresh":""}" style="--c:${c}" href="${it.url}">${B.lens(c,i+1,it.theme)}<div class="tt">${it.sub?`<small>${esc(it.sub)}</small>`:""}<b>${esc(ti)}</b>${ds?`<span>${esc(ds)}</span>`:""}</div></a>`}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
+
+/* ===== Unit cards (the class home page and the unit pages) =====
+   The images live in /assets/units/: card-N.jpg (1200x300 banner) and mag-N.png (the unit's magnifying glass).
+   Each unit in units.js can have  short:"..."  (the title used on a small card; \n makes a line break). The full title is used on the big banner. */
+const ushort=(x,full)=>esc(x.short||full).replace(/\n/g,"<br>");
+const udate=s=>{const d=s&&new Date(s+"T00:00:00");return d&&!isNaN(d)?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):""};
+/* the small tag on an open activity card: "New" for the first 3 days after release, then "Released Dec 8". With no known date it just says "Open". */
+const relTag=(it,rw)=>{const a=rw&&rw.rel?pdate(rw.rel):(it.release?new Date(it.release+"T00:00:00"):null),now=new Date();
+ if(!a||isNaN(a)||a>now)return{t:"Open"};
+ if(now<new Date(a.getFullYear(),a.getMonth(),a.getDate()+3))return{t:"New",n:1};
+ return{t:"Released "+a.toLocaleDateString("en-US",a.getFullYear()===now.getFullYear()?{month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}};
+/* the activity cards: each carries the unit's magnifying glass */
+B.unitCards=(el,items00,N)=>{const seen=get("seen")||{},fresh=[];
+ const items0=items00.filter(it=>{if(B.preview)return true;const r=B.row(it.id);return !(r&&r.v3&&!r.listed)});
+ const items=items0.map((it,i)=>{const r=B.row(it.id),n=r&&r.ord!==""?parseFloat(r.ord):NaN;return{it,i,n,k:isNaN(n)?i+1:n}}).sort((a,b)=>a.k-b.k||(isNaN(a.n)-isNaN(b.n))||a.i-b.i);
+ const mg='<img class="mg" src="/assets/units/mag-'+N+'.png" alt="" width="84" height="84">';
+ el.classList.remove("tiles");el.classList.add("uacts");
+ el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);const tg=relTag(it,rw);
+  if(!open)return'<div class="ac lk" aria-label="Not yet discovered">'+mg+'<span class="at"><b>Not yet discovered</b></span></div>';
+  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'">'+mg+'<span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
+ if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
+/* the big banner at the top of a unit page */
+B.unitHero=(el,N,title,lock)=>{if(!el)return;el.innerHTML='<div class="uhero'+(lock?" lk":"")+'"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
+/* the class home page: the current unit as a big banner with its activities, then the other units as small cards */
+B.unitHome=(el,list,C)=>{
+ const vis=x=>{if(B.preview)return true;const r=B.row("rhs/"+C+"/u"+x.n);return !(r&&r.v3&&!r.listed)};
+ const L=list.filter(vis),idOf=x=>"rhs/"+C+"/u"+x.n,urlOf=x=>"/rhs/"+C+"/u"+x.n+".html";
+ /* "current" is decided by the real dates, even in teacher preview */
+ const realRel=x=>{const pv=B.preview;B.preview=false;try{return B.released({id:idOf(x),release:x.release})}finally{B.preview=pv}};let cur=null;L.forEach(x=>{if(realRel(x))cur=x});
+ const title=x=>{const rw=B.row(idOf(x));return(rw&&rw.title)||x.title};
+ let h="";
+ if(cur)h+='<a class="uhero" href="'+urlOf(cur)+'"><img src="/assets/units/card-'+cur.n+'.jpg" alt=""><span class="utx"><span class="cu">Current unit</span><span class="un2">Unit '+cur.n+'</span><span class="ut2">'+esc(title(cur))+'</span></span></a><div id="uacts" class="uacts" aria-label="Activities in the current unit"></div>';
+ const rest=L.filter(x=>x!==cur);
+ if(rest.length){h+='<h2 class="uh2">'+(cur?"Previous and Upcoming Units":"Upcoming Units")+'</h2><div class="ucards">'+rest.map(x=>{
+   const open=B.released({id:idOf(x),release:x.release}),real=realRel(x),rw=B.row(idOf(x)),a=rw&&rw.rel?pdate(rw.rel):null;
+   const st=real?(cur&&x.n<cur.n?"Completed":"Open"):(a?"Opens "+a.toLocaleDateString("en-US",{month:"short",day:"numeric"}):(udate(x.release)?"Opens "+udate(x.release):"Coming soon"));
+   const hide=!real&&!B.preview;/* a unit that has not opened: blurred art and "Coming soon" instead of its title (teacher preview still sees the real thing) */
+   const inner='<img src="/assets/units/card-'+x.n+'.jpg" alt=""><span class="utx"><span class="un2">Unit '+x.n+'</span><span class="ut2">'+(hide?"Coming soon":ushort(x,title(x)))+'</span></span><span class="ch">'+st+'</span>';
+   return open?'<a class="uc'+(hide?" lk":"")+'" href="'+urlOf(x)+'" aria-label="Unit '+x.n+': '+esc(title(x))+'">'+inner+'</a>':'<div class="uc'+(hide?" lk":"")+'" aria-label="Unit '+x.n+': '+(hide?"Coming soon":esc(title(x)))+', '+st+'">'+inner+'</div>'}).join("")+'</div>'}
+ el.classList.remove("tiles");el.innerHTML=h;
+ if(cur){const ac=BVL.unitActs(C,cur.n,cur);if(ac.length)B.unitCards(document.getElementById("uacts"),ac,cur.n);else document.getElementById("uacts").outerHTML='<p class="gd" style="color:var(--muted,#6a647a);font-weight:600">Activities for this unit are on the way.</p>'}};
 document.addEventListener("DOMContentLoaded",B.bar);
 const gearPage=()=>B.isActivity()||/^\/iv\/hon\/cce-exp\.html$/.test(location.pathname);
 const mg=()=>{if(gearPage())B.mountGear()};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mg);else mg();
