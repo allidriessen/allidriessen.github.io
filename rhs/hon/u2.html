@@ -56,7 +56,7 @@ load("/assets/units.js",function(){
       document.getElementById("msg").innerHTML="";
       try{
         var U=BVL_UNITS.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in units.js");
-        if(!BVL.released({id:"rhs/hon/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";BVL.unitHero(document.getElementById("hero"),N,"Not yet discovered");["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/hon/">Back to home</a></p>';return}
+        if(!BVL.released({id:"rhs/hon/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";BVL.unitHero(document.getElementById("hero"),N,"Coming soon",1);["lab","sim"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/hon/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/hon/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");BVL.unitHero(document.getElementById("hero"),N,title);
         var A=BVL.unitActs("hon",N,U);

@@ -113,7 +113,7 @@ a.uc:hover,a.uhero:hover{transform:translateY(-2px)}
 .utx .un2{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:600}
 .utx .ut2{display:block;font-weight:700;line-height:1.2;font-size:15px}.uhero .utx .ut2{font-size:clamp(17px,3vw,24px);line-height:1.15}
 .utx .cu{display:inline-block;background:#1f7a8c;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;margin-bottom:5px}
-.uc .ch{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.92);color:#12303a;border-radius:99px;font-size:11px;padding:2px 9px;font-weight:600}
+.uc.lk img,.uhero.lk img{filter:blur(9px);transform:scale(1.12)}.uc .ch{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.92);color:#12303a;border-radius:99px;font-size:11px;padding:2px 9px;font-weight:600}
 .ucards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .uh2{margin:34px 0 10px;font-size:clamp(20px,3vw,26px);font-weight:800}
 .uacts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -417,7 +417,7 @@ B.unitCards=(el,items00,N)=>{const seen=get("seen")||{},fresh=[];
   return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'">'+mg+'<span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 /* the big banner at the top of a unit page */
-B.unitHero=(el,N,title)=>{if(!el)return;el.innerHTML='<div class="uhero"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
+B.unitHero=(el,N,title,lock)=>{if(!el)return;el.innerHTML='<div class="uhero'+(lock?" lk":"")+'"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
 /* the class home page: the current unit as a big banner with its activities, then the other units as small cards */
 B.unitHome=(el,list,C)=>{
  const vis=x=>{if(B.preview)return true;const r=B.row("rhs/"+C+"/u"+x.n);return !(r&&r.v3&&!r.listed)};
@@ -431,8 +431,9 @@ B.unitHome=(el,list,C)=>{
  if(rest.length){h+='<h2 class="uh2">'+(cur?"Previous and Upcoming Units":"Upcoming Units")+'</h2><div class="ucards">'+rest.map(x=>{
    const open=B.released({id:idOf(x),release:x.release}),real=realRel(x),rw=B.row(idOf(x)),a=rw&&rw.rel?pdate(rw.rel):null;
    const st=real?(cur&&x.n<cur.n?"Completed":"Open"):(a?"Opens "+a.toLocaleDateString("en-US",{month:"short",day:"numeric"}):(udate(x.release)?"Opens "+udate(x.release):"Coming soon"));
-   const inner='<img src="/assets/units/card-'+x.n+'.jpg" alt=""><span class="utx"><span class="un2">Unit '+x.n+'</span><span class="ut2">'+ushort(x,title(x))+'</span></span><span class="ch">'+st+'</span>';
-   return open?'<a class="uc" href="'+urlOf(x)+'" aria-label="Unit '+x.n+': '+esc(title(x))+'">'+inner+'</a>':'<div class="uc" aria-label="Unit '+x.n+': '+esc(title(x))+', '+st+'">'+inner+'</div>'}).join("")+'</div>'}
+   const hide=!real&&!B.preview;/* a unit that has not opened: blurred art and "Coming soon" instead of its title (teacher preview still sees the real thing) */
+   const inner='<img src="/assets/units/card-'+x.n+'.jpg" alt=""><span class="utx"><span class="un2">Unit '+x.n+'</span><span class="ut2">'+(hide?"Coming soon":ushort(x,title(x)))+'</span></span><span class="ch">'+st+'</span>';
+   return open?'<a class="uc'+(hide?" lk":"")+'" href="'+urlOf(x)+'" aria-label="Unit '+x.n+': '+esc(title(x))+'">'+inner+'</a>':'<div class="uc'+(hide?" lk":"")+'" aria-label="Unit '+x.n+': '+(hide?"Coming soon":esc(title(x)))+', '+st+'">'+inner+'</div>'}).join("")+'</div>'}
  el.classList.remove("tiles");el.innerHTML=h;
  if(cur){const ac=BVL.unitActs(C,cur.n,cur);if(ac.length)B.unitCards(document.getElementById("uacts"),ac,cur.n);else document.getElementById("uacts").outerHTML='<p class="gd" style="color:var(--muted,#6a647a);font-weight:600">Activities for this unit are on the way.</p>'}};
 document.addEventListener("DOMContentLoaded",B.bar);
