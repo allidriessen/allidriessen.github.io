@@ -70,7 +70,7 @@ B.save=(k,v)=>{const u=B.user();if(!u||B.noSave)return false;const d=get("data:"
 B.pack=strip=>{const u=B.user();if(!u)return null;const us=B.users()[u.id]||{},d=get("data:"+u.id)||{};if(strip)Object.keys(d).forEach(k=>{if(k.startsWith("img:"))delete d[k]});return{v:1,id:u.id,name:u.name,h:us.h,teacher:us.teacher,period:us.period,data:d}};
 B.unpack=o=>{if(!o||o.v!==1||!o.id||!o.h)return false;const us=B.users();if(!us[o.id])us[o.id]={name:o.name,h:o.h,c:Date.now(),teacher:o.teacher,period:o.period};set("users",us);
  const cur=get("data:"+o.id)||{};Object.keys(o.data||{}).forEach(k=>{if(!cur[k]||(o.data[k].t||0)>(cur[k].t||0))cur[k]=o.data[k]});
- set("data:"+o.id,cur);set("current",{id:o.id,name:us[o.id].name});return true};
+ set("data:"+o.id,cur);set("current",{id:o.id,name:us[o.id].name});set("lastbackup",{t:Date.now()});return true};
 B.code=()=>"LB1."+btoa(unescape(encodeURIComponent(JSON.stringify(B.pack(1))))).replace(/\+/g,"-").replace(/\//g,"_");
 B.decode=c=>{try{return JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^LB1\./,"").replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}};
 B.report=()=>{const p=B.pack();if(!p)return"";return`Biology Virtual Labs: progress summary\nStudent: ${p.name}\nDate: ${new Date().toLocaleString()}\n\n`+Object.keys(p.data).filter(k=>!k.startsWith('img:')).map(k=>`• ${p.data[k].title||k}: ${p.data[k].summary||""}`).join("\n")};
@@ -309,11 +309,12 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
  const A={
   copy(){const t=B.report();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>m("Copied!","k"),()=>{ta.value=t;ta.select();m("Select and copy the text in the box.","k")})},
   print(){const w=window.open("","_blank");if(!w)return m("Allow pop-ups to print.","e");w.document.write(`<pre style="font:16px system-ui;white-space:pre-wrap">${esc(B.report())}</pre>`);w.document.close();w.print()},
-  file(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(B.pack())],{type:"application/json"}));a.download="bio-lab-progress-"+u.id.replace(/\s+/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();m("Progress file saved to your downloads.","k")},
-  code(){ta.value=B.code();ta.select();m("Resume code ready. Copy it and keep it somewhere safe.","k")},
+  file(){B.markBackup();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(B.pack())],{type:"application/json"}));a.download="bio-lab-progress-"+u.id.replace(/\s+/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();m("Progress file saved to your downloads.","k")},
+  code(){B.markBackup();ta.value=B.code();ta.select();m("Resume code ready. Copy it and keep it somewhere safe.","k")},
   load(){if(B.unpack(B.decode(ta.value)))location.reload();else m("That code could not be read.","e")},
   one(){const sel=el.querySelector("#bvleo"),id=sel?sel.value:B.pageId(),a=B.ACT[id];if(!a)return m("Choose an activity first.","e");if(confirm("Erase ALL of your saved answers and progress for "+a.name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(a.m);location.reload()}},
   reset(){if(confirm("Erase ALL saved work for "+u.name+" on this device, in EVERY activity? This cannot be undone.")){try{localStorage.removeItem(P+"data:"+u.id)}catch(e){}location.reload()}}};
+ B.saveInfo(el);
  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=A[b.dataset.a]);
  $(el,"input[type=file]").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}if(B.unpack(o))location.reload();else m("That file could not be read.","e")};r.readAsText(f)}};
 /* ---- reveal tiles ---- */
@@ -446,4 +447,32 @@ B.fixBack=()=>{try{const path=location.pathname,SS=window.sessionStorage;
  if(/^\/rhs\//.test(path)){SS.setItem("bvl:from","rhs");return}
  }catch(e){}};
 B.fixBack();
+/* ---- save safety (Dec 2026): in-app browser notice, backup reminder, persistent-storage request.
+   Student work only lives in this browser, so these help students keep it. Display and reminders only; saved data is never changed. ---- */
+B.browserKind=()=>{const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ if(/Schoology|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(ua))return"app";
+ if(ios&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua))return"app";
+ return"browser"};
+B.markBackup=()=>{set("lastbackup",{t:Date.now()})};
+B.lastSave=()=>{const u=B.user();if(!u)return 0;const d=get("data:"+u.id)||{};let t=0;Object.keys(d).forEach(k=>{if(d[k]&&d[k].t>t)t=d[k].t});return t};
+B.ago=t=>{if(!t)return"never";const m=Math.round((Date.now()-t)/60000);if(m<2)return"just now";if(m<60)return m+" minutes ago";const h=Math.round(m/60);if(h<48)return h+" hour"+(h>1?"s":"")+" ago";const d=Math.round(h/24);return d+" days ago"};
+B.saveInfo=el=>{const lb=get("lastbackup"),d=document.createElement("p");d.className="bvl-s";d.innerHTML="<b>Last backup:</b> "+(lb?B.ago(lb.t):"never. Tap <b>Get resume code</b> or <b>Save progress file</b> below.")+' <a href="'+ROOT+'storagecheck.html">Check that saving works on this device</a>';el.querySelector(".bvl-box")&&el.querySelector(".bvl-box").appendChild(d)};
+B.persist=()=>{try{if(B.user()&&navigator.storage&&navigator.storage.persist){const p=get("persisted");if(p&&p.r)return;navigator.storage.persist().then(r=>set("persisted",{r:!!r,t:Date.now()})).catch(()=>{})}}catch(e){}};
+B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.classList.contains("emb"))return;
+ const SS=sessionStorage;
+ if(B.browserKind()==="app"&&!SS.getItem("bvl:appnote")&&/^\/(rhs|iv|me|eco|evo)\//.test(location.pathname)){const d=document.createElement("div");d.id="bvlapp";d.setAttribute("role","note");
+  d.style.cssText="position:relative;z-index:60;background:#fff3cd;color:#3a2e00;border-bottom:3px solid #e0a526;padding:10px 14px;font:14px/1.4 'Open Sans',system-ui,sans-serif";
+  d.innerHTML="<b>⚠️ This page looks like it is open inside another app (like Schoology).</b> Work saved here may not be there when you open the site in Safari. For the best results, open this page in <b>Safari</b> (or Chrome) and always use the same one. <span style='display:block;margin-top:4px'>Tap the <b>Safari / compass</b> or <b>share</b> icon, or the <b>⋯</b> menu, then choose <b>Open in Safari</b>.</span> <button type='button' id='bvlcp' style='margin-top:6px;font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #b8860b;background:#fff;padding:6px 12px;cursor:pointer'>Copy page link</button> <button type='button' id='bvlx' style='margin:6px 0 0 6px;font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #b8860b;background:#fff;padding:6px 12px;cursor:pointer'>Got it</button>";
+  document.body.insertBefore(d,document.body.firstChild);
+  d.querySelector("#bvlx").onclick=()=>{SS.setItem("bvl:appnote","1");d.remove()};
+  d.querySelector("#bvlcp").onclick=e=>{const b=e.target,u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent="Copied!"},()=>{b.textContent=u})}}
+ if(B.isActivity()&&B.user()){const lb=get("lastbackup"),sn=get("remsnooze"),ls=B.lastSave(),now=Date.now();
+  if(ls&&(!lb||now-lb.t>3*864e5)&&(!sn||now>sn.t)){setTimeout(()=>{if(document.getElementById("bvlrem"))return;const t=document.createElement("div");t.id="bvlrem";t.setAttribute("role","note");
+   t.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;max-width:min(520px,94vw);background:#241a38;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 'Open Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+   t.innerHTML="💾 <b>Back up your work.</b> Your answers live on this device only. Get a resume code in the <b>Save my progress</b> box at the bottom of the page. <div style='margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'><button type='button' id='bvlro' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:0;background:#8fe0b0;color:#10301c;padding:7px 12px;cursor:pointer'>Take me there</button><button type='button' id='bvlrx' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #8f86a8;background:none;color:#fff;padding:5px 12px;cursor:pointer'>Remind me tomorrow</button></div>";
+   document.body.appendChild(t);
+   t.querySelector("#bvlrx").onclick=()=>{set("remsnooze",{t:Date.now()+864e5});t.remove()};
+   t.querySelector("#bvlro").onclick=()=>{const f=document.getElementById("bvlfsave");if(f){f.open=true;f.scrollIntoView({behavior:"smooth",block:"start"})}t.remove()}},4000)}}
+ B.persist()}catch(e){}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>B.safetyUI());else setTimeout(()=>B.safetyUI(),0);
 })();

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check that saving works · Exploratory Biology</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<style>
+:root{--bg:#f1f4fc;--card:#fff;--ink:#1c2140;--mut:#4a527a;--line:#d6dcee;--acc:#3a56a8;--ok:#1e8a4c;--warn:#b26a00;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#14172b;--card:#1d2140;--ink:#eef0fb;--mut:#aab2d8;--line:#363c66;--acc:#8fa6ff;--ok:#5fd08a;--warn:#f0b050;--bad:#ff8a7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Open Sans",system-ui,-apple-system,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:70px 14px 50px}h1{font-size:clamp(22px,5vw,30px);margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.ic{font-size:22px;width:30px;text-align:center}.row b{display:block}.row span.d{color:var(--mut);font-size:14px}
+.ok b{color:var(--ok)}.warn b{color:var(--warn)}.bad b{color:var(--bad)}
+button{font:700 15px inherit;font-family:inherit;border-radius:10px;border:2px solid var(--acc);background:var(--acc);color:#fff;padding:10px 14px;cursor:pointer;min-height:44px}
+@media (prefers-color-scheme:dark){button{color:#101328}}
+button.o{background:none;color:var(--acc)}h2{font-size:18px;margin:0 0 4px}ol{padding-left:22px;margin:6px 0}a{color:var(--acc)}
+</style></head><body><div class="wrap">
+<h1>Check that saving works</h1>
+<p class="sub">Your work is saved <b>on this device, in this browser</b>. This page checks that saving is working here.</p>
+<div class="card" id="res"></div>
+<div class="card"><h2>Test your saving</h2>
+<p style="margin:4px 0 8px">Tap the button to leave a test note in this browser. Later, come back to this page <b>in the same browser</b>. If the note is still here, your work is safe.</p>
+<button id="tn" type="button">Save a test note</button> <button id="tr" type="button" class="o">Remove the test note</button>
+<p id="tnm" style="margin:8px 0 0"></p></div>
+<div class="card"><h2>Does Schoology and Safari share your work?</h2>
+<ol><li>Open this page <b>inside Schoology</b> and tap <b>Save a test note</b>.</li><li>Now open this page in <b>Safari</b> (or Chrome).</li><li>If it says "No test note yet" in Safari, then Schoology and Safari do <b>not</b> share saved work. Pick one, and always use it.</li></ol>
+<p class="sub" style="margin:4px 0 0">Best choice: always open the site in <b>Safari</b> (or Chrome) from its own address, and avoid opening activity links inside Schoology.</p></div>
+<div class="card"><h2>Keep a backup</h2><p style="margin:4px 0">Every activity has a <b>Save my progress / get a resume code</b> box at the bottom. You can also use <a href="/my-work.html">My work</a>. Do this after each part, and keep the code or file in your email or Google Drive.</p></div>
+</div>
+<script src="/assets/bvl.js"></script>
+<script>
+(function(){var B=window.BVL,$=function(i){return document.getElementById(i)};
+function g(k){try{return JSON.parse(localStorage.getItem("bvl:"+k))}catch(e){return null}}
+function ago(t){return B&&B.ago?B.ago(t):new Date(t).toLocaleString()}
+function render(){var R=[];function add(l,t,d){R.push('<div class="row '+l+'"><span class="ic">'+(l=="ok"?"✅":l=="warn"?"⚠️":"❌")+'</span><div><b>'+t+'</b><span class="d">'+d+'</span></div></div>')}
+ var works=false;try{localStorage.setItem("bvl:probe","1");works=localStorage.getItem("bvl:probe")=="1";localStorage.removeItem("bvl:probe")}catch(e){}
+ works?add("ok","Saving works in this browser","This browser lets the site save your work."):add("bad","Saving is blocked","This browser will not let the site save your work. Turn off Private Browsing, or try a different browser.");
+ var kind=B&&B.browserKind?B.browserKind():"browser";
+ kind=="app"?add("warn","This looks like an app, not a browser","Work saved here may not appear in Safari. Open this page in Safari or Chrome and always use the same one."):add("ok","Regular browser","This looks like Safari, Chrome or another browser. (If you opened this from a link inside Schoology, do the test below to be sure.)");
+ var h=location.hostname;h=="exploratorybiology.com"&&location.protocol=="https:"?add("ok","Correct address","You are on exploratorybiology.com."):add("warn","Different address","You are on "+location.origin+". Saved work does not carry over between different web addresses. Use https://exploratorybiology.com.");
+ var u=g("current");u?add("ok","Signed in as "+(u.name||"student"),"Your work is saved under this name."):add("warn","Not signed in","Sign in on the <a href='/rhs/'>home page</a> so your work is saved.");
+ if(u){var d=g("data:"+u.id)||{},n=Object.keys(d).filter(function(k){return k.indexOf("img:")!=0}).length,t=0;Object.keys(d).forEach(function(k){if(d[k]&&d[k].t>t)t=d[k].t});
+  n?add("ok",n+" saved item"+(n>1?"s":"")+" on this device","Last saved: "+ago(t)+"."):add("warn","No saved work on this device yet","If you expected to see work here, you may have used a different browser or device before.")}
+ var lb=g("lastbackup");lb?add("ok","Last backup: "+ago(lb.t),"Keep making backups after each part."):add("warn","No backup yet","Open the Save my progress box in an activity and tap Get resume code or Save progress file.");
+ var pr=g("persisted");if(navigator.storage&&navigator.storage.persist){pr&&pr.r?add("ok","Browser agreed to keep your saved work","Even so, make a backup.") :add("warn","Browser has not promised to keep your saved work","Browsers can clear saved data (for example after about a week of not using a site, or if you clear history and website data). A backup keeps you safe.")}else add("warn","Browser cannot promise to keep your saved work","Make a backup after each part.");
+ $("res").innerHTML=R.join("");
+ var tn=g("testnote");$("tnm").innerHTML=tn?"✅ Test note saved <b>"+ago(tn.t)+"</b> ("+new Date(tn.t).toLocaleString()+").":"No test note yet in this browser."}
+$("tn").onclick=function(){try{localStorage.setItem("bvl:testnote",JSON.stringify({t:Date.now()}))}catch(e){}render()};
+$("tr").onclick=function(){try{localStorage.removeItem("bvl:testnote")}catch(e){}render()};
+if(B&&B.persist)B.persist();setTimeout(render,300);render();
+})();
+</script></body></html>
