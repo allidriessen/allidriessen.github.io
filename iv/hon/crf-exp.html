@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Gets Cancer, and Why? – Cancer Risk Factors</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<style>
+:root{--bg:#f1f4fc;--card:#fff;--ink:#1c2140;--mut:#4a527a;--line:#d6dcee;--acc:#3a56a8;--teal:#1f7a8c;--soft:#eef2fb;--bio:#2f8f83;--chem:#c0762b;--phys:#7048e8;--A:#e8590c;--B:#7048e8}
+@media (prefers-color-scheme:dark){:root{--bg:#14172b;--card:#1d2140;--ink:#eef0fb;--mut:#aab2d8;--line:#363c66;--acc:#8fa6ff;--teal:#5fc3d6;--soft:#252a50;--bio:#4fc0b0;--chem:#e69a52;--phys:#a48bff;--A:#ff8a4c;--B:#a48bff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Open Sans",system-ui,-apple-system,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:4px 0 2px;font-size:clamp(19px,4.6vw,26px);line-height:1.2}
+h2{font-size:clamp(17px,3.8vw,20px);margin:0 0 2px}h3{font-size:16px;margin:14px 0 4px}
+.sub{margin:0 0 8px;color:var(--mut);font-size:14px}
+.ref{background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:7px 12px;font-size:13.5px;color:var(--mut);margin:6px 0 4px}
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 0;margin:0}
+.tab{flex:1;font:800 14px inherit;font-family:inherit;padding:10px 4px;border-radius:12px 12px 0 0;border:2px solid var(--line);border-bottom:0;background:var(--card);color:var(--mut);cursor:pointer;min-height:46px;line-height:1.15}
+.tab small{display:block;font-weight:600;font-size:11.5px;opacity:.85}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.tab.on{color:#101328}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:0 0 14px 14px;padding:12px;min-height:300px}
+.part{display:none}.part.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.hook{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:2px 0 6px}
+.hook b.big{font-size:clamp(20px,5vw,26px);color:var(--teal);display:block;line-height:1.2}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.lg,.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 14px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.lg i{width:22px;height:4px;border-radius:2px;display:block}.lg.on,.pill.on{border-color:var(--acc);background:var(--soft);color:var(--ink)}
+.pill.on{background:var(--acc);color:#fff}@media (prefers-color-scheme:dark){.pill.on{color:#101328}}
+.cv{position:relative;touch-action:pan-y}svg{width:100%;height:auto;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;min-width:140px;max-width:240px;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{display:block;font-size:14px}.tip .big{font-size:18px;font-weight:700}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}.src{font-size:12.5px;color:var(--mut);margin-top:8px}.src a{color:var(--acc)}
+svg text{fill:var(--mut);font-size:12px}.ax{stroke:var(--line)}.zero{stroke:var(--mut);stroke-width:1.2}
+.ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:opacity .1s}.dim{opacity:.18}.hl{stroke-width:5}
+.bl{fill:var(--ink)!important;font-size:13px}.bv{font-size:13px;font-weight:700;fill:var(--ink)!important}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0;min-height:36px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-top:1px solid var(--line);padding:6px;text-align:center}th{font-size:12.5px;color:var(--mut)}td:first-child,th:first-child{text-align:left}
+.q{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}.q ul{margin:4px 0 0;padding-left:20px}
+.go{display:block;width:100%;text-align:center;font:800 15px inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;margin-top:14px;cursor:pointer;min-height:46px}
+@media (prefers-color-scheme:dark){.go{color:#101328}}
+/* carcinogens */
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.cat{border-radius:12px;padding:8px 10px;border:2px solid;font-size:13.5px}.cat b{display:block;font-size:15px}
+.c-bio{border-color:var(--bio)}.c-bio b{color:var(--bio)}.c-chem{border-color:var(--chem)}.c-chem b{color:var(--chem)}.c-phys{border-color:var(--phys)}.c-phys b{color:var(--phys)}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.cc{border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cc>button{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.cc .ic{font-size:26px;width:36px;text-align:center}.cc .tt{flex:1;font-weight:800;font-size:15px;line-height:1.2}.cc .tt small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}
+.chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;color:#fff;white-space:nowrap}
+.k-bio{background:var(--bio)}.k-chem{background:var(--chem)}.k-phys{background:var(--phys)}
+@media (prefers-color-scheme:dark){.chip{color:#101328}}
+.chip.hid{background:var(--line);color:var(--mut)}
+.cc .bd{display:none;padding:0 12px 12px;font-size:14px}.cc.open .bd{display:block}
+.cc .bd ul{margin:4px 0 0;padding-left:20px}.cc .bd h4{margin:8px 0 2px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.lower{background:var(--soft);border-radius:10px;padding:6px 10px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.box{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.box h3{margin:0 0 4px}.box ul{margin:4px 0 0;padding-left:20px}
+.fiber{border:2px solid var(--bio);border-radius:14px;padding:12px;background:var(--card)}
+.fm{height:26px;background:var(--line);border-radius:13px;overflow:hidden;position:relative;margin:8px 0}.fm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7bc77b,#2f8f83);transition:width .25s}
+.fm span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#102a2a;mix-blend-mode:normal}
+.foods{display:flex;flex-wrap:wrap;gap:6px}.food{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font:600 13.5px inherit;font-family:inherit;cursor:pointer;min-height:42px;text-align:left}
+.food b{color:var(--bio)}.food em{display:inline-block;background:var(--bio);color:#fff;border-radius:99px;font-style:normal;font-size:11.5px;padding:0 7px;margin-left:4px}
+.food:active{transform:scale(.97)}
+/* part 3 */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.map{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:8px 0}
+.t{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.05;font-weight:800;position:relative;border:2px solid transparent}
+.t span{font-weight:600;font-size:.72em;opacity:.95}.t.na{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,var(--card) 4px,var(--card) 8px)!important;color:var(--mut)!important}
+.t.sa{border-color:var(--A);box-shadow:0 0 0 2px var(--A)}.t.sb{border-color:var(--B);box-shadow:0 0 0 2px var(--B)}
+.t i{position:absolute;top:-6px;right:-5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:99px;padding:0 5px;line-height:15px}.t.sa i{background:var(--A)}.t.sb i{background:var(--B)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}.scale div{flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,#e4f3f0,#7cc4bb,#1f7a8c,#0b3d4f)}
+.slot{display:flex;gap:8px;margin:6px 0}.slot button{flex:1;border:3px solid;border-radius:12px;background:var(--card);color:var(--ink);font:800 14px inherit;font-family:inherit;padding:8px;cursor:pointer;min-height:48px}
+.slot .a{border-color:var(--A)}.slot .b{border-color:var(--B)}.slot .act{background:var(--soft);outline:3px solid var(--acc);outline-offset:1px}
+.slot small{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
+select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;max-width:100%}
+.cmp td.v{font-weight:800}.cmp td.a{color:var(--A)}.cmp td.b{color:var(--B)}.cmp small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.mini{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}.mini i{display:block;height:100%}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0}.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12.5px;min-width:0;overflow:hidden}
+.stlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.stlg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.cn{font-size:12.5px}
+@media (max-height:560px){.tabs{position:static}}
+</style></head><body><div class="wrap">
+<h1>Who gets cancer, and why?</h1>
+<p class="sub">What influences my risk of developing cancer? Explore the data, the causes, and what we can do about it.</p>
+<div class="ref"><b>Reference only.</b> Nothing here is saved or graded. Answer the questions on your worksheet in Notability.</div>
+<div class="tabs" role="tablist">
+ <button class="tab on" id="tb1" type="button" role="tab">Part 1<small>Trends</small></button>
+ <button class="tab" id="tb2" type="button" role="tab">Part 2<small>Causes and prevention</small></button>
+ <button class="tab" id="tb3" type="button" role="tab">Part 3<small>Screening and survival</small></button>
+</div>
+<div class="panel">
+
+<!-- ================= PART 1 ================= -->
+<section class="part on" id="p1">
+<div class="hook"><b class="big">Cancer is being diagnosed in younger people more often than it used to be.</b>
+<span class="sub" style="margin:4px 0 0;display:block">Why? And what can I do about it? The graphs below show what the data say. Touch or hover over a line or bar to explore it.</span></div>
+
+<div class="card" id="c1"><h2>Younger adults: the rate has climbed</h2>
+<p class="sub">Cumulative percent change in the cancer rate since 1975, by age group (all cancers combined)</p>
+<div class="leg" id="leg1"></div><div class="cv" id="cv1"></div>
+<div class="q"><b>Look closely:</b><ul><li>Which age group has risen the most since 1975? Which has changed the least?</li><li>Did every line rise at a steady rate, or did some speed up, slow down, or drop?</li></ul></div>
+<details><summary>How was this drawn?</summary><p class="note">These lines come from the trend lines that the National Cancer Institute fits to yearly rates (called Joinpoint segments), not from the yearly rates themselves, so they are smooth. The 2020 pandemic dip is not shown because NCI left 2020 out of its fit.</p></details>
+<details><summary>Data table (every 5 years)</summary><div class="tw" id="t1"></div></details>
+<p class="src">Source: National Cancer Institute, SEER*Explorer, All Cancer Sites Combined, SEER 8 registries, age-adjusted incidence per 100,000, both sexes, all races, 1975–2023 (trend segments).</p></div>
+
+<div class="card" id="c3"><h2>Which cancers are rising in people under 50?</h2>
+<p class="sub">Annual percent change, 2010–2019, in early-onset cancers (diagnosed under age 50), by type</p>
+<div class="cv" id="cv3"></div>
+<div class="q"><b>Look closely:</b><ul><li>Which groups are rising? Which are falling?</li><li>Why might respiratory cancers be falling so fast? (Think about Part 2.)</li><li>Gastrointestinal cancers include colorectal cancer. Keep that in mind for Part 3.</li></ul></div>
+<p class="src">Source: values reported by Business Insider (Mar 2024) from "Patterns in Cancer Incidence Among People Younger Than 50 Years in the US, 2010–2019" (US data).</p></div>
+
+<div class="card" id="c4"><h2>Age is a risk factor too</h2>
+<p class="sub">New cases per 100,000 people in each age group, United States, 2023</p>
+<div class="seg" id="ageSeg"></div><div class="cv" id="cv4"></div>
+<div class="q"><b>Look closely:</b><ul><li>At what age does the rate start to climb steeply?</li><li>Why might older people have higher rates? (Think about how many cell divisions have happened, and how long a person has been exposed.)</li><li>Compare colorectal and breast cancer. Which one starts earlier in life?</li></ul></div>
+<p class="src">Source: CDC and NCI, U.S. Cancer Statistics Data Visualizations Tool (released June 2026). Rates are age-specific, per 100,000 people.</p></div>
+
+<button class="go" type="button" data-go="2">Next: What causes cancer, and how can I lower my risk? →</button>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="part" id="p2">
+<div class="hook"><b class="big">Cancer starts when DNA is damaged. Some of that damage we can avoid.</b>
+<span class="sub" style="margin:4px 0 0;display:block">A <b>carcinogen</b> is anything (a substance, a living organism, or a form of energy) that can cause cancer or raise the chance of getting it.</span></div>
+
+<div class="card"><h2>What is a carcinogen?</h2>
+<p style="margin:6px 0">More than 100 agents are known to cause cancer in humans. Two groups review the evidence: the <b>National Toxicology Program (NTP)</b> in the US and the <b>International Agency for Research on Cancer (IARC)</b>, part of the World Health Organization. Scientists find carcinogens by combining <b>lab tests</b> with <b>epidemiology</b>, which is studying patterns of disease in large groups of people.</p>
+<h3>Three categories</h3>
+<div class="cats">
+<div class="cat c-bio"><b>Biological</b>Living things, or conditions of the body, that raise risk. Example: viruses.</div>
+<div class="cat c-chem"><b>Chemical</b>Substances that damage DNA or the cell's controls. Example: chemicals in tobacco smoke.</div>
+<div class="cat c-phys"><b>Physical</b>Forms of energy or particles that damage DNA. Example: ultraviolet (UV) light.</div></div>
+<p class="note">Some risk factors can be classified more than one way. Scientists do not always agree on one label.</p></div>
+
+<div class="card"><h2>Eight common carcinogens</h2>
+<p class="sub">Tap a card to open it. Use the switch to hide the category first and test yourself.</p>
+<div class="seg"><button class="pill" id="hideCat" type="button">Test yourself: hide the categories</button></div>
+<div class="grid" id="cards"></div>
+<p class="note">This is a starter list, not every risk factor. Risk depends on how much, how long, and the person's genes. Exposure to a carcinogen does not mean a person will get cancer.</p></div>
+
+<div class="fiber" id="fiber"><h2>Fiber: a delicious way to lower your risk 🌈</h2>
+<p style="margin:6px 0">Colorectal cancer is rising in younger adults, and one of the best-supported protective habits is also one of the tastiest: <b>eat more fiber</b>. Plant foods such as beans, whole grains, fruits, vegetables, nuts and seeds are linked to a lower risk of colorectal cancer. Fiber also feeds the helpful bacteria in your gut. And most teens eat less fiber than they need, so there is lots of room to improve!</p>
+<p class="sub" style="margin:2px 0">Build a day of eating. Tap foods to add them (tap the badge count to take one away). Goal: about <b>30 grams</b> a day.</p>
+<div class="fm" role="img" aria-label="Fiber meter"><i id="fmI"></i><span id="fmT">0 g of 30 g</span></div>
+<div class="foods" id="foods"></div>
+<div class="seg"><button class="pill" id="fmR" type="button">Start over</button></div>
+<p class="note" id="fmMsg">Fiber grams are approximate (typical servings, USDA values). Increase fiber slowly and drink water, and your stomach will thank you.</p>
+<details><summary>Easy fiber swaps</summary><ul><li>Whole-grain bread, pasta or rice instead of white</li><li>Whole fruit instead of juice (keep the skin on when you can)</li><li>Beans or lentils in tacos, soups and salads</li><li>Popcorn, nuts or fruit as a snack instead of chips</li><li>Fewer processed meats (bacon, hot dogs, deli meats). They are classified as carcinogens, so swap in beans, eggs, fish or poultry some of the time.</li></ul></details></div>
+
+<div class="card"><h2>Lifestyle choices vs. screening</h2>
+<p class="sub">Two different ways to protect yourself. They work together, and neither replaces the other.</p>
+<div class="two">
+<div class="box"><h3>🛡️ Lifestyle choices</h3><b>Lower the chance that cancer starts.</b><ul><li>Eat lots of vegetables, fruit, whole grains and beans</li><li>Stay active and keep a healthy weight</li><li>Avoid tobacco, limit alcohol</li><li>Use shade, clothing and sunscreen; skip tanning beds</li><li>Get vaccines (HPV, hepatitis B)</li><li>Practice abstinence or protected sex</li></ul></div>
+<div class="box"><h3>🔍 Screening</h3><b>Find cancer early, when it is small and easier to treat.</b><ul><li>Tests for people with <i>no symptoms yet</i></li><li>Some find and remove growths <i>before</i> they become cancer (colonoscopy polyps, cervical changes)</li><li>Schedule depends on age, sex and family history</li></ul></div></div>
+<h3>Recommended screening: examples for average-risk adults</h3>
+<div class="tw"><table><tr><th>Cancer</th><th>Test</th><th>Who</th></tr>
+<tr><td>Colorectal</td><td>Stool test or colonoscopy</td><td>Ages 45–75</td></tr>
+<tr><td>Breast</td><td>Mammogram, every 2 years</td><td>Women ages 40–74</td></tr>
+<tr><td>Cervical</td><td>Pap and/or HPV test</td><td>Ages 21–65</td></tr>
+<tr><td>Lung</td><td>Low-dose CT scan</td><td>Ages 50–80 with a heavy smoking history</td></tr></table></div>
+<p class="note">Based on US Preventive Services Task Force recommendations. Family history and symptoms can change the schedule, so people should talk with a doctor. Always see a doctor about symptoms, no matter your age.</p></div>
+
+<button class="go" type="button" data-go="3">Next: Does screening make a difference? Compare states →</button>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="part" id="p3">
+<div class="hook"><b class="big">Cancer risk is not the same everywhere. Why?</b>
+<span class="sub" style="margin:4px 0 0;display:block">Each tile is a state. Pick a cancer and a measure, tap states to compare them, and look for patterns. Then ask: <i>what could explain it?</i></span></div>
+
+<div class="card"><h2>Map of the states</h2>
+<div class="seg" id="cSeg"></div><div class="seg" id="mSeg"></div>
+<p class="sub" id="mDesc" style="margin:2px 0"></p>
+<div class="map" id="map"></div>
+<div class="scale"><span id="sLo"></span><div></div><span id="sHi"></span></div>
+<p class="note" id="mNote"></p></div>
+
+<div class="card"><h2>Compare two states</h2>
+<p class="sub">Tap a box below to choose which state you are replacing, then tap a tile on the map.</p>
+<div class="slot"><button class="a act" id="sA" type="button"></button><button class="b" id="sB" type="button"></button></div>
+<div class="tw"><table class="cmp" id="cmp"></table></div>
+<p class="note">Rank 1 = the highest value among states with data. A higher value is not always "better": more screening is good, but a higher incidence or death rate is not.</p></div>
+
+<div class="card"><h2>Look for a relationship</h2>
+<p class="sub">Each dot is a state. Tap a dot to see it.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px"><label>x: <select id="xs"></select></label><label>y: <select id="ys"></select></label></div>
+<div class="cv" id="cv5"></div>
+<p class="note" id="rTxt"></p>
+<div class="q"><b>Think about it:</b><ul><li>If two things move together, does one <i>cause</i> the other? What else could differ between states? (age of the population, income, health insurance, access to doctors, rural or urban, smoking, diet, race and ethnicity, culture…)</li></ul></div></div>
+
+<div class="card" id="stageCard"><h2>When is colorectal cancer found?</h2>
+<p class="sub">Stage at diagnosis, all new cases in the United States, 2019–2023</p>
+<div class="stack" id="stack"></div><div class="stlg" id="stlg"></div>
+<div class="q"><b>Think about it:</b> <i>Localized</i> means the cancer has not spread beyond where it started. How might more screening change these percentages? How might that change survival?</div></div>
+
+<p class="src">Source: U.S. Cancer Statistics Working Group. U.S. Cancer Statistics Data Visualizations Tool. CDC and NCI, released June 2026. <a href="https://gis.cdc.gov/Cancer/USCS/#/" target="_blank" rel="noopener">gis.cdc.gov/Cancer/USCS</a>. Incidence is 2023, deaths are 2024, screening is from the 2024 BRFSS survey (age-adjusted). Rates are per 100,000 and age-adjusted. 5-year relative survival compares survival of people with the cancer to the general population. Puerto Rico is not shown on the map. "No data" means the state's data were not presented.</p>
+</section>
+</div></div>
+
+<script>
+var ST={"crc":{"scr":{"NM":58.2,"WY":58.5,"NV":59.8,"AK":61.8,"CA":63.2,"AZ":63.4,"MS":63.5,"SD":63.6,"MT":63.8,"TX":63.9,"OK":64.2,"FL":64.6,"IL":64.8,"WV":65.5,"AR":65.6,"ID":65.9,"MO":66.3,"AL":66.9,"HI":66.9,"GA":67.2,"ND":67.5,"IN":67.6,"UT":67.6,"KS":67.7,"NE":68.0,"IA":68.1,"KY":68.2,"VA":68.2,"PA":68.3,"WA":68.5,"OR":68.8,"CO":68.9,"NJ":69.0,"NC":69.3,"SC":69.5,"MN":69.9,"OH":70.1,"NY":70.4,"DE":70.9,"LA":71.3,"VT":71.5,"DC":71.7,"MI":71.7,"MD":72.0,"ME":72.4,"WI":72.4,"NH":73.5,"MA":75.0,"CT":75.7,"RI":77.6},"inc":{"WY":28.9,"CO":29.0,"AZ":31.1,"OR":32.2,"DC":32.5,"UT":32.8,"MA":32.9,"RI":32.9,"VA":33.4,"VT":33.9,"ID":34.1,"MD":34.1,"DE":34.3,"NM":34.5,"MI":34.7,"CT":34.7,"SC":35.5,"NV":35.8,"WA":36.1,"NC":36.1,"FL":36.4,"WI":36.4,"NE":36.5,"CA":36.6,"MT":37.5,"NH":38.5,"NY":38.6,"PA":38.7,"OH":38.8,"ME":39.2,"IN":39.6,"MN":39.7,"TN":39.8,"TX":40.3,"KS":40.4,"GA":40.6,"IA":40.7,"IL":41.0,"ND":41.0,"MO":41.3,"AR":41.3,"NJ":41.4,"HI":41.4,"AL":41.6,"SD":44.6,"OK":44.7,"KY":47.0,"WV":47.2,"MS":47.2,"LA":48.1,"AK":48.1},"mort":{"RI":9.9,"CT":10.0,"MA":10.1,"NY":10.5,"UT":10.6,"CO":10.7,"NJ":10.8,"HI":10.8,"NH":11.3,"ME":11.5,"WA":11.5,"FL":11.5,"MN":11.6,"WI":11.7,"VT":11.8,"ND":11.9,"CA":11.9,"MT":12.1,"MD":12.1,"ID":12.1,"DC":12.2,"AZ":12.2,"MI":12.4,"VA":12.4,"OR":12.4,"DE":12.4,"WY":12.5,"SC":12.5,"IL":12.6,"PA":12.9,"NC":13.0,"NM":13.2,"KS":13.4,"IA":13.4,"OH":13.7,"NV":13.9,"TX":13.9,"GA":13.9,"NE":14.1,"LA":14.2,"AL":14.2,"IN":14.5,"TN":14.8,"MO":15.0,"KY":15.0,"AR":15.6,"SD":16.1,"AK":16.2,"WV":16.3,"MS":17.0,"OK":17.4},"surv":{"MA":69.0,"MN":68.2,"WI":67.6,"NH":67.4,"WA":67.3,"UT":67.2,"MT":67.1,"ME":66.3,"CA":66.3,"ND":66.1,"MI":66.0,"PA":65.8,"OH":65.7,"IL":65.6,"DE":65.4,"RI":65.4,"MO":65.3,"NY":65.1,"NJ":65.0,"CO":64.9,"LA":64.9,"AK":64.8,"KY":64.3,"NC":64.3,"MD":64.3,"VT":64.1,"IN":64.0,"SC":63.8,"ID":63.5,"TN":63.4,"TX":63.1,"DC":63.1,"GA":62.3,"WV":62.1,"OK":62.1,"FL":62.1,"AL":61.9,"MS":60.2,"AZ":60.1,"NV":58.9},"loc":{"CT":39.3,"LA":38.0,"VT":37.9,"MA":37.9,"HI":37.5,"MN":37.0,"DC":36.6,"IA":36.2,"ND":35.8,"ME":35.7,"CA":35.4,"KY":35.2,"AL":35.2,"NH":35.0,"NJ":34.5,"NY":34.4,"UT":34.3,"WI":34.2,"GA":34.2,"IL":34.1,"MI":33.6,"NV":33.6,"VA":33.0,"WV":33.0,"ID":33.0,"AK":32.8,"MT":32.2,"NE":32.2,"OH":32.2,"OR":32.0,"IN":31.8,"KS":31.8,"WY":31.7,"MD":31.6,"CO":31.3,"MO":31.3,"OK":31.2,"NC":31.1,"RI":30.9,"TX":30.9,"PA":30.8,"WA":30.6,"AR":30.4,"DE":30.2,"AZ":29.7,"SC":29.6,"FL":28.7,"TN":28.7,"NM":25.6}},"brc":{"scr":{"WY":69.1,"MT":72.5,"SD":72.9,"ID":73.0,"UT":74.2,"OK":74.2,"AR":74.3,"AK":74.5,"NM":75.6,"OH":75.8,"TX":76.1,"WA":76.3,"KY":76.3,"OR":76.4,"AZ":76.4,"NV":76.5,"IN":76.8,"KS":76.9,"CA":77.4,"MS":77.5,"WV":77.7,"VA":77.7,"ND":77.8,"AL":77.9,"CO":77.9,"NE":78.0,"GA":78.6,"MO":79.4,"IL":79.4,"DC":79.4,"NJ":79.7,"SC":80.0,"IA":80.0,"FL":80.1,"VT":81.0,"PA":81.2,"NY":81.3,"LA":81.3,"MI":81.6,"NC":81.7,"ME":81.9,"DE":82.0,"WI":82.3,"MD":82.3,"HI":82.9,"MN":83.1,"NH":83.5,"CT":85.9,"RI":86.5,"MA":86.5},"inc":{"NV":114.2,"AZ":114.6,"NM":120.9,"WY":123.2,"AR":126.2,"KS":126.6,"IN":126.7,"MS":126.7,"FL":127.2,"MT":128.0,"OR":128.5,"TX":129.2,"WV":130.0,"CA":131.9,"KY":132.4,"AL":132.5,"TN":132.8,"UT":133.9,"ID":134.7,"VA":135.3,"ND":135.4,"CO":135.7,"PA":136.0,"SD":136.1,"OK":136.4,"GA":136.6,"LA":136.6,"NE":137.7,"OH":138.1,"ME":138.5,"SC":138.5,"MI":138.7,"NY":140.2,"VT":140.7,"WI":141.0,"IL":142.1,"NC":142.5,"MD":142.7,"MO":143.4,"WA":143.7,"NJ":143.9,"HI":144.6,"MA":144.8,"IA":146.5,"CT":146.6,"NH":147.2,"DC":148.6,"MN":149.8,"AK":150.4,"RI":152.9,"DE":153.9},"mort":{"RI":14.5,"ND":15.1,"MA":15.2,"VT":15.6,"HI":15.6,"NY":15.7,"SD":15.9,"CT":16.7,"WI":16.8,"IA":16.9,"MN":16.9,"AZ":17.0,"ME":17.4,"AK":17.4,"CO":18.0,"NH":18.1,"UT":18.1,"IL":18.2,"FL":18.2,"CA":18.5,"WA":18.5,"NJ":18.6,"PA":18.7,"WY":18.7,"TX":18.8,"IN":19.3,"MO":19.4,"MI":19.5,"MD":19.5,"AR":19.6,"KS":19.7,"NE":19.7,"NC":19.7,"MT":19.7,"LA":19.8,"OH":20.0,"VA":20.0,"OR":20.0,"KY":20.1,"NM":20.2,"ID":20.3,"NV":20.3,"SC":20.4,"TN":20.4,"DE":20.9,"GA":21.0,"AL":21.2,"WV":22.3,"MS":22.4,"OK":22.4,"DC":24.3},"surv":{"RI":96.3,"MA":95.1,"ND":94.9,"ME":94.6,"NH":94.1,"WA":94.1,"MN":94.0,"VT":93.7,"WI":93.7,"CO":93.7,"MT":93.2,"NC":92.7,"MI":92.6,"ID":92.5,"OH":92.4,"PA":92.2,"NY":92.1,"CA":92.0,"MO":92.0,"MD":91.8,"NJ":91.8,"AK":91.7,"DE":91.5,"TN":91.5,"UT":91.4,"IL":91.4,"IN":91.4,"OK":91.3,"AZ":91.3,"SC":91.1,"FL":90.7,"TX":90.4,"KY":90.2,"GA":90.1,"WV":90.0,"LA":89.8,"AL":88.7,"NV":88.0,"MS":87.0,"DC":86.7}}};
+var AGE={"crc":[["5-9",0.1],["10-14",0.6],["15-19",1.3],["20-24",2.1],["25-29",3.8],["30-34",7.0],["35-39",13.2],["40-44",23.6],["45-49",53.1],["50-54",68.5],["55-59",71.7],["60-64",88.3],["65-69",110.6],["70-74",129.7],["75-79",146.4],["80-84",192.2],["85+",227.1]],"brc":[["15-19",0.2],["20-24",1.8],["25-29",11.2],["30-34",32.3],["35-39",68.6],["40-44",143.3],["45-49",214.4],["50-54",249.6],["55-59",278.2],["60-64",348.0],["65-69",427.9],["70-74",473.4],["75-79",487.4],["80-84",462.8],["85+",359.9]],"all":[["<1",22.8],["1-4",20.7],["5-9",11.2],["10-14",14.4],["15-19",24.1],["20-24",38.5],["25-29",61.6],["30-34",100.1],["35-39",154.3],["40-44",245.9],["45-49",385.5],["50-54",563.0],["55-59",817.1],["60-64",1196.8],["65-69",1662.4],["70-74",1956.9],["75-79",2219.2],["80-84",2369.3],["85+",2144.1]]};
+var NAMES={"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming"};
+var POS={"AK":[0,0],"ME":[0,10],"WI":[1,5],"VT":[1,9],"NH":[1,10],"WA":[2,0],"ID":[2,1],"MT":[2,2],"ND":[2,3],"MN":[2,4],"IL":[2,5],"MI":[2,6],"NY":[2,8],"MA":[2,9],"OR":[3,0],"NV":[3,1],"WY":[3,2],"SD":[3,3],"IA":[3,4],"IN":[3,5],"OH":[3,6],"PA":[3,7],"NJ":[3,8],"CT":[3,9],"RI":[3,10],"CA":[4,0],"UT":[4,1],"CO":[4,2],"NE":[4,3],"MO":[4,4],"KY":[4,5],"WV":[4,6],"VA":[4,7],"MD":[4,8],"DE":[4,9],"AZ":[5,1],"NM":[5,2],"KS":[5,3],"AR":[5,4],"TN":[5,5],"NC":[5,6],"SC":[5,7],"DC":[5,8],"OK":[6,3],"LA":[6,4],"MS":[6,5],"AL":[6,6],"GA":[6,7],"HI":[7,0],"TX":[7,3],"FL":[7,8]};
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function $(i){return document.getElementById(i)}
+function tipFor(cv){var t=document.createElement("div");t.className="tip";cv.appendChild(t);return t}
+function put(tip,cv,x,y){var r=cv.getBoundingClientRect();tip.style.opacity=1;tip.style.left=Math.max(2,Math.min(x+12,r.width-tip.offsetWidth-2))+"px";tip.style.top=Math.max(0,y-tip.offsetHeight-10)+"px"}
+
+/* ---------- tabs ---------- */
+var cur=1;
+function show(n){cur=n;for(var i=1;i<=3;i++){$("p"+i).classList.toggle("on",i==n);$("tb"+i).classList.toggle("on",i==n)}drawAll();var t=document.querySelector(".tabs");window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-4)})}
+for(var i=1;i<=3;i++)(function(i){$("tb"+i).onclick=function(){show(i)}})(i);
+[].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.onclick=function(){show(+b.getAttribute("data-go"))}});
+
+/* ---------- Part 1 graph 1 ---------- */
+var SEG={"15–39":[[1975,1980,.2],[1980,1990,2.4],[1990,1998,-1.6],[1998,2008,1.5],[2008,2023,.4]],
+"40–64":[[1975,1980,-.7],[1980,1992,1.1],[1992,2009,.2],[2009,2012,-2.4],[2012,2023,.2]],
+"65–74":[[1975,1989,1.7],[1989,1992,4.5],[1992,1995,-3],[1995,1999,.9],[1999,2009,-.4],[2009,2013,-2.3],[2013,2023,.1]],
+"75+":[[1975,1984,1],[1984,1992,1.8],[1992,1995,-3.9],[1995,1998,1.3],[1998,2007,0],[2007,2014,-1],[2014,2021,.5],[2021,2023,-1.9]]};
+var COL={"15–39":"#e8590c","40–64":"#1c7ed6","65–74":"#7048e8","75+":"#2b8a3e"};
+var YEARS=[];for(var y=1975;y<=2023;y++)YEARS.push(y);
+function seg(g,y){var s=SEG[g];for(var i=0;i<s.length;i++)if(y<=s[i][1])return s[i];return s[s.length-1]}
+var CUM={};Object.keys(SEG).forEach(function(g){var v=1,o={1975:0};for(var y=1976;y<=2023;y++){var s=seg(g,y);v*=1+s[2]/100;o[y]=(v-1)*100}CUM[g]=o});
+var G=Object.keys(SEG),sel=null;
+function g1(){var cv=$("cv1");cv.innerHTML="";var W=cv.clientWidth||320,narrow=W<520,H=Math.round(Math.max(250,Math.min(400,W*.7))),m={l:narrow?38:46,r:narrow?38:48,t:12,b:30},svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Line graph of cumulative percent change in cancer rates since 1975 by age group"},cv),tip=tipFor(cv);
+var mn=-10,mx=50;function X(y){return m.l+(y-1975)/48*(W-m.l-m.r)}function Y(v){return m.t+(mx-v)/(mx-mn)*(H-m.t-m.b)}
+for(var v=mn;v<=mx;v+=10){el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),"class":v==0?"zero":"ax"},cv.firstChild);var t=el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end"},svg);t.textContent=v+"%"}
+(narrow?[1975,1990,2005,2023]:[1975,1985,1995,2005,2015,2023]).forEach(function(y){var t=el("text",{x:X(y),y:H-10,"text-anchor":"middle"},svg);t.textContent=y});
+var L={};G.forEach(function(g){var d=YEARS.map(function(y,i){return(i?"L":"M")+X(y).toFixed(1)+" "+Y(CUM[g][y]).toFixed(1)}).join("");L[g]=el("path",{d:d,"class":"ln",stroke:COL[g]},svg);
+ var e=el("text",{x:X(2023)+5,y:Y(CUM[g][2023])+4,style:"fill:"+COL[g]+";font-weight:700"},svg);e.textContent=CUM[g][2023].toFixed(0)+"%"});
+var dot=el("circle",{r:6,fill:"#fff",stroke:"#000","stroke-width":2,opacity:0},svg),leg=$("leg1");leg.innerHTML="";var B={};
+G.forEach(function(g){var b=document.createElement("button");b.className="lg";b.type="button";b.innerHTML='<i style="background:'+COL[g]+'"></i>Ages '+g;leg.appendChild(b);B[g]=b;b.onclick=function(){sel=sel==g?null:g;hi(sel)}});
+function hi(g){G.forEach(function(k){L[k].classList.toggle("dim",!!g&&k!=g);L[k].classList.toggle("hl",k==g);B[k].classList.toggle("on",k==g)});if(!g){dot.setAttribute("opacity",0);tip.style.opacity=0}}
+function move(ev){var r=svg.getBoundingClientRect(),sc=W/r.width,px=(ev.clientX-r.left)*sc,py=(ev.clientY-r.top)*sc;
+ var y=Math.max(1975,Math.min(2023,Math.round(1975+(px-m.l)/(W-m.l-m.r)*48))),best=null,bd=1e9;
+ G.forEach(function(g){var d=Math.abs(Y(CUM[g][y])-py);if(d<bd){bd=d;best=g}});if(sel)best=sel;hi(best);
+ var cx=X(y),cy=Y(CUM[best][y]);dot.setAttribute("cx",cx);dot.setAttribute("cy",cy);dot.setAttribute("stroke",COL[best]);dot.setAttribute("opacity",1);
+ var s=seg(best,y),a=s[2],v=CUM[best][y];
+ tip.innerHTML='<b style="color:'+COL[best]+'">Ages '+best+'</b>Year: '+y+'<div class="big">'+(v>=0?"+":"")+v.toFixed(1)+'%</div>since 1975<br><span style="color:var(--mut)">Trend '+s[0]+'–'+s[1]+': '+(a>=0?"+":"")+a+'% per year</span>';
+ put(tip,cv,cx/sc,cy/sc)}
+svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);svg.addEventListener("pointerleave",function(){if(!sel)hi(null)});
+if(sel)hi(sel);
+var h="<table><tr><th>Year</th>"+G.map(function(g){return"<th>Ages "+g+"</th>"}).join("")+"</tr>";[1975,1980,1985,1990,1995,2000,2005,2010,2015,2019,2023].forEach(function(y){h+="<tr><td>"+y+"</td>"+G.map(function(g){return"<td>"+CUM[g][y].toFixed(1)+"%</td>"}).join("")+"</tr>"});$("t1").innerHTML=h+"</table>"}
+
+/* ---------- graph 3 ---------- */
+var D3=[["Gastrointestinal",2.16],["Urinary",1.34],["Female reproductive",.93],["Breast",.91],["Endocrine",.54],["Bones, soft tissue, and joints",.12],["Hematological",-.32],["Skin",-.34],["Head and neck",-.6],["Other",-.76],["Brain and nervous system",-.99],["Male reproductive",-1.75],["Respiratory",-4.57]];
+function g3(){var cv=$("cv3");cv.innerHTML="";var W=cv.clientWidth||320,narrow=W<560,lab=narrow?0:200,rh=narrow?46:32,m={l:lab+(narrow?8:10),r:narrow?14:20,t:6,b:26},H=m.t+m.b+rh*D3.length,svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Bar graph of annual percent change in early-onset cancers"},cv),tip=tipFor(cv);
+var mn=-6,mx=3;function X(v){return m.l+(v-mn)/(mx-mn)*(W-m.l-m.r)}
+for(var v=-6;v<=3;v+=narrow?3:1){el("line",{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,"class":v==0?"zero":"ax"},svg);var t=el("text",{x:X(v),y:H-8,"text-anchor":"middle"},svg);t.textContent=v+"%"}
+var R=[];D3.forEach(function(d,i){var y=m.t+i*rh,pos=d[1]>=0,c=pos?"#e8590c":"#1c7ed6",x0=X(0),x1=X(d[1]),g=el("g",{},svg),by=narrow?y+19:y+6,bh=narrow?rh-24:rh-12;
+ el("rect",{x:0,y:y,width:W,height:rh,fill:"transparent"},g);el("rect",{x:Math.min(x0,x1),y:by,width:Math.max(2,Math.abs(x1-x0)),height:bh,rx:3,fill:c},g);
+ var l=el("text",{x:narrow?m.l-2:m.l-10,y:narrow?y+13:y+rh/2+4,"text-anchor":narrow?"start":"end","class":"bl"},g);l.textContent=d[0];if(narrow)l.setAttribute("x",6);
+ var vt=el("text",{x:pos?x1+5:x1-5,y:by+bh/2+4,"text-anchor":pos?"start":"end","class":"bv"},g);vt.textContent=(pos?"+":"−")+Math.abs(d[1]).toFixed(2)+"%";R.push(g);
+ function on(){R.forEach(function(r){r.style.opacity=r===g?1:.3});tip.innerHTML='<b>'+d[0]+'</b>Early-onset, 2010–2019<div class="big" style="color:'+c+'">'+(pos?"+":"−")+Math.abs(d[1]).toFixed(2)+'% per year</div>'+(pos?"rising":"falling");put(tip,cv,x1,y+rh*.4+ (narrow?14:0))}
+ g.addEventListener("pointerenter",on);g.addEventListener("pointerdown",on);g.addEventListener("pointerleave",function(){R.forEach(function(r){r.style.opacity=1});tip.style.opacity=0})})}
+
+/* ---------- graph 4 (age) ---------- */
+var ageSite="crc",AGELAB={crc:"Colorectal",brc:"Breast (female)",all:"All cancers"};
+function g4(){var seg=$("ageSeg");if(!seg.children.length){Object.keys(AGELAB).forEach(function(k){var b=document.createElement("button");b.type="button";b.className="pill";b.id="ag_"+k;b.textContent=AGELAB[k];b.onclick=function(){ageSite=k;g4()};seg.appendChild(b)})}
+Object.keys(AGELAB).forEach(function(k){$("ag_"+k).classList.toggle("on",k==ageSite)});
+var cv=$("cv4");cv.innerHTML="";var D=AGE[ageSite].filter(function(d){return d[0]!="<1"&&d[0]!="1-4"}),W=cv.clientWidth||320,rh=22,m={l:48,r:56,t:4,b:22},H=m.t+m.b+rh*D.length,svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Bar graph of cancer rate by age group"},cv),tip=tipFor(cv);
+var mx=Math.max.apply(null,D.map(function(d){return d[1]}));function X(v){return m.l+v/mx*(W-m.l-m.r)}
+var R=[];D.forEach(function(d,i){var y=m.t+i*rh,g=el("g",{},svg);el("rect",{x:0,y:y,width:W,height:rh,fill:"transparent"},g);el("rect",{x:m.l,y:y+3,width:Math.max(2,X(d[1])-m.l),height:rh-6,rx:3,fill:ageSite=="brc"?"#d6336c":ageSite=="crc"?"#2f8f83":"#3a56a8"},g);
+ var l=el("text",{x:m.l-6,y:y+rh/2+4,"text-anchor":"end","class":"bl"},g);l.textContent=d[0];var vt=el("text",{x:X(d[1])+5,y:y+rh/2+4,"class":"bv"},g);vt.textContent=d[1];R.push(g);
+ function on(){R.forEach(function(r){r.style.opacity=r===g?1:.35});tip.innerHTML='<b>Ages '+d[0]+'</b><div class="big">'+d[1]+'</div>new cases per 100,000 people';put(tip,cv,X(d[1]),y+rh/2)}
+ g.addEventListener("pointerenter",on);g.addEventListener("pointerdown",on);g.addEventListener("pointerleave",function(){R.forEach(function(r){r.style.opacity=1});tip.style.opacity=0})});
+var t=el("text",{x:m.l,y:H-5},svg);t.textContent="cases per 100,000 people"}
+
+/* ---------- Part 2 ---------- */
+var CARC=[
+{ic:"🚬",n:"Tobacco products",sub:"Cigarettes, cigars, chewing tobacco, vapes with nicotine",cat:"chem",what:"Tobacco smoke contains dozens of chemicals that cause cancer, and smokeless tobacco has them too. Tobacco use is the leading preventable cause of cancer. It causes cancers of the lung, mouth, throat, bladder and more.",low:["Never start. If you use tobacco, quitting lowers risk at any age.","Avoid secondhand smoke.","Support friends and family who want to quit."]},
+{ic:"🍷",n:"Alcohol",sub:"Beer, wine, liquor",cat:"chem",what:"The body breaks alcohol down into acetaldehyde, a chemical that damages DNA. Alcohol is linked to cancers of the mouth, throat, esophagus, liver, breast and colon and rectum. The more a person drinks, the higher the risk.",low:["Avoiding alcohol is the lowest-risk choice.","If adults drink, less is better.","Alcohol and tobacco together raise risk even more."]},
+{ic:"⚖️",n:"Obesity",sub:"Carrying extra body fat for many years",cat:"bio",what:"Extra body fat changes hormone levels and causes long-lasting inflammation, which can encourage cells to divide. Obesity is linked to at least 13 types of cancer, including colorectal, breast (after menopause) and kidney.",low:["Eat mostly plants, with plenty of fiber.","Be active most days, and move more than you sit.","Limit sugary drinks and highly processed foods."]},
+{ic:"🦠",n:"Viruses such as HPV",sub:"Human papillomavirus, hepatitis B and C",cat:"bio",what:"Some infections can turn normal cells cancerous. HPV causes almost all cervical cancers and many cancers of the throat, anus and genitals. Hepatitis B and C can lead to liver cancer.",low:["Get the <b>HPV vaccine</b> and the hepatitis B vaccine.","Use protection, or practice abstinence.","Get screened (Pap or HPV tests for the cervix)."]},
+{ic:"🏭",n:"Air pollution, poisons and industrial chemicals",sub:"Smog, radon gas, asbestos, benzene, pesticides",cat:"chem",what:"Outdoor air pollution is classified as a human carcinogen and is linked to lung cancer. Radon (a natural gas seeping into buildings), asbestos, benzene and some pesticides also raise risk, especially for people exposed at work for many years.",low:["Test your home for radon.","Follow safety rules and wear protective gear at work.","Support clean-air and clean-water protections."]},
+{ic:"🧴",n:"BPA and similar plastic chemicals",sub:"Found in some plastics, can linings and receipts",cat:"chem",what:"BPA (bisphenol A) can act like the hormone estrogen. In animals it affects cell growth, but evidence of cancer in people is still limited. Scientists are studying it, so many people choose to lower exposure as a precaution.",low:["Look for BPA-free products.","Do not microwave food in plastic containers.","Choose fresh or frozen foods more often than canned."]},
+{ic:"☀️",n:"UV radiation",sub:"Sunlight and tanning beds",cat:"phys",what:"Ultraviolet light damages the DNA in skin cells. Too much UV, and especially sunburns, raises the risk of skin cancers including melanoma. Tanning beds are classified as carcinogens.",low:["Wear sunscreen (SPF 30 or higher) and re-apply.","Wear a hat, sunglasses and clothing that cover your skin; seek shade at midday.","Skip tanning beds. Check your skin for new or changing spots."]},
+{ic:"🥩",n:"Diet and food choices",sub:"Processed meat, red meat, low fiber",cat:"chem",what:"Processed meats (bacon, hot dogs, deli meat) are classified as carcinogens for colorectal cancer, and red meat is probably carcinogenic. Diets low in fiber, fruit and vegetables are linked to higher risk. Cooking meat at very high heat can form harmful chemicals.",low:["Fill half your plate with vegetables and fruit.","Choose whole grains, beans, nuts, fish and poultry.","Eat processed and red meats less often."]}];
+var CN={bio:"Biological",chem:"Chemical",phys:"Physical"},hideC=false;
+function drawCards(){var c=$("cards");c.innerHTML="";CARC.forEach(function(d,i){var w=document.createElement("div");w.className="cc"+(d.open?" open":"");
+ w.innerHTML='<button type="button" aria-expanded="'+(!!d.open)+'"><span class="ic">'+d.ic+'</span><span class="tt">'+d.n+'<small>'+d.sub+'</small></span><span class="chip '+((hideC&&!d.open)?"hid":"k-"+d.cat)+'">'+((hideC&&!d.open)?"? ? ?":CN[d.cat])+'</span></button><div class="bd"><h4>What it does</h4>'+d.what+'<h4>How to lower your risk</h4><div class="lower"><ul>'+d.low.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div></div>';
+ w.firstChild.onclick=function(){d.open=!d.open;drawCards()};c.appendChild(w)})}
+$("hideCat").onclick=function(){hideC=!hideC;this.classList.toggle("on",hideC);this.textContent=hideC?"Categories hidden (tap a card to reveal)":"Test yourself: hide the categories";drawCards()};
+var FOODS=[["Black beans, 1 cup cooked",15,"🫘"],["Lentils, 1 cup cooked",16,"🥣"],["Raspberries, 1 cup",8,"🍓"],["Pear with skin, 1 medium",5.5,"🍐"],["Apple with skin, 1 medium",4.5,"🍎"],["Oatmeal, 1 cup cooked",4,"🥣"],["Broccoli, 1 cup cooked",5,"🥦"],["Avocado, ½",5,"🥑"],["Almonds, 1 oz (a handful)",3.5,"🥜"],["Popcorn, 3 cups",3.5,"🍿"],["Whole-wheat bread, 1 slice",2,"🍞"],["Brown rice, 1 cup cooked",3.5,"🍚"],["Carrots, 1 cup raw",3.5,"🥕"],["Chips, 1 oz",1,"🥔"],["White bread, 1 slice",0.8,"🍞"],["Chicken or cheese (no plants)",0,"🍗"]];
+var fc={};
+function drawFiber(){var f=$("foods");f.innerHTML="";var tot=0;FOODS.forEach(function(d,i){var n=fc[i]||0;tot+=n*d[1];var b=document.createElement("button");b.type="button";b.className="food";b.innerHTML=d[2]+" "+d[0]+" <b>"+d[1]+" g</b>"+(n?'<em>×'+n+'</em>':"");b.onclick=function(ev){fc[i]=(fc[i]||0)+1;drawFiber()};if(n){var e=b.querySelector("em");e.onclick=function(ev){ev.stopPropagation();fc[i]=Math.max(0,n-1);drawFiber()}}f.appendChild(b)});
+ tot=Math.round(tot*10)/10;$("fmI").style.width=Math.min(100,tot/30*100)+"%";$("fmT").textContent=tot+" g of 30 g"+(tot>=30?" 🎉":"")}
+$("fmR").onclick=function(){fc={};drawFiber()};
+
+/* ---------- Part 3 ---------- */
+var CN3={crc:"Colorectal",brc:"Breast (female)"};
+var MET={scr:{n:"Screening",d:function(c){return c=="crc"?"Adults 45–75 who are up to date with colorectal cancer screening (%), BRFSS 2024":"Women 50–74 who had a mammogram in the last 2 years (%), BRFSS 2024"},u:"%"},
+inc:{n:"New cases",d:function(c){return"New cases per 100,000 people, 2023 ("+(c=="crc"?"colon and rectum":"female breast")+")"},u:""},
+mort:{n:"Deaths",d:function(c){return"Deaths per 100,000 people, 2024 ("+(c=="crc"?"colon and rectum":"female breast")+")"},u:""},
+surv:{n:"5-year survival",d:function(){return"5-year relative survival (%): how many people are alive 5 years after diagnosis, compared with people without the cancer"},u:"%"},
+loc:{n:"Found early",d:function(){return"Colorectal cases diagnosed at the localized stage (%) (cancer has not spread)"},u:"%"}};
+var cancer="crc",metric="scr",SA="MN",SB="TX",slot="A",xm="scr",ym="mort";
+function mk(c){return c=="crc"?["scr","inc","mort","surv","loc"]:["scr","inc","mort","surv"]}
+function val(c,m,s){var v=ST[c][m]&&ST[c][m][s];return v==null?null:v}
+function vals(c,m){var o=[];for(var s in POS){var v=val(c,m,s);if(v!=null)o.push(v)}return o}
+function rank(c,m,s){var v=val(c,m,s);if(v==null)return null;var a=vals(c,m);return[a.filter(function(x){return x>v}).length+1,a.length]}
+function ramp(t){var st=[[228,243,240],[124,196,187],[31,122,140],[11,61,79]],p=t*3,i=Math.min(2,Math.floor(p)),f=p-i,a=st[i],b=st[i+1];return[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*f)})}
+function f1(v){return v==null?"No data":(Math.round(v*10)/10).toFixed(1)}
+function ctl(){var cs=$("cSeg");cs.innerHTML="";Object.keys(CN3).forEach(function(k){var b=document.createElement("button");b.type="button";b.className="pill"+(k==cancer?" on":"");b.textContent=CN3[k];b.onclick=function(){cancer=k;if(mk(k).indexOf(metric)<0)metric="scr";if(mk(k).indexOf(xm)<0)xm="scr";if(mk(k).indexOf(ym)<0)ym="mort";p3()};cs.appendChild(b)});
+ var ms=$("mSeg");ms.innerHTML="";mk(cancer).forEach(function(k){var b=document.createElement("button");b.type="button";b.className="pill"+(k==metric?" on":"");b.textContent=MET[k].n;b.onclick=function(){metric=k;p3()};ms.appendChild(b)})}
+function drawMap(){var map=$("map"),W=map.clientWidth||320,ts=(W-30)/11;map.style.fontSize=Math.max(11,Math.min(17,ts*.32))+"px";map.innerHTML="";
+ var a=vals(cancer,metric),lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);$("sLo").textContent=f1(lo)+MET[metric].u;$("sHi").textContent=f1(hi)+MET[metric].u;
+ for(var s in POS){var p=POS[s],v=val(cancer,metric,s),b=document.createElement("button");b.type="button";b.className="t"+(v==null?" na":"")+(s==SA?" sa":"")+(s==SB?" sb":"");b.style.gridRow=p[0]+1;b.style.gridColumn=p[1]+1;
+  b.setAttribute("aria-label",NAMES[s]+": "+(v==null?"no data":v+MET[metric].u));
+  if(v!=null){var t=(v-lo)/(hi-lo),c=ramp(t);b.style.background="rgb("+c.join(",")+")";b.style.color=t>.45?"#fff":"#0b2b35"}
+  b.innerHTML=s+(ts>=36&&v!=null?"<span>"+f1(v)+"</span>":"")+(s==SA?"<i>A</i>":s==SB?"<i>B</i>":"");
+  (function(s){b.onclick=function(){if(slot=="A"){SA=s;slot="B"}else{SB=s;slot="A"}p3()}})(s);map.appendChild(b)}
+ $("mDesc").innerHTML="<b>"+CN3[cancer]+" · "+MET[metric].n+":</b> "+MET[metric].d(cancer);
+ $("mNote").textContent="Darker tile = higher value. Striped tile = no data. "+(ts<36?"Tap a state to see its number in the comparison below.":"The small number is the state's value.")}
+function drawCmp(){$("sA").innerHTML="A: "+NAMES[SA]+"<small>"+(slot=="A"?"tap a tile to change":"tap here to change")+"</small>";$("sB").innerHTML="B: "+NAMES[SB]+"<small>"+(slot=="B"?"tap a tile to change":"tap here to change")+"</small>";$("sA").classList.toggle("act",slot=="A");$("sB").classList.toggle("act",slot=="B");
+ var h="<tr><th>"+CN3[cancer]+"</th><th style='color:var(--A)'>"+NAMES[SA]+"</th><th style='color:var(--B)'>"+NAMES[SB]+"</th></tr>";
+ mk(cancer).forEach(function(m){var a=vals(cancer,m),lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);
+  function cell(s,cl,col){var v=val(cancer,m,s),r=rank(cancer,m,s);return"<td class='v "+cl+"'>"+f1(v)+(v==null?"":MET[m].u)+(r?"<small>rank "+r[0]+" of "+r[1]+"</small><div class='mini'><i style='width:"+Math.max(3,(v-lo)/(hi-lo)*100)+"%;background:"+col+"'></i></div>":"")+"</td>"}
+  h+="<tr><td>"+MET[m].n+"<small>"+(m=="scr"?"% screened":m=="inc"||m=="mort"?"per 100,000":"%")+"</small></td>"+cell(SA,"a","var(--A)")+cell(SB,"b","var(--B)")+"</tr>"});
+ $("cmp").innerHTML=h}
+$("sA").onclick=function(){slot="A";p3()};$("sB").onclick=function(){slot="B";p3()};
+function drawSel(){var xs=$("xs"),ys=$("ys");[xs,ys].forEach(function(s,j){var cur=j?ym:xm;s.innerHTML="";mk(cancer).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=MET[k].n;if(k==cur)o.selected=true;s.appendChild(o)})});xs.onchange=function(){xm=xs.value;drawSc()};ys.onchange=function(){ym=ys.value;drawSc()}}
+function drawSc(){var cv=$("cv5");cv.innerHTML="";var W=cv.clientWidth||320,H=Math.round(Math.max(260,Math.min(380,W*.75))),m={l:44,r:12,t:10,b:38},svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Scatter plot comparing two measures across states"},cv),tip=tipFor(cv);
+ var P=[];for(var s in POS){var a=val(cancer,xm,s),b=val(cancer,ym,s);if(a!=null&&b!=null)P.push([s,a,b])}
+ var xa=P.map(function(p){return p[1]}),ya=P.map(function(p){return p[2]});function pad(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),d=(hi-lo)*.08||1;return[lo-d,hi+d]}
+ var xr=pad(xa),yr=pad(ya);function X(v){return m.l+(v-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r)}function Y(v){return H-m.b-(v-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b)}
+ for(var i=0;i<=4;i++){var gv=yr[0]+(yr[1]-yr[0])*i/4,gx=xr[0]+(xr[1]-xr[0])*i/4;el("line",{x1:m.l,x2:W-m.r,y1:Y(gv),y2:Y(gv),"class":"ax"},svg);var t=el("text",{x:m.l-5,y:Y(gv)+4,"text-anchor":"end"},svg);t.textContent=Math.round(gv);var t2=el("text",{x:X(gx),y:H-m.b+15,"text-anchor":"middle"},svg);t2.textContent=Math.round(gx)}
+ var n=P.length,mx=xa.reduce(function(a,b){return a+b},0)/n,my=ya.reduce(function(a,b){return a+b},0)/n,sxy=0,sxx=0,syy=0;P.forEach(function(p){sxy+=(p[1]-mx)*(p[2]-my);sxx+=(p[1]-mx)*(p[1]-mx);syy+=(p[2]-my)*(p[2]-my)});var r=sxy/Math.sqrt(sxx*syy),sl=sxy/sxx,ic=my-sl*mx;
+ el("line",{x1:X(xr[0]),y1:Y(ic+sl*xr[0]),x2:X(xr[1]),y2:Y(ic+sl*xr[1]),stroke:"var(--mut)","stroke-width":2,"stroke-dasharray":"6 4",opacity:.7},svg);
+ var xt=el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle"},svg);xt.textContent=MET[xm].n+(MET[xm].u?" ("+MET[xm].u+")":"");
+ var yt=el("text",{x:12,y:(m.t+H-m.b)/2,"text-anchor":"middle",transform:"rotate(-90 12 "+((m.t+H-m.b)/2)+")"},svg);yt.textContent=MET[ym].n+(MET[ym].u?" ("+MET[ym].u+")":"");
+ P.forEach(function(p){var isA=p[0]==SA,isB=p[0]==SB,c=isA?"var(--A)":isB?"var(--B)":"var(--teal)";var g=el("g",{},svg);
+  el("circle",{cx:X(p[1]),cy:Y(p[2]),r:14,fill:"transparent"},g);el("circle",{cx:X(p[1]),cy:Y(p[2]),r:isA||isB?7:4.5,fill:c,opacity:isA||isB?1:.65,stroke:"#fff","stroke-width":isA||isB?2:0},g);
+  if(isA||isB){var t=el("text",{x:X(p[1])+9,y:Y(p[2])-8,style:"fill:"+c+";font-weight:800"},g);t.textContent=p[0]}
+  function on(){tip.innerHTML="<b>"+NAMES[p[0]]+"</b>"+MET[xm].n+": "+f1(p[1])+"<br>"+MET[ym].n+": "+f1(p[2]);put(tip,cv,X(p[1]),Y(p[2]))}
+  g.addEventListener("pointerenter",on);g.addEventListener("pointerdown",on);g.addEventListener("pointerleave",function(){tip.style.opacity=0})});
+ var s=Math.abs(r)<.2?"almost no relationship":Math.abs(r)<.4?"a weak relationship":Math.abs(r)<.7?"a moderate relationship":"a strong relationship";
+ $("rTxt").innerHTML=xm==ym?"Pick two different measures.":"Across the "+n+" states with data, the dashed line shows "+s+" ("+(r>=0?"positive":"negative")+" direction, r = "+r.toFixed(2)+"). A relationship does not prove that one thing causes the other."}
+function drawStage(){var S=[["Localized",32.8,"#2f8f83"],["Regional",38.4,"#e0a526"],["Distant",22.7,"#c0392b"],["Unstaged",6.0,"#8a8fa8"]];$("stack").innerHTML=S.map(function(s){return"<div style='width:"+s[1]+"%;background:"+s[2]+"'>"+s[1]+"%</div>"}).join("");$("stlg").innerHTML=S.map(function(s){return"<span><i style='background:"+s[2]+"'></i>"+s[0]+"</span>"}).join("")+"<span class='cn' style='color:var(--mut)'>Regional = spread to nearby tissue or lymph nodes. Distant = spread to other parts of the body.</span>"}
+function p3(){ctl();drawMap();drawCmp();drawSel();drawSc()}
+function drawAll(){if(cur==1){g1();g3();g4()}if(cur==3){p3();drawStage()}}
+drawCards();drawFiber();
+var lw=0;function chk(){var w=document.querySelector(".panel").clientWidth;if(Math.abs(w-lw)>2){lw=w;drawAll()}}
+if(window.ResizeObserver)new ResizeObserver(chk).observe(document.querySelector(".panel"));else addEventListener("resize",chk);
+drawAll();
+</script>
+<script src="/assets/bvl.js"></script>
+<script>if(window.BVL)BVL.guard("iv/hon/crf-exp","2099-01-01")</script>
+</body></html>
