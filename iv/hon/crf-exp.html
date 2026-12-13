@@ -374,7 +374,7 @@ hq:{n:"Health system rank",d:function(){return"Overall rank of the state's healt
 uns:{n:"Uninsured",d:function(){return"People with no health insurance (%), all ages, 2024 (US Census Bureau, American Community Survey). The same for every cancer type."},u:"%",good:-1}};
 var cancer="all",metric="mort",SA="MN",SB="TX",slot="A",xm="uns",ym="dc";
 function fb(c,m,d){return mk(c).indexOf(m)<0?(mk(c).indexOf(d)<0?mk(c)[0]:d):m}
-function mk(c){return c=="crc"?["scr","inc","mort","dc","surv","loc","uns","hq"]:c=="brc"?["scr","inc","mort","dc","surv","uns","hq"]:["inc","mort","dc","surv","uns","hq"]}
+function mk(c){return c=="crc"?["scr","loc","surv","inc","mort","dc","uns","hq"]:c=="brc"?["scr","surv","inc","mort","dc","uns","hq"]:["inc","mort","dc","surv","uns","hq"]}
 function val(c,m,s){var v=ST[c][m]&&ST[c][m][s];return v==null?null:v}
 function vals(c,m){var o=[];for(var s in POS){var v=val(c,m,s);if(v!=null)o.push(v)}return o}
 function rank(c,m,s){var v=val(c,m,s);if(v==null)return null;var a=vals(c,m);return[a.filter(function(x){return x>v}).length+1,a.length]}
