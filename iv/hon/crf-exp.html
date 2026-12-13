@@ -89,7 +89,7 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 .food.on{border-color:var(--bio);background:var(--soft)}.nt{border-radius:10px;padding:7px 10px;margin:5px 0;font-size:13.5px;background:var(--soft)}.nt.n1{border-left:4px solid #2f8f83}.nt.n0{border-left:4px solid #d9534f}.nt.n2{border-left:4px solid #e0a526}
 .k-mine{background:var(--acc)}.cc.mine{border-color:var(--acc)}
 .fm.sg i{background:#2f8f83}
-.sc th,.sc td{padding:6px 4px;font-size:12.5px}.sc td{font-weight:700}.sc td small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}.sc .gd{background:rgba(47,143,131,.2)}.sc .bd2{background:rgba(217,83,79,.2)}.sc tr.me td{border-top:2px solid var(--acc)}
+.sc{min-width:620px}.sc th,.sc td{padding:6px 4px;font-size:12.5px}.sc td small{white-space:nowrap}.sc td{font-weight:700}.sc td small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}.sc .gd{background:rgba(47,143,131,.2)}.sc .bd2{background:rgba(217,83,79,.2)}.sc tr.me td{border-top:2px solid var(--acc)}
 @media (max-height:560px){.tabs{position:static}}
 </style></head><body><div class="wrap">
 <h1>Who gets cancer, and why?</h1>
@@ -204,8 +204,8 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 <p class="note">Rank 1 = the highest value among states with data. A higher value is not always "better": more screening is good, but a higher incidence or death rate is not.</p></div>
 
 <div class="card"><h2>Minnesota vs. other states</h2>
-<p class="sub">Does the old pattern hold? Green means the state does <b>better</b> than Minnesota on that measure, red means <b>worse</b> (new cases are not shaded). Tap a state's row to compare it with Minnesota in the box above. Columns use different units, shown under each name.</p>
-<div class="tw"><table class="sc" id="sc"></table></div>
+<p class="sub">Compare Minnesota with four states from the bottom or the top of the rankings. Green means the state does <b>better</b> than Minnesota on that measure, red means <b>worse</b> (new cases are not shaded). Tap a state's row to compare it with Minnesota in the box above. Columns use different units, shown under each name. On a narrow screen, swipe the table sideways to see every column.</p>
+<div class="seg" id="grpSeg"></div><div class="tw"><table class="sc" id="sc"></table></div>
 <p class="note" id="scN"></p>
 <div class="q"><b>Look closely:</b><ul><li>Is Minnesota's rate of <i>new cases</i> lower or higher than these states? What could explain that?</li><li>Now compare <i>deaths per 100 new cases</i>. Once someone has cancer, where is it deadlier?</li><li>Compare the <i>uninsured</i> column. What might it have to do with screening, how early cancer is found, and survival?</li></ul></div></div>
 
@@ -414,10 +414,14 @@ function drawSc(){var cv=$("cv5");cv.innerHTML="";var W=cv.clientWidth||320,H=Ma
 function drawStage(){var S=[["Localized",32.8,"#2f8f83"],["Regional",38.4,"#e0a526"],["Distant",22.7,"#c0392b"],["Unstaged",6.0,"#8a8fa8"]];$("stack").innerHTML=S.map(function(s){return"<div style='width:"+s[1]+"%;background:"+s[2]+"'>"+s[1]+"%</div>"}).join("");$("stlg").innerHTML=S.map(function(s){return"<span><i style='background:"+s[2]+"'></i>"+s[0]+"</span>"}).join("")+"<span class='cn' style='color:var(--mut)'>Regional = spread to nearby tissue or lymph nodes. Distant = spread to other parts of the body.</span>"}
 var PRE=[["Screening vs. deaths","scr","mort"],["Uninsured vs. screening","uns","scr"],["Uninsured vs. found early","uns","loc"],["Uninsured vs. deaths per 100 cases","uns","dc"],["New cases vs. deaths","inc","mort"],["Health system rank vs. survival","hq","surv"],["Health system rank vs. deaths per 100 cases","hq","dc"],["Health system rank vs. uninsured","hq","uns"]];
 function drawPre(){var p=$("presets");p.innerHTML="";PRE.forEach(function(x){if(mk(cancer).indexOf(x[1])<0||mk(cancer).indexOf(x[2])<0)return;var b=document.createElement("button");b.type="button";b.className="pill"+(xm==x[1]&&ym==x[2]?" on":"");b.textContent=x[0];b.onclick=function(){xm=x[1];ym=x[2];drawSel();drawSc();drawPre()};p.appendChild(b)})}
-function drawScore(){var S=["MN","TX","AL","MS","LA"];if(S.indexOf(SB)<0)S.push(SB);var M=mk(cancer),h="<tr><th>State</th>"+M.map(function(m){return"<th>"+MET[m].n+"<small style='display:block;font-weight:500;font-size:10.5px'>"+U2[m]+"</small></th>"}).join("")+"</tr>",better=0,tot=0;
+var grp="worst",GR=null;
+function groups(){if(GR)return GR;var V=[["mort",-1],["surv",1],["uns",-1],["hq",-1]],sc={};V.forEach(function(v){var it=[];for(var s in POS){if(s=="DC")continue;var x=val("all",v[0],s);if(x!=null)it.push([x,s])}it.sort(function(a,b){return a[0]-b[0]});var n=it.length;it.forEach(function(p,i){var w=i/(n-1);(sc[p[1]]=sc[p[1]]||[]).push(v[1]==-1?w:1-w)})});
+ var c=[];for(var s in sc)if(sc[s].length>=3&&s!="MN")c.push([sc[s].reduce(function(a,b){return a+b},0)/sc[s].length,s]);c.sort(function(a,b){return b[0]-a[0]});GR={worst:c.slice(0,4).map(function(x){return x[1]}),best:c.slice(-4).reverse().map(function(x){return x[1]})};return GR}
+function drawScore(){var gs=$("grpSeg");gs.innerHTML="";[["worst","Four lowest-ranked states"],["best","Four top-ranked states"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.className="pill"+(grp==x[0]?" on":"");b.textContent=x[1];b.onclick=function(){grp=x[0];drawScore()};gs.appendChild(b)});
+ var S=["MN"].concat(groups()[grp]);var M=mk(cancer),h="<tr><th>State</th>"+M.map(function(m){return"<th>"+MET[m].n+"<small style='display:block;font-weight:500;font-size:10.5px'>"+U2[m]+"</small></th>"}).join("")+"</tr>",better=0,tot=0;
  S.forEach(function(s){h+="<tr"+(s=="MN"?" class='me'":" data-s='"+s+"' style='cursor:pointer'")+"><td>"+(s=="MN"?"<b>Minnesota</b>":NAMES[s])+"</td>"+M.map(function(m){var v=val(cancer,m,s),mn=val(cancer,m,"MN"),c="",df="";if(s!="MN"&&v!=null&&mn!=null&&MET[m].good){var d=Math.round((v-mn)*10)/10;c=(d*MET[m].good>0)?"gd":(d*MET[m].good<0?"bd2":"");df="<small>"+(d>0?"+":"")+d+(m=="hq"?" ranks":"")+" vs MN</small>";if(m=="mort"&&s!=SB||m=="mort"&&s==SB){tot++;if(d>0)better++}}return"<td class='"+c+"'>"+f1(v,m)+df+"</td>"}).join("")+"</tr>"});
  $("sc").innerHTML=h;[].forEach.call($("sc").querySelectorAll("tr[data-s]"),function(r){r.onclick=function(){SA="MN";SB=r.getAttribute("data-s");slot="A";p3();$("cmp").scrollIntoView({behavior:"smooth",block:"center"})}});
- $("scN").textContent="Minnesota's death rate for "+CN3[cancer].toLowerCase()+" is lower than "+better+" of the "+tot+" states shown. Rows are shaded by whether each state does better or worse than Minnesota. Uninsured data: US Census Bureau, 2024.";}
+ $("scN").textContent="Minnesota's death rate for "+CN3[cancer].toLowerCase()+" is lower than "+better+" of the "+tot+" states shown. These four were picked by averaging each state's standing on death rate, 5-year survival, uninsured rate and health system rank for all cancers (DC left out). Uninsured data: US Census Bureau, 2024.";}
 function p3(){$("stageCard").style.display=cancer=="crc"?"":"none";ctl();drawMap();drawScore();drawCmp();drawSel();drawPre();drawSc()}
 function drawAll(){if(cur==1){g1();g3();g4()}if(cur==3){p3();drawStage()}}
 drawCards();drawDay();drawDrinks();
