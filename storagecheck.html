@@ -30,7 +30,7 @@ button.o{background:none;color:var(--acc)}h2{font-size:18px;margin:0 0 4px}ol{pa
 <div class="card"><h2>Does Schoology and Safari share your work?</h2>
 <ol><li>Open this page <b>inside Schoology</b> and tap <b>Save a test note</b>.</li><li>Now open this page in <b>Safari</b> (or Chrome).</li><li>If it says "No test note yet" in Safari, then Schoology and Safari do <b>not</b> share saved work. Pick one, and always use it.</li></ol>
 <p class="sub" style="margin:4px 0 0">Best choice: always open the site in <b>Safari</b> (or Chrome) from its own address, and avoid opening activity links inside Schoology.</p></div>
-<div class="card"><h2>Keep a backup</h2><p style="margin:4px 0">Every activity has a <b>Save my progress / get a resume code</b> box at the bottom. You can also use <a href="/my-work.html">My work</a>. Do this after each part, and keep the code or file in your email or Google Drive.</p></div>
+<div class="card"><h2>Keep a backup</h2><p style="margin:4px 0">Every activity has a <b>Save my progress</b> box at the bottom. Tap <b>Save progress file</b> to download your current progress. You can also use <a href="/my-work.html">My work</a>. Do this after each part, and keep the file in your email or Google Drive.</p></div>
 </div>
 <script src="/assets/bvl.js"></script>
 <script>
@@ -46,7 +46,7 @@ function render(){var R=[];function add(l,t,d){R.push('<div class="row '+l+'"><s
  var u=g("current");u?add("ok","Signed in as "+(u.name||"student"),"Your work is saved under this name."):add("warn","Not signed in","Sign in on the <a href='/rhs/'>home page</a> so your work is saved.");
  if(u){var d=g("data:"+u.id)||{},n=Object.keys(d).filter(function(k){return k.indexOf("img:")!=0}).length,t=0;Object.keys(d).forEach(function(k){if(d[k]&&d[k].t>t)t=d[k].t});
   n?add("ok",n+" saved item"+(n>1?"s":"")+" on this device","Last saved: "+ago(t)+"."):add("warn","No saved work on this device yet","If you expected to see work here, you may have used a different browser or device before.")}
- var lb=g("lastbackup");lb?add("ok","Last backup: "+ago(lb.t),"Keep making backups after each part."):add("warn","No backup yet","Open the Save my progress box in an activity and tap Get resume code or Save progress file.");
+ var lb=g("lastbackup");lb?add("ok","Last backup: "+ago(lb.t),"Keep making backups after each part."):add("warn","No backup yet","Open the Save my progress box in an activity and tap Save progress file to download your current progress.");
  var pr=g("persisted");if(navigator.storage&&navigator.storage.persist){pr&&pr.r?add("ok","Browser agreed to keep your saved work","Even so, make a backup.") :add("warn","Browser has not promised to keep your saved work","Browsers can clear saved data (for example after about a week of not using a site, or if you clear history and website data). A backup keeps you safe.")}else add("warn","Browser cannot promise to keep your saved work","Make a backup after each part.");
  $("res").innerHTML=R.join("");
  var tn=g("testnote");$("tnm").innerHTML=tn?"✅ Test note saved <b>"+ago(tn.t)+"</b> ("+new Date(tn.t).toLocaleString()+").":"No test note yet in this browser."}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore the Activities · Exploratory Biology</title>
+<meta name="description" content="Interactive biology labs, simulations, and investigations where students explore first and discover big ideas.">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--ink:#1f1b2e;--muted:#6a647a;--card:#fff;--line:#e6e0d4;--teal:#1f7a8c;--magenta:#b5338a;--gold:#d99a1e;--shadow:0 1px 2px rgba(31,27,46,.06),0 8px 24px rgba(31,27,46,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#14111d;--ink:#f3f0fa;--muted:#a79fbd;--card:#1d1829;--line:#322b45;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px 320px at 12% 6%,color-mix(in srgb,var(--teal) 22%,transparent),transparent 70%),radial-gradient(480px 300px at 88% 10%,color-mix(in srgb,var(--magenta) 18%,transparent),transparent 70%)}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:36px 20px 56px;text-align:center}
+.logo{display:block;width:clamp(190px,34vw,300px);height:auto;margin:0 auto 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lead{margin:10px auto 0;max-width:620px;font-size:clamp(18px,2.6vw,22px);font-weight:600}
+.about{margin:12px auto 0;max-width:620px;color:var(--muted);font-size:clamp(16px,2.2vw,18px)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:34px 0 0;text-align:left}
+.door{display:flex;flex-direction:column;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 22px 20px;box-shadow:var(--shadow)}
+.door h2{margin:0;font-size:22px;font-weight:800}
+.door p{margin:0 0 12px;color:var(--muted);font-size:16px}
+.btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:999px;border:2px solid transparent;font:800 18px 'Open Sans',sans-serif;text-decoration:none;cursor:pointer}
+a.btn{background:var(--teal);color:#fff}
+a.btn:hover{filter:brightness(1.08)}
+a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.off{background:transparent;color:var(--muted);border:2px dashed var(--muted);cursor:not-allowed}
+.foot{margin-top:40px;color:var(--muted);font-size:14px}
+
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 6px}.top .grow{flex:1;min-width:220px}
+.top img{width:90px;height:auto;display:block}
+a.btn.sm{min-height:44px;font-size:16px;padding:8px 20px;margin:0}
+a.btn.ghost{background:transparent;color:var(--teal);border-color:var(--teal)}
+h1.pg{margin:0;font-size:clamp(26px,4.4vw,40px);font-weight:800;line-height:1.1}
+.wrap.wide{max-width:1040px;text-align:left}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:999px;overflow:hidden;margin:14px 0 4px}
+.seg button{font:800 17px 'Open Sans',sans-serif;background:var(--card);color:var(--ink);border:0;padding:10px 26px;min-height:46px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.lvd{color:var(--muted);margin:6px 0 18px;max-width:640px}
+.topics{display:block}
+.row{margin:0 0 16px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ban{position:relative;display:block;width:100%;height:170px;padding:0;border:0;cursor:pointer;background:#2a2140;text-align:left;font:inherit;color:inherit}
+.ban img{width:100%;height:100%;object-fit:cover;display:block}
+.ban::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--s1) 0,var(--s2) 34%,var(--s3) 62%);pointer-events:none}
+.ban .tt{position:absolute;left:26px;top:50%;transform:translateY(-50%);font-size:clamp(22px,3.6vw,36px);font-weight:800;line-height:1.1;max-width:52%;color:var(--tc);text-shadow:var(--ts);z-index:2}
+.ban .ch{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);color:#2b2540;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;transition:transform .2s;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ban[aria-expanded=true] .ch{transform:translateY(-50%) rotate(180deg)}
+.ban:focus-visible{outline:4px solid var(--gold);outline-offset:-4px}
+.row.eco{--s1:rgba(8,40,92,.7);--s2:rgba(8,40,92,.4);--s3:rgba(8,40,92,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#E6F0E0;--ph:#3d8b5a}
+.row.me{--s1:rgba(60,36,4,.7);--s2:rgba(60,36,4,.4);--s3:rgba(60,36,4,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#FBF1DA;--ph:#c98a1c}
+.row.iv{--s1:rgba(18,6,43,.7);--s2:rgba(18,6,43,.4);--s3:rgba(18,6,43,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#F1EAFB;--ph:#7a5fd0}
+.row.evo{--s1:rgba(255,241,227,.86);--s2:rgba(255,241,227,.5);--s3:rgba(255,241,227,0);--tc:#4A2A17;--ts:none;--pn:#FFF0E3;--ph:#d9783a}
+@media(prefers-color-scheme:dark){.row.eco{--pn:#1a2a22}.row.me{--pn:#2a2212}.row.iv{--pn:#221a35}.row.evo{--pn:#2b1f18}}
+.pan{padding:16px;background:var(--pn)}.pan[hidden]{display:none}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.act{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:2px solid transparent;border-radius:14px;padding:10px;min-height:64px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.act:hover{border-color:var(--ph)}.act:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.act .th{flex:none;width:58px;height:58px;border-radius:12px;background-size:cover;background-position:center}
+.act b{display:block;font-size:16px;line-height:1.25}.act small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.act .th{position:relative}.act .bd{position:absolute;right:-5px;bottom:-5px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}.act .bd svg{width:15px;height:15px}
+.kd{display:inline-flex;align-items:center;gap:5px;font-weight:700}.kd svg{width:14px;height:14px}
+.k-lab{color:#1f7a8c}.k-sim{color:#6a3fd6}.k-data{color:#b5651d}
+@media (prefers-color-scheme:dark){.k-lab{color:#5fc3d6}.k-sim{color:#a48bff}.k-data{color:#f0a860}.act .bd{background:#1d2140}}
+.chip{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 9px;margin-left:6px;background:color-mix(in srgb,var(--gold) 28%,transparent);vertical-align:middle}
+.soon{color:var(--muted);font-size:14px;margin:6px 0 4px}
+details.si{margin:12px 0 0}details.si>summary{cursor:pointer;font-weight:700}
+#signin .bvl-box{background:var(--card);color:var(--ink);border-color:var(--line)}#signin .bvl-s{color:var(--muted)}#signin select,#signin input{background:var(--bg);color:var(--ink);border-color:var(--line)}#signin a{color:inherit}#signin .bvl-box button.g{background:transparent;color:var(--ink);border-color:var(--muted)}
+.err{background:#fdecea;border:2px solid #c0392b;color:#7a1f16;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:600}
+table.cat{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}table.cat th,table.cat td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}table.cat th{background:color-mix(in srgb,var(--teal) 14%,var(--card))}
+.sc{white-space:nowrap}.tw{overflow-x:auto}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.filters select{font:600 15px 'Open Sans',sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+</style>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap wide">
+<div class="top"><a href="/"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="Exploratory Biology home" width="64" height="73"></picture></a>
+<div class="grow"><h1 class="pg">Welcome to Exploratory Biology</h1><p class="lead" style="margin:6px 0 0;max-width:640px;text-align:left;font-size:18px">Hands-on virtual labs, explorations and simulations. Pick a level, then choose a topic.</p></div>
+<a class="btn sm ghost" href="/teacheraccess/">Teacher Resources</a></div>
+<details class="si"><summary>Sign in to save your work (optional)</summary><section id="signin" aria-label="Sign in"></section></details>
+<div id="err"></div>
+<div class="seg" role="group" aria-label="Level"><button type="button" data-l="bio" aria-pressed="true">Biology</button><button type="button" data-l="hon" aria-pressed="false">Honors</button></div>
+<p class="lvd" id="lvd"></p>
+<main class="topics" id="topics"></main>
+<footer id="site-footer"></footer>
+</div>
+<script src="/assets/footer.js"></script>
+<script src="/assets/library.js"></script>
+<script>
+(function(){
+var D={bio:"Biology: activities with read-aloud support, word banks and guided answer choices.",hon:"Honors: activities with more open-ended questions and extended explanations."};
+var level="bio";try{level=localStorage.getItem("bvl:oalevel")||"bio"}catch(e){}if(level!=="hon"&&level!=="bio")level="bio";
+var items=[];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shown(a){return BVL.preview||BVL.released({id:a.id,release:a.release},"pub")}
+var ART={eco:"/assets/oa/banner-eco.jpg",me:"/assets/oa/banner-me.jpg",iv:"/assets/oa/banner-iv.jpg",evo:"/assets/oa/banner-evo.jpg"},POS={eco:"50% 62%"};
+var open={};
+function ordOf(a){var b=a.entry&&a.entry.blk||{},o=[(b.pub||{}).ord,(b[level]||{}).ord];for(var i=0;i<o.length;i++){var n=parseFloat(o[i]);if(!isNaN(n))return n}return 1e6}
+function draw(){
+  document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.l===level))});
+  document.getElementById("lvd").textContent=D[level];
+  var list=items.filter(function(a){return a.level===level&&shown(a)}).map(function(a,i){return{a:a,i:i,o:ordOf(a)}}).sort(function(x,y){return x.o-y.o||x.i-y.i}).map(function(x){return x.a});
+  document.getElementById("topics").innerHTML=LIB.TOPICS.map(function(t){
+    var mine=list.filter(function(a){return a.topic===t.id||a.also===t.id});
+    var isOpen=!!open[t.id];
+    var h=mine.map(function(a){var k=kindOfType(a.type);return'<a class="act" href="'+esc(a.url)+'"><span class="th" style="background-image:url(/assets/oa/icon-'+t.id+'.jpg)"><span class="bd k-'+k+'">'+KI[k]+'</span></span><span><b>'+esc(a.title)+(a.topic!==t.id?'<i class="chip">also fits here</i>':"")+'</b><small><span class="kd k-'+k+'">'+KI[k]+esc(kindLabel(a))+'</span></small></span></a>'}).join("");
+    return'<section class="row '+t.id+'" data-t="'+t.id+'"><button type="button" class="ban" id="b-'+t.id+'" aria-expanded="'+isOpen+'" aria-controls="p-'+t.id+'"><img src="'+ART[t.id]+'" alt="" style="object-position:'+(POS[t.id]||"50% 50%")+'"><span class="tt">'+esc(t.title)+'</span><span class="ch" aria-hidden="true">&#9662;</span></button><div class="pan" id="p-'+t.id+'" role="region" aria-labelledby="b-'+t.id+'"'+(isOpen?"":" hidden")+'>'+(h?'<div class="gr">'+h+"</div>":'<p class="soon">Activities coming soon.</p>')+"</div></section>"}).join("")}
+document.getElementById("topics").addEventListener("click",function(e){var b=e.target.closest(".ban");if(!b)return;var o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!o));b.nextElementSibling.hidden=o;
+  document.querySelectorAll("#topics .row").forEach(function(r){open[r.dataset.t]=r.querySelector(".ban").getAttribute("aria-expanded")==="true"});});
+document.querySelector(".seg").onclick=function(e){var b=e.target.closest("button");if(!b)return;level=b.dataset.l;try{localStorage.setItem("bvl:oalevel",level)}catch(x){}draw()};
+var KI={lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>',sim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/></svg>',data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>'};
+function kindOfType(t){return t==="Simulation"?"sim":t==="Data"?"data":"lab"}
+function kindLabel(a){return a.type==="Data"?"Data and reference":(a.type||"Lab or exploration")}
+LIB.start(function(list){items=list;
+  try{BVL.mountSignIn(document.getElementById("signin"),function(){var c=BVL.course();if(c&&c!=="open"){location.href=BVL.courseUrl(c)}else draw()})}catch(e){}
+  draw()},function(f){document.getElementById("err").innerHTML='<div class="err">Teacher: the file /assets/'+f+' could not be loaded.</div>'});
+})();
+</script>
+</body>
+</html>
