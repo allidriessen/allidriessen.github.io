@@ -443,7 +443,7 @@ const mg=()=>{if(gearPage())B.mountGear()};if(document.readyState==="loading")do
 /* Where did the visitor come from? Open Access pages and class (rhs) pages leave a note for this browser tab.
    An activity page then points its "back to Unit N" link to the right place: the class unit page, or the Open Access page. */
 B.fixBack=()=>{try{const path=location.pathname,SS=window.sessionStorage;
- if(/^\/openaccess\/|^\/catalog\//.test(path)){SS.setItem("bvl:from","open");return}
+ if(/^\/(explore|openaccess)\/|^\/catalog\//.test(path)){SS.setItem("bvl:from","open");return}
  if(/^\/rhs\//.test(path)){SS.setItem("bvl:from","rhs");return}
  }catch(e){}};
 B.fixBack();
@@ -453,10 +453,14 @@ B.browserKind=()=>{const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(
  if(/Schoology|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(ua))return"app";
  if(ios&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua))return"app";
  return"browser"};
+/* Which section / icon an activity gets: the Publish tab's "type" column wins (Lab, Exploration, Simulation, Data); otherwise the activity's group in units.js; otherwise def. */
+B.kindOf=(a,def)=>{const id=String(a.id||"").toLowerCase(),e=B.sched&&(B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()])),s=String((e&&e.type)||"").toLowerCase();
+ if(/^(data|ref)/.test(s))return"data";if(/^sim/.test(s))return"sim";if(/^(lab|expl)/.test(s))return"lab";
+ const g=a.group;if(g==="data"||g==="sim"||g==="lab")return g;return def||"lab"};
 B.markBackup=()=>{set("lastbackup",{t:Date.now()})};
 B.lastSave=()=>{const u=B.user();if(!u)return 0;const d=get("data:"+u.id)||{};let t=0;Object.keys(d).forEach(k=>{if(d[k]&&d[k].t>t)t=d[k].t});return t};
 B.ago=t=>{if(!t)return"never";const m=Math.round((Date.now()-t)/60000);if(m<2)return"just now";if(m<60)return m+" minutes ago";const h=Math.round(m/60);if(h<48)return h+" hour"+(h>1?"s":"")+" ago";const d=Math.round(h/24);return d+" days ago"};
-B.saveInfo=el=>{const lb=get("lastbackup"),d=document.createElement("p");d.className="bvl-s";d.innerHTML="<b>Last backup:</b> "+(lb?B.ago(lb.t):"never. Tap <b>Get resume code</b> or <b>Save progress file</b> below.")+' <a href="'+ROOT+'storagecheck.html">Check that saving works on this device</a>';el.querySelector(".bvl-box")&&el.querySelector(".bvl-box").appendChild(d)};
+B.saveInfo=el=>{const lb=get("lastbackup"),d=document.createElement("p");d.className="bvl-s";d.innerHTML="<b>Last backup:</b> "+(lb?B.ago(lb.t):"never. Tap <b>Save progress file</b> below to download your current progress.")+' <a href="'+ROOT+'storagecheck.html">Check that saving works on this device</a>';el.querySelector(".bvl-box")&&el.querySelector(".bvl-box").appendChild(d)};
 B.persist=()=>{try{if(B.user()&&navigator.storage&&navigator.storage.persist){const p=get("persisted");if(p&&p.r)return;navigator.storage.persist().then(r=>set("persisted",{r:!!r,t:Date.now()})).catch(()=>{})}}catch(e){}};
 B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.classList.contains("emb"))return;
  const SS=sessionStorage;
@@ -469,7 +473,7 @@ B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.
  if(B.isActivity()&&B.user()){const lb=get("lastbackup"),sn=get("remsnooze"),ls=B.lastSave(),now=Date.now();
   if(ls&&(!lb||now-lb.t>3*864e5)&&(!sn||now>sn.t)){setTimeout(()=>{if(document.getElementById("bvlrem"))return;const t=document.createElement("div");t.id="bvlrem";t.setAttribute("role","note");
    t.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;max-width:min(520px,94vw);background:#241a38;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 'Open Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
-   t.innerHTML="💾 <b>Back up your work.</b> Your answers live on this device only. Get a resume code in the <b>Save my progress</b> box at the bottom of the page. <div style='margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'><button type='button' id='bvlro' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:0;background:#8fe0b0;color:#10301c;padding:7px 12px;cursor:pointer'>Take me there</button><button type='button' id='bvlrx' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #8f86a8;background:none;color:#fff;padding:5px 12px;cursor:pointer'>Remind me tomorrow</button></div>";
+   t.innerHTML="💾 <b>Back up your work.</b> Your answers live on this device only. Open the <b>Save my progress</b> box at the bottom of the page and <b>download your current progress</b>. <div style='margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'><button type='button' id='bvlro' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:0;background:#8fe0b0;color:#10301c;padding:7px 12px;cursor:pointer'>Take me there</button><button type='button' id='bvlrx' style='font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #8f86a8;background:none;color:#fff;padding:5px 12px;cursor:pointer'>Remind me tomorrow</button></div>";
    document.body.appendChild(t);
    t.querySelector("#bvlrx").onclick=()=>{set("remsnooze",{t:Date.now()+864e5});t.remove()};
    t.querySelector("#bvlro").onclick=()=>{const f=document.getElementById("bvlfsave");if(f){f.open=true;f.scrollIntoView({behavior:"smooth",block:"start"})}t.remove()}},4000)}}
