@@ -122,6 +122,11 @@ a.ac:hover,a.ac:focus-visible{box-shadow:0 6px 16px rgba(0,0,0,.14);transform:tr
 .ac .mg{flex:none;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:filter 1.8s ease-out}
 .ac .at{display:flex;flex-direction:column;gap:3px;min-width:0}.ac .at b{font-size:17px;line-height:1.2}.ac .ad{font-size:13px;color:var(--muted,#6a647a)}
 .ac .pl{align-self:flex-start;font-style:normal;margin-top:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#dff3e6;color:#1d6b3a}
+.ac .mgw{position:relative;flex:none;width:84px;height:84px}.ac .mgw .mg{width:84px;height:84px}.ac .bd{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}.ac .bd svg{width:16px;height:16px}
+.ac .kd{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-top:2px}.ac .kd svg{width:14px;height:14px}
+.ac .k-lab,.ugrp .k-lab{color:#1f7a8c}.ac .k-sim,.ugrp .k-sim{color:#6a3fd6}.ac .k-data,.ugrp .k-data{color:#b5651d}
+.ugrp{margin:18px 0 4px}.ugrp h3{margin:0;font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}.ugrp h3 svg{width:20px;height:20px}.ugrp p{margin:2px 0 10px;color:var(--muted,#6a647a);font-weight:600;font-size:14px}
+@media(prefers-color-scheme:dark){.ac .k-lab,.ugrp .k-lab{color:#5fc3d6}.ac .k-sim,.ugrp .k-sim{color:#a48bff}.ac .k-data,.ugrp .k-data{color:#f0a860}.ac .bd{background:#1d2140}}
 .ac.lk .mg,.ac.fresh .mg{filter:blur(5px) grayscale(.4) opacity(.7)}.ac .pl.new{background:#ffe3b0;color:#7a4300}.ac.lk .pl{background:#e8edf0;color:#5b7480}.ac.lk .at b{color:var(--muted,#6a647a);font-weight:600;font-size:15px}
 @media(prefers-color-scheme:dark){.ac .pl{background:#1f4a33;color:#b8f0cc}.ac .pl.new{background:#6b4300;color:#ffe3b0}.ac.lk .pl{background:#26373f;color:#9ab3bd}}
 @media(max-width:640px){.ucards,.uacts{grid-template-columns:1fr}.uhero{aspect-ratio:2/1}.uc{aspect-ratio:3.4/1}.uhero .utx{left:12px;max-width:66%;padding:8px 12px}.uc .utx{max-width:56%}}
@@ -408,14 +413,17 @@ const relTag=(it,rw)=>{const a=rw&&rw.rel?pdate(rw.rel):(it.release?new Date(it.
  if(now<new Date(a.getFullYear(),a.getMonth(),a.getDate()+3))return{t:"New",n:1};
  return{t:"Released "+a.toLocaleDateString("en-US",a.getFullYear()===now.getFullYear()?{month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"})}};
 /* the activity cards: each carries the unit's magnifying glass */
-B.unitCards=(el,items00,N)=>{const seen=get("seen")||{},fresh=[];
+B.kindIcons={lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>',sim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/></svg>',data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>'};
+B.kindNames={lab:"Lab or exploration",sim:"Simulation",data:"Data and reference"};
+B.unitCards=(el,items00,N,def)=>{const seen=get("seen")||{},fresh=[];
  const items0=items00.filter(it=>{if(B.preview)return true;const r=B.row(it.id);return !(r&&r.v3&&!r.listed)});
  const items=items0.map((it,i)=>{const r=B.row(it.id),n=r&&r.ord!==""?parseFloat(r.ord):NaN;return{it,i,n,k:isNaN(n)?i+1:n}}).sort((a,b)=>a.k-b.k||(isNaN(a.n)-isNaN(b.n))||a.i-b.i);
  const mg='<img class="mg" src="/assets/units/mag-'+N+'.png" alt="" width="84" height="84">';
  el.classList.remove("tiles");el.classList.add("uacts");
  el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);const tg=relTag(it,rw);
   if(!open)return'<div class="ac lk" aria-label="Not yet discovered">'+mg+'<span class="at"><b>Not yet discovered</b></span></div>';
-  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'">'+mg+'<span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
+  const kd=def||B.kindOf(it,/-sim$/.test(String(it.id||""))?"sim":"lab");
+  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'"><span class="mgw k-'+kd+'">'+mg+'<span class="bd">'+B.kindIcons[kd]+'</span></span><span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<span class="kd k-'+kd+'">'+B.kindIcons[kd]+B.kindNames[kd]+'</span><i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 /* the big banner at the top of a unit page */
 B.unitHero=(el,N,title,lock)=>{if(!el)return;el.innerHTML='<div class="uhero'+(lock?" lk":"")+'"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
@@ -436,7 +444,11 @@ B.unitHome=(el,list,C)=>{
    const inner='<img src="/assets/units/card-'+x.n+'.jpg" alt=""><span class="utx"><span class="un2">Unit '+x.n+'</span><span class="ut2">'+(hide?"Coming soon":ushort(x,title(x)))+'</span></span><span class="ch">'+st+'</span>';
    return open?'<a class="uc'+(hide?" lk":"")+'" href="'+urlOf(x)+'" aria-label="Unit '+x.n+': '+esc(title(x))+'">'+inner+'</a>':'<div class="uc'+(hide?" lk":"")+'" aria-label="Unit '+x.n+': '+(hide?"Coming soon":esc(title(x)))+', '+st+'">'+inner+'</div>'}).join("")+'</div>'}
  el.classList.remove("tiles");el.innerHTML=h;
- if(cur){const ac=BVL.unitActs(C,cur.n,cur);if(ac.length)B.unitCards(document.getElementById("uacts"),ac,cur.n);else document.getElementById("uacts").outerHTML='<p class="gd" style="color:var(--muted,#6a647a);font-weight:600">Activities for this unit are on the way.</p>'}};
+ if(cur){const ac=BVL.unitActs(C,cur.n,cur);if(ac.length){const host=document.getElementById("uacts"),dk=C==="hon"?"sim":"lab",ks=["lab","sim","data"],by={};ks.forEach(k=>by[k]=ac.filter(a=>B.kindOf(a,dk)===k));
+   if(ks.filter(k=>by[k].length).length>1){const T={lab:["Virtual labs & explorations","Guided activities with questions to answer along the way."],sim:["Independent simulators","Open-ended tools to explore on your own, as many times as you like."],data:["Data and reference tools","Real data and background information to explore and refer to as you answer your questions."]};
+    host.className="";host.innerHTML=ks.filter(k=>by[k].length).map(k=>'<section class="ugrp"><h3 class="k-'+k+'">'+B.kindIcons[k]+T[k][0]+'</h3><p>'+T[k][1]+'</p><div class="uacts" id="ug-'+k+'"></div></section>').join("");
+    ks.forEach(k=>{if(by[k].length)B.unitCards(document.getElementById("ug-"+k),by[k],cur.n,k)})}
+   else B.unitCards(host,ac,cur.n,ks.find(k=>by[k].length))}else document.getElementById("uacts").outerHTML='<p class="gd" style="color:var(--muted,#6a647a);font-weight:600">Activities for this unit are on the way.</p>'}};
 document.addEventListener("DOMContentLoaded",B.bar);
 const gearPage=()=>B.isActivity()||/^\/iv\/hon\/cce-exp\.html$/.test(location.pathname);
 const mg=()=>{if(gearPage())B.mountGear()};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mg);else mg();
