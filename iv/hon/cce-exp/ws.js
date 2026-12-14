@@ -14,12 +14,20 @@ function load(){const d=B()&&B().load(K);if(d)D={ans:d.ans||{},mc:d.mc||{},ch:d.
 const SEC=["ans","mc","ch","sec","pr","vp","sk"];let BASE={};
 function snap(){BASE={};SEC.forEach(k=>{BASE[k]={};Object.keys(D[k]).forEach(i=>BASE[k][i]=JSON.stringify(D[k][i]))});BASE.sig=JSON.stringify(D.sig)}
 function merge(){const d=B()&&B().load(K);if(!d)return;
- SEC.forEach(k=>{const st=d[k]||{};Object.keys(st).forEach(i=>{if(!(i in D[k])||JSON.stringify(D[k][i])===BASE[k][i]){D[k][i]=st[i];BASE[k][i]=JSON.stringify(st[i])}})});
- if(JSON.stringify(D.sig)===BASE.sig&&d.sig!=null){D.sig=d.sig||"";BASE.sig=JSON.stringify(D.sig)}}
+ SEC.forEach(k=>{const st=d[k]||{};Object.keys(st).forEach(i=>{const sj=JSON.stringify(st[i]);if(!(i in D[k])||(JSON.stringify(D[k][i])===BASE[k][i]&&sj!==BASE[k][i])){D[k][i]=st[i];BASE[k][i]=sj}})});
+ if(JSON.stringify(D.sig)===BASE.sig&&d.sig!=null&&JSON.stringify(d.sig)!==BASE.sig){D.sig=d.sig||"";BASE.sig=JSON.stringify(D.sig)}}
+/* Safety copy. A second copy of this worksheet's saved record is kept in a separate browser item (never in the save file or PDF).
+   It only ever grows: it is refreshed when the current record has at least as much work, and on load anything the backup has that the
+   current record has lost is put back. "Erase my work" removes it too (BVL.resetActivity). */
+const BKEY=()=>{const u=B()&&B().user&&B().user();return u?"bvl:bak:"+u.id+":"+K:null};
+const amt=d=>!d?0:Object.values(d.ans||{}).filter(v=>v&&String(v).trim()).length+Object.values(d.mc||{}).filter(q=>q&&q.d).length+Object.keys(d.vp||{}).length+Object.keys(d.sec||{}).length+Object.keys(d.ch||{}).length;
+function backup(){try{const k=BKEY();if(!k)return;let old=null;try{old=JSON.parse(localStorage.getItem(k))}catch(e){}
+ if(old&&old.d){let back=0;SEC.forEach(g=>{const o=old.d[g]||{};Object.keys(o).forEach(i=>{if(!(i in D[g])){D[g][i]=o[i];back++}})});if(!D.sig&&old.d.sig){D.sig=old.d.sig;back++}if(back)save()}
+ const now=B().load(K);if(now&&amt(now)>0&&(!old||amt(now)>=amt(old.d)))localStorage.setItem(k,JSON.stringify({t:Date.now(),d:now}))}catch(e){}}
 function save(){if(!B())return;merge();const n=Object.values(D.ans).filter(v=>v&&v.trim()).length,m=Object.values(D.mc).filter(q=>q.d).length;
  B().save(K,{title:"Cancer Cell Exploration · worksheet",summary:n+" written answers, "+m+" questions answered",ans:D.ans,mc:D.mc,ch:D.ch,sec:D.sec,sig:D.sig,pr:D.pr,vp:D.vp,sk:D.sk});snap()}
 const WS=window.WS={
- load,save,sync:()=>merge(),
+ load,save,backup,sync:()=>merge(),
  ans:k=>D.ans[k]||"",
  mcGet:id=>D.mc[id],
  mc(id,o){D.mc[id]={...(D.mc[id]||{}),...o};save()},
@@ -196,5 +204,5 @@ WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
   try{const r=build();const nm="Cancer-Cell-Exploration-"+r.p.name.replace(/\s+/g,"-")+".pdf";r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);m.textContent="Your PDF was saved. Check your Downloads or Files app, then upload it to Schoology.";}
   catch(e){m.className="bvl-msg e";m.textContent="Sorry, the PDF could not be made ("+e.message+")."}btn.disabled=false}};
 WS.build=build;
-snap();load();
+snap();load();backup();addEventListener("pagehide",backup);document.addEventListener("visibilitychange",()=>{if(document.hidden)backup()});
 })();
