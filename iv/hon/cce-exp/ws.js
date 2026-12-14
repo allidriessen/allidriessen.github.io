@@ -5,16 +5,34 @@ const K="cce-ws",HOME_PATH="/iv/hon/cce-exp.html";
 const FINAL_PART="p6"; /* the last page of the lesson: the signature and PDF download appear ONLY here. */
 let D={ans:{},mc:{},ch:{},sec:{},sig:"",pr:{},vp:{},sk:{}};
 const B=()=>window.BVL;
-function load(){const d=B()&&B().load(K);if(d)D={ans:d.ans||{},mc:d.mc||{},ch:d.ch||{},sec:d.sec||{},sig:d.sig||"",pr:d.pr||{},vp:d.vp||{},sk:d.sk||{}}}
-function save(){if(!B())return;const n=Object.values(D.ans).filter(v=>v&&v.trim()).length,m=Object.values(D.mc).filter(q=>q.d).length;
- B().save(K,{title:"Cancer Cell Exploration · worksheet",summary:n+" written answers, "+m+" questions answered",ans:D.ans,mc:D.mc,ch:D.ch,sec:D.sec,sig:D.sig,pr:D.pr,vp:D.vp,sk:D.sk})}
+function load(){const d=B()&&B().load(K);if(d)D={ans:d.ans||{},mc:d.mc||{},ch:d.ch||{},sec:d.sec||{},sig:d.sig||"",pr:d.pr||{},vp:d.vp||{},sk:d.sk||{}};snap()}
+/* Every part of the lesson is its own frame with its own copy of the saved data, and all frames stay open at once.
+   A frame used to write its whole copy back on every save, so a frame opened earlier could erase answers that
+   another part had saved since (the bug: "some parts save, others do not"; also missing work on the PDF).
+   Now each frame remembers what it last read or wrote (BASE), and before every save it pulls in the stored value
+   of every item it has NOT changed itself. Only the items this frame changed are written. */
+const SEC=["ans","mc","ch","sec","pr","vp","sk"];let BASE={};
+function snap(){BASE={};SEC.forEach(k=>{BASE[k]={};Object.keys(D[k]).forEach(i=>BASE[k][i]=JSON.stringify(D[k][i]))});BASE.sig=JSON.stringify(D.sig)}
+function merge(){const d=B()&&B().load(K);if(!d)return;
+ SEC.forEach(k=>{const st=d[k]||{};Object.keys(st).forEach(i=>{const sj=JSON.stringify(st[i]);if(!(i in D[k])||(JSON.stringify(D[k][i])===BASE[k][i]&&sj!==BASE[k][i])){D[k][i]=st[i];BASE[k][i]=sj}})});
+ if(JSON.stringify(D.sig)===BASE.sig&&d.sig!=null&&JSON.stringify(d.sig)!==BASE.sig){D.sig=d.sig||"";BASE.sig=JSON.stringify(D.sig)}}
+/* Safety copy. A second copy of this worksheet's saved record is kept in a separate browser item (never in the save file or PDF).
+   It only ever grows: it is refreshed when the current record has at least as much work, and on load anything the backup has that the
+   current record has lost is put back. "Erase my work" removes it too (BVL.resetActivity). */
+const BKEY=()=>{const u=B()&&B().user&&B().user();return u?"bvl:bak:"+u.id+":"+K:null};
+const amt=d=>!d?0:Object.values(d.ans||{}).filter(v=>v&&String(v).trim()).length+Object.values(d.mc||{}).filter(q=>q&&q.d).length+Object.keys(d.vp||{}).length+Object.keys(d.sec||{}).length+Object.keys(d.ch||{}).length;
+function backup(){try{const k=BKEY();if(!k)return;let old=null;try{old=JSON.parse(localStorage.getItem(k))}catch(e){}
+ if(old&&old.d){let back=0;SEC.forEach(g=>{const o=old.d[g]||{};Object.keys(o).forEach(i=>{if(!(i in D[g])){D[g][i]=o[i];back++}})});if(!D.sig&&old.d.sig){D.sig=old.d.sig;back++}if(back)save()}
+ const now=B().load(K);if(now&&amt(now)>0&&(!old||amt(now)>=amt(old.d)))localStorage.setItem(k,JSON.stringify({t:Date.now(),d:now}))}catch(e){}}
+function save(){if(!B())return;merge();const n=Object.values(D.ans).filter(v=>v&&v.trim()).length,m=Object.values(D.mc).filter(q=>q.d).length;
+ B().save(K,{title:"Cancer Cell Exploration · worksheet",summary:n+" written answers, "+m+" questions answered",ans:D.ans,mc:D.mc,ch:D.ch,sec:D.sec,sig:D.sig,pr:D.pr,vp:D.vp,sk:D.sk});snap()}
 const WS=window.WS={
- load,save,
+ load,save,backup,sync:()=>merge(),
  ans:k=>D.ans[k]||"",
  mcGet:id=>D.mc[id],
  mc(id,o){D.mc[id]={...(D.mc[id]||{}),...o};save()},
  /* register all questions of a section so unanswered ones show on the PDF */
- mcReg(prefix,qs,opt){qs.forEach((q,i)=>{const id=prefix+":"+i;if(!D.mc[id])D.mc[id]={q:q.q,a:[].concat(q.a).map(k=>q.o[k]).join(" + "),w:0,d:0}});save()},
+ mcReg(prefix,qs,opt){merge();qs.forEach((q,i)=>{const id=prefix+":"+i;if(!D.mc[id])D.mc[id]={q:q.q,a:[].concat(q.a).map(k=>q.o[k]).join(" + "),w:0,d:0}});save()},
  ch:(r,o)=>{if(o){D.ch[r]={...(D.ch[r]||{}),...o};save()}return D.ch[r]||{}},
  sec:(k,o)=>{if(o){D.sec[k]={...(D.sec[k]||{}),...o};save()}return D.sec[k]||{}},
  /* written answer box (typed or Apple Pencil handwriting converted by Scribble; pasting is blocked) */
@@ -182,9 +200,9 @@ WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
    items:()=>Object.keys(D.mc).filter(k=>/^(p[1245]|vp):/.test(k)&&!/^p1:q4:/.test(k)).map(k=>({id:k,kind:"mc",part:k.split(":")[0]})).concat(Object.keys(D.ans).map(k=>({id:k,kind:"w",part:""})))})},m);
  const sync=()=>{const ok=!sig.empty()&&!need.length;btn.disabled=!ok;m.className="bvl-msg e";m.textContent=need[0]||(sig.empty()?"Please sign above to enable the download.":"")};
  const sig=b.sigPad(host.querySelector("#sigw"),D.sig,()=>{D.sig=sig.data();save();sync()});sync();
- btn.onclick=async()=>{btn.disabled=true;m.className="bvl-msg k";m.textContent="Making your PDF…";D.sig=sig.data();save();
+ btn.onclick=async()=>{merge();btn.disabled=true;m.className="bvl-msg k";m.textContent="Making your PDF…";D.sig=sig.data();save();
   try{const r=build();const nm="Cancer-Cell-Exploration-"+r.p.name.replace(/\s+/g,"-")+".pdf";r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);m.textContent="Your PDF was saved. Check your Downloads or Files app, then upload it to Schoology.";}
   catch(e){m.className="bvl-msg e";m.textContent="Sorry, the PDF could not be made ("+e.message+")."}btn.disabled=false}};
 WS.build=build;
-load();
+snap();load();backup();addEventListener("pagehide",backup);document.addEventListener("visibilitychange",()=>{if(document.hidden)backup()});
 })();

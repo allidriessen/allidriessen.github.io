@@ -4,10 +4,17 @@
 const K="ch",B=()=>window.BVL;
 const D=window.LAB_D={mc:{},ans:{},data:{},cap:{},pr:{},sig:"",done:{},order:[]};
 const L=window.LAB={D,K,items:[],part:""};
-L.load=()=>{const d=B()&&B().load(K);if(d){["mc","ans","data","cap","pr","done"].forEach(k=>D[k]=d[k]||{});D.order=d.order||[];D.sig=d.sig||""}};
+/* Two open tabs (or a stale page) must not erase each other's answers: before saving, pull in the stored value of every item this page has not changed itself, and write only our own changes. */
+const SEC=["mc","ans","data","cap","pr","done"];let BASE={};
+const snap=()=>{BASE={};SEC.forEach(k=>{BASE[k]={};Object.keys(D[k]).forEach(i=>BASE[k][i]=JSON.stringify(D[k][i]))});BASE.order=JSON.stringify(D.order);BASE.sig=JSON.stringify(D.sig)};snap();
+const merge=()=>{const d=B()&&B().load(K);if(!d)return;
+ SEC.forEach(k=>{const st=d[k]||{};Object.keys(st).forEach(i=>{const sj=JSON.stringify(st[i]);if(!(i in D[k])||(JSON.stringify(D[k][i])===BASE[k][i]&&sj!==BASE[k][i])){D[k][i]=st[i];BASE[k][i]=sj}})});
+ if(JSON.stringify(D.order)===BASE.order&&d.order&&JSON.stringify(d.order)!==BASE.order){D.order=d.order;BASE.order=JSON.stringify(D.order)}
+ if(JSON.stringify(D.sig)===BASE.sig&&d.sig!=null&&JSON.stringify(d.sig)!==BASE.sig){D.sig=d.sig||"";BASE.sig=JSON.stringify(D.sig)}};
+L.load=()=>{const d=B()&&B().load(K);if(d){["mc","ans","data","cap","pr","done"].forEach(k=>D[k]=d[k]||{});D.order=d.order||[];D.sig=d.sig||""};snap()};
 let tm;L.save=()=>{if(!B())return;clearTimeout(tm);tm=setTimeout(L.saveNow,250)};
-L.saveNow=()=>{if(!B())return;const sc=Object.values(D.mc).filter(q=>!q.pred),n=sc.filter(q=>q.d).length,w=Object.values(D.ans).filter(v=>v&&v.trim()).length;
- B().save(K,{title:"Cellular Homeostasis & Membrane Transport",summary:n+" of "+sc.length+" questions answered, "+w+" written answers",mc:D.mc,ans:D.ans,data:D.data,cap:D.cap,pr:D.pr,done:D.done,order:D.order,sig:D.sig})};
+L.saveNow=()=>{if(!B())return;merge();const sc=Object.values(D.mc).filter(q=>!q.pred),n=sc.filter(q=>q.d).length,w=Object.values(D.ans).filter(v=>v&&v.trim()).length;
+ B().save(K,{title:"Cellular Homeostasis & Membrane Transport",summary:n+" of "+sc.length+" questions answered, "+w+" written answers",mc:D.mc,ans:D.ans,data:D.data,cap:D.cap,pr:D.pr,done:D.done,order:D.order,sig:D.sig});snap()};
 addEventListener("pagehide",()=>L.saveNow());document.addEventListener("visibilitychange",()=>{if(document.hidden)L.saveNow()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 L.esc=esc;

@@ -217,7 +217,7 @@ B.mountSignIn=(el,done)=>{const u=B.user();
 /* clear ONE activity (key k, e.g. "ch") for the signed-in student; other activities are untouched */
 B.resetActivity=k=>{const u=B.user();if(!u)return false;B.noSave=true;const d=get("data:"+u.id)||{};
  const m=typeof k==="function"?k:x=>[].concat(k).some(e=>e.endsWith("*")?x.startsWith(e.slice(0,-1)):(x===e||x==="sc:"+e||x.startsWith("img:"+e+":")));
- Object.keys(d).forEach(x=>{if(m(x))delete d[x]});return set("data:"+u.id,d)};
+ Object.keys(d).forEach(x=>{if(m(x)){delete d[x];try{localStorage.removeItem(P+"bak:"+u.id+":"+x)}catch(e){}}});return set("data:"+u.id,d)};
 /* ---- the activities that save work: the page id, a name, and which saved items belong to it ---- */
 const keyMatch=k=>x=>x===k||x==="sc:"+k||x.indexOf("img:"+k+":")===0||x.indexOf("img:"+k+"-")===0;
 B.ACT={
@@ -318,7 +318,7 @@ B.mountSavePanel=el=>{if(!el)return;const u=B.user();
   code(){B.markBackup();ta.value=B.code();ta.select();m("Resume code ready. Copy it and keep it somewhere safe.","k")},
   load(){if(B.unpack(B.decode(ta.value)))location.reload();else m("That code could not be read.","e")},
   one(){const sel=el.querySelector("#bvleo"),id=sel?sel.value:B.pageId(),a=B.ACT[id];if(!a)return m("Choose an activity first.","e");if(confirm("Erase ALL of your saved answers and progress for "+a.name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(a.m);location.reload()}},
-  reset(){if(confirm("Erase ALL saved work for "+u.name+" on this device, in EVERY activity? This cannot be undone.")){try{localStorage.removeItem(P+"data:"+u.id)}catch(e){}location.reload()}}};
+  reset(){if(confirm("Erase ALL saved work for "+u.name+" on this device, in EVERY activity? This cannot be undone.")){try{localStorage.removeItem(P+"data:"+u.id);Object.keys(localStorage).forEach(x=>{if(x.indexOf(P+"bak:"+u.id+":")===0)localStorage.removeItem(x)})}catch(e){}location.reload()}}};
  B.saveInfo(el);
  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=A[b.dataset.a]);
  $(el,"input[type=file]").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}if(B.unpack(o))location.reload();else m("That file could not be read.","e")};r.readAsText(f)}};
