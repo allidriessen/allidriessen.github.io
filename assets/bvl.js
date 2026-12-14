@@ -423,7 +423,7 @@ B.unitCards=(el,items00,N,def)=>{const seen=get("seen")||{},fresh=[];
  el.innerHTML=items.map(({it,i})=>{const rw=B.row(it.id),ti=(rw&&rw.title)||it.title,ds=(rw&&rw.desc)||it.desc,open=B.released(it),k=it.key||("t"+i),isNew=open&&!seen[k];if(isNew)fresh.push(k);const tg=relTag(it,rw);
   if(!open)return'<div class="ac lk" aria-label="Not yet discovered">'+mg+'<span class="at"><b>Not yet discovered</b></span></div>';
   const kd=def||B.kindOf(it,/-sim$/.test(String(it.id||""))?"sim":"lab");
-  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'"><span class="mgw k-'+kd+'">'+mg+'<span class="bd">'+B.kindIcons[kd]+'</span></span><span class="at"><b>'+esc(ti)+'</b>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<span class="kd k-'+kd+'">'+B.kindIcons[kd]+B.kindNames[kd]+'</span><i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
+  return'<a class="ac'+(isNew?" fresh":"")+'" href="'+it.url+'"><span class="mgw k-'+kd+'">'+mg+'<span class="bd">'+B.kindIcons[kd]+'</span></span><span class="at"><b>'+esc(ti)+'</b><span class="kd k-'+kd+'">'+B.kindIcons[kd]+B.kindNames[kd]+'</span>'+(ds?'<span class="ad">'+esc(ds)+'</span>':"")+'<i class="pl'+(tg.n?" new":"")+'">'+tg.t+'</i></span></a>'}).join("");
  if(fresh.length)setTimeout(()=>{el.querySelectorAll(".fresh").forEach(t=>t.classList.remove("fresh"));fresh.forEach(k=>seen[k]=1);set("seen",seen)},700)};
 /* the big banner at the top of a unit page */
 B.unitHero=(el,N,title,lock)=>{if(!el)return;el.innerHTML='<div class="uhero'+(lock?" lk":"")+'"><img src="/assets/units/card-'+N+'.jpg" alt=""><span class="utx" aria-hidden="true"><span class="un2">Unit '+N+'</span><span class="ut2">'+esc(title)+'</span></span></div>'};
