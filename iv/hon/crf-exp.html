@@ -31,7 +31,12 @@ h2{font-size:clamp(17px,3.8vw,20px);margin:0 0 2px}h3{font-size:16px;margin:14px
 .lg,.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 14px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 .lg i{width:22px;height:4px;border-radius:2px;display:block}.lg.on,.pill.on{border-color:var(--acc);background:var(--soft);color:var(--ink)}
 .pill.on{background:var(--acc);color:#fff}@media (prefers-color-scheme:dark){.pill.on{color:#101328}}
-.cv{position:relative;touch-action:pan-y}svg{width:100%;height:auto;display:block;overflow:visible}
+.cv{position:relative;touch-action:pan-y}.zbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:2px 0 4px;font-size:13px;color:var(--mut)}
+.zbar button{min-width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:800;font-size:16px;cursor:pointer;padding:0 8px}
+.zbar button.fit{font-size:13px;font-weight:700}.zbar button:disabled{opacity:.4}
+.zbar .zv{min-width:44px;text-align:center;font-weight:700}
+.zwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.zwrap>*{margin-left:auto;margin-right:auto}
+svg{width:100%;height:auto;display:block;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;min-width:140px;max-width:240px;opacity:0;transition:opacity .1s;z-index:5}
 .tip b{display:block;font-size:14px}.tip .big{font-size:18px;font-weight:700}
 .note{font-size:12.5px;color:var(--mut);margin:8px 0 0}.src{font-size:12.5px;color:var(--mut);margin-top:8px}.src a{color:var(--acc)}
@@ -430,6 +435,16 @@ function drawScore(){var gs=$("grpSeg");gs.innerHTML="";[["worst","Four lowest-r
 function p3(){$("stageCard").style.display=cancer=="crc"?"":"none";ctl();drawMap();drawScore();drawCmp();drawSel();drawPre();drawSc()}
 function drawAll(){if(cur==1){g1();g3();g4()}if(cur==3){p3();drawStage()}}
 drawCards();drawDay();drawDrinks();
+
+/* Chart size control: a small bar above each graph and the map (smaller, bigger, back to fit). The chart is simply drawn at a different width; a bigger chart scrolls sideways. */
+(function(){var ZS=[.5,.6,.75,.9,1,1.25,1.5,1.75,2];
+ [["cv1","Chart size"],["cv3","Chart size"],["cv4","Chart size"],["cv5","Chart size"],["map","Map size"]].forEach(function(x){var host=$(x[0]);if(!host||!host.parentNode)return;
+  var z=4,wrap=document.createElement("div"),bar=document.createElement("div");wrap.className="zwrap";bar.className="zbar";
+  bar.innerHTML='<span>'+x[1]+'</span><button type="button" class="zm" aria-label="Make smaller">\u2212</button><span class="zv" aria-live="polite">100%</span><button type="button" class="zp" aria-label="Make bigger">+</button><button type="button" class="fit" aria-label="Fit to window">Fit</button>';
+  host.parentNode.insertBefore(bar,host);host.parentNode.insertBefore(wrap,host);wrap.appendChild(host);
+  var m=bar.querySelector(".zm"),pl=bar.querySelector(".zp"),ft=bar.querySelector(".fit"),zv=bar.querySelector(".zv");
+  function set(n){z=Math.max(0,Math.min(ZS.length-1,n));host.style.width=(ZS[z]*100)+"%";zv.textContent=Math.round(ZS[z]*100)+"%";m.disabled=z===0;pl.disabled=z===ZS.length-1;ft.disabled=z===4;drawAll()}
+  m.onclick=function(){set(z-1)};pl.onclick=function(){set(z+1)};ft.onclick=function(){set(4)};set(4)})})();
 var lw=0;function chk(){var w=document.querySelector(".panel").clientWidth;if(Math.abs(w-lw)>2){lw=w;drawAll()}}
 if(window.ResizeObserver)new ResizeObserver(chk).observe(document.querySelector(".panel"));else addEventListener("resize",chk);
 drawAll();
