@@ -46,7 +46,7 @@ const $=id=>document.getElementById(id);
 function toTop(){const st=$("cstage").getBoundingClientRect().top;if(st<0)scrollTo({top:Math.max(0,scrollY+st-10),behavior:"auto"})}
 function startPart(sec){if(started[sec])return;started[sec]=1;
  const root=$("cp-"+sec),P="#cp-"+sec,doc=scopedDoc(root,P),code=$("code-"+sec).textContent;
- const PGi=window.makePG?makePG(doc):null,VPi=window.makeVP?makeVP(doc):null;
+ const PGi=/^p(2|4|5|6)$/.test(sec)?makePG(doc):null,VPi=/^p3[ab]$/.test(sec)?makeVP(doc):null;
  const sc=(a,b)=>{const y=typeof a==="object"&&a?(a.top||0):(b||0);if(y<=0){toTop();return}scrollTo(a,b)};
  try{new Function("document","PG","VP","scrollTo",code)(doc,PGi,VPi,sc)}catch(e){console.error("part "+sec+" failed to start",e);root.insertAdjacentHTML("afterbegin",'<p style="padding:14px;font-weight:700;color:#8d2f4f">This part could not start. Please reload the page. ('+String(e.message||e).replace(/</g,"&lt;")+")</p>")}
  if(sec==="p3a"||sec==="p3b")fit3()}
