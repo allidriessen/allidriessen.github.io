@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Build an Average Day – Exploratory Biology</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<style>
+:root{--bg:#f1f4fc;--card:#fff;--ink:#1c2140;--mut:#4a527a;--line:#d6dcee;--acc:#3a56a8;--teal:#1f7a8c;--soft:#eef2fb;--bio:#2f8f83;--chem:#c0762b;--phys:#7048e8;--A:#e8590c;--B:#7048e8}
+@media (prefers-color-scheme:dark){:root{--bg:#14172b;--card:#1d2140;--ink:#eef0fb;--mut:#aab2d8;--line:#363c66;--acc:#8fa6ff;--teal:#5fc3d6;--soft:#252a50;--bio:#4fc0b0;--chem:#e69a52;--phys:#a48bff;--A:#ff8a4c;--B:#a48bff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Open Sans",system-ui,-apple-system,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:4px 0 2px;font-size:clamp(19px,4.6vw,26px);line-height:1.2}
+h2{font-size:clamp(17px,3.8vw,20px);margin:0 0 2px}h3{font-size:16px;margin:14px 0 4px}
+.sub{margin:0 0 8px;color:var(--mut);font-size:14px}
+.ref{background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:7px 12px;font-size:13.5px;color:var(--mut);margin:6px 0 4px}
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 0;margin:0}
+.tab{flex:1;font:800 14px inherit;font-family:inherit;padding:10px 4px;border-radius:12px 12px 0 0;border:2px solid var(--line);border-bottom:0;background:var(--card);color:var(--mut);cursor:pointer;min-height:46px;line-height:1.15}
+.tab small{display:block;font-weight:600;font-size:11.5px;opacity:.85}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.tab.on{color:#101328}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:0 0 14px 14px;padding:12px;min-height:300px}
+.part{display:none}.part.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.hook{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:2px 0 6px}
+.hook b.big{font-size:clamp(20px,5vw,26px);color:var(--teal);display:block;line-height:1.2}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.lg,.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 14px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.lg i{width:22px;height:4px;border-radius:2px;display:block}.lg.on,.pill.on{border-color:var(--acc);background:var(--soft);color:var(--ink)}
+.pill.on{background:var(--acc);color:#fff}@media (prefers-color-scheme:dark){.pill.on{color:#101328}}
+.cv{position:relative;touch-action:pan-y}.zbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:2px 0 4px;font-size:13px;color:var(--mut)}
+.zbar button{min-width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:800;font-size:16px;cursor:pointer;padding:0 8px}
+.zbar button.fit{font-size:13px;font-weight:700}.zbar button:disabled{opacity:.4}
+.zbar .zv{min-width:44px;text-align:center;font-weight:700}
+.zwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.zwrap>*{margin-left:auto;margin-right:auto}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;min-width:140px;max-width:240px;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{display:block;font-size:14px}.tip .big{font-size:18px;font-weight:700}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}.src{font-size:12.5px;color:var(--mut);margin-top:8px}.src a{color:var(--acc)}
+svg text{fill:var(--mut);font-size:12px}.ax{stroke:var(--line)}.zero{stroke:var(--mut);stroke-width:1.2}
+.ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:opacity .1s}.dim{opacity:.18}.hl{stroke-width:5}
+.bl{fill:var(--ink)!important;font-size:13px}.bv{font-size:13px;font-weight:700;fill:var(--ink)!important}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0;min-height:36px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-top:1px solid var(--line);padding:6px;text-align:center}th{font-size:12.5px;color:var(--mut)}td:first-child,th:first-child{text-align:left}
+.q{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}.q ul{margin:4px 0 0;padding-left:20px}
+.pill:disabled{opacity:.45;cursor:default}
+.go{display:block;width:100%;text-align:center;font:800 15px inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;margin-top:14px;cursor:pointer;min-height:46px}
+@media (prefers-color-scheme:dark){.go{color:#101328}}
+/* carcinogens */
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.cat{border-radius:12px;padding:8px 10px;border:2px solid;font-size:13.5px}.cat b{display:block;font-size:15px}
+.c-bio{border-color:var(--bio)}.c-bio b{color:var(--bio)}.c-chem{border-color:var(--chem)}.c-chem b{color:var(--chem)}.c-phys{border-color:var(--phys)}.c-phys b{color:var(--phys)}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.cc{border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cc>button{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.cc .ic{font-size:26px;width:36px;text-align:center}.cc .tt{flex:1;font-weight:800;font-size:15px;line-height:1.2}.cc .tt small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}
+.chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;color:#fff;white-space:nowrap}
+.k-bio{background:var(--bio)}.k-chem{background:var(--chem)}.k-phys{background:var(--phys)}
+@media (prefers-color-scheme:dark){.chip{color:#101328}}
+.chip.hid{background:var(--line);color:var(--mut)}
+.cc .bd{display:none;padding:0 12px 12px;font-size:14px}.cc.open .bd{display:block}
+.cc .bd ul{margin:4px 0 0;padding-left:20px}.cc .bd h4{margin:8px 0 2px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.lower{background:var(--soft);border-radius:10px;padding:6px 10px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.box{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.box h3{margin:0 0 4px}.box ul{margin:4px 0 0;padding-left:20px}
+.fiber{border:2px solid var(--bio);border-radius:14px;padding:12px;background:var(--card)}
+.fm{height:26px;background:var(--line);border-radius:13px;overflow:hidden;position:relative;margin:8px 0}.fm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7bc77b,#2f8f83);transition:width .25s}
+.fm span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#102a2a;mix-blend-mode:normal}
+.foods{display:flex;flex-wrap:wrap;gap:6px}.food{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font:600 13.5px inherit;font-family:inherit;cursor:pointer;min-height:42px;text-align:left}
+.food b{color:var(--bio)}.food em{display:inline-block;background:var(--bio);color:#fff;border-radius:99px;font-style:normal;font-size:11.5px;padding:0 7px;margin-left:4px}
+.food:active{transform:scale(.97)}
+/* part 3 */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.map{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:8px 0}
+.t{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.05;font-weight:800;position:relative;border:2px solid transparent}
+.t span{font-weight:600;font-size:.72em;opacity:.95}.t.na{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,var(--card) 4px,var(--card) 8px)!important;color:var(--mut)!important}
+.t.sa{border-color:var(--A);box-shadow:0 0 0 2px var(--A)}.t.sb{border-color:var(--B);box-shadow:0 0 0 2px var(--B)}
+.t i{position:absolute;top:-6px;right:-5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:99px;padding:0 5px;line-height:15px}.t.sa i{background:var(--A)}.t.sb i{background:var(--B)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}.scale div{flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,#e4f3f0,#7cc4bb,#1f7a8c,#0b3d4f)}
+.slot{display:flex;gap:8px;margin:6px 0}.slot button{flex:1;border:3px solid;border-radius:12px;background:var(--card);color:var(--ink);font:800 14px inherit;font-family:inherit;padding:8px;cursor:pointer;min-height:48px}
+.slot .a{border-color:var(--A)}.slot .b{border-color:var(--B)}.slot .act{background:var(--soft);outline:3px solid var(--acc);outline-offset:1px}
+.slot small{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
+select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;max-width:100%}
+.cmp td.v{font-weight:800}.cmp td.a{color:var(--A)}.cmp td.b{color:var(--B)}.cmp small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.mini{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}.mini i{display:block;height:100%}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0}.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12.5px;min-width:0;overflow:hidden}
+.stlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.stlg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.cn{font-size:12.5px}
+.hd{all:unset;box-sizing:border-box;display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:clamp(17px,3.8vw,20px);min-height:44px}.hd span:last-child{font-size:13px;color:var(--acc);font-weight:700}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}.cols3 .col h3{margin:0 0 6px;font-size:15px;color:var(--bio)}.foods.v{flex-direction:column;flex-wrap:nowrap}.foods.v .food{width:100%;font-size:13px;padding:6px 8px}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font-size:14px}.gl{font-size:12.5px;color:var(--mut)}
+.food.on{border-color:var(--bio);background:var(--soft)}.nt{border-radius:10px;padding:7px 10px;margin:5px 0;font-size:13.5px;background:var(--soft)}.nt.n1{border-left:4px solid #2f8f83}.nt.n0{border-left:4px solid #d9534f}.nt.n2{border-left:4px solid #e0a526}
+.k-mine{background:var(--acc)}.cc.mine{border-color:var(--acc)}
+.fm.sg i{background:#2f8f83}
+.sc{min-width:620px}.sc th,.sc td{padding:6px 4px;font-size:12.5px}.sc td small{white-space:nowrap}.sc td{font-weight:700}.sc td small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}.sc .gd{background:rgba(47,143,131,.2)}.sc .bd2{background:rgba(217,83,79,.2)}.sc tr.me td{border-top:2px solid var(--acc)}
+@media (max-height:560px){.tabs{position:static}}
+
+.spk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;font-size:16px;border-radius:99px;border:2px solid var(--line);background:var(--card);margin-left:6px;vertical-align:middle}
+.spk:focus-visible{outline:3px solid var(--acc)}
+.rdrow{display:flex;gap:6px;align-items:flex-start}.rdrow>div{flex:1}
+body{font-size:17px}
+</style></head><body><div class="wrap">
+<h1>Build an Average Day</h1>
+<p class="sub">Your choices add up. Build a day and see what it does for your body.</p>
+<div class="ref"><b>Just for exploring.</b> Nothing here is saved or graded. Tap 🔊 to hear any note.</div>
+
+<div class="hook"><b class="big">Cancer starts when DNA is damaged. We can avoid some of that damage.</b>
+<span class="sub rd" style="margin:4px 0 0;display:block">A <b>carcinogen</b> is anything that can cause cancer. How many carcinogens might be in an ordinary day? Build your day and find out.</span></div>
+
+<div class="card" id="bday"><h2>Build an average day</h2>
+<p class="sub rd">Choose what a normal day looks like for you. Tap a food to add one serving. Tap it again to add more. Tap the ×1 tag to take one away. Nothing is saved or shared. The amounts are close, but not exact.</p>
+<div id="bdGroups"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Your day at a glance</h3><button class="pill" id="bdReset" type="button">↺ Reset my day</button></div>
+<div class="mrow"><b>Fiber</b><span class="gl">goal: about 30 grams</span></div><div class="fm"><i id="fmI"></i><span id="fmT"></span></div>
+<div class="mrow"><b>Added sugar</b><span class="gl">limit: 25 grams (about 6 teaspoons)</span></div><div class="fm sg"><i id="sgI"></i><span id="sgT"></span></div>
+<div id="bdNotes"></div>
+<button class="go" id="reveal" type="button">Show the common carcinogens in my day ▼</button></div>
+
+<div class="card" id="carc"><button class="hd" id="carcH" type="button" aria-expanded="false"><span>Common carcinogens</span><span id="carcA">▸ tap to open</span></button>
+<div id="carcB" hidden>
+<p class="rd" style="margin:8px 0">Scientists know of more than 100 carcinogens. They find them with <b>lab tests</b> and by studying large groups of people. Studying patterns of disease in groups of people is called <b>epidemiology</b>.</p>
+<h3>Three categories</h3>
+<div class="cats">
+<div class="cat c-bio"><b>Biological</b>Living things, or conditions in the body, that raise risk. Example: viruses.</div>
+<div class="cat c-chem"><b>Chemical</b>Chemicals that damage DNA. Example: chemicals in tobacco smoke.</div>
+<div class="cat c-phys"><b>Physical</b>Energy that damages DNA. Example: UV light from the sun.</div></div>
+<p class="note">Some things fit more than one category. Scientists do not always agree.</p>
+<h3>Eight common carcinogens</h3>
+<p class="sub">Tap a card to open it. Cards marked <b>In your day</b> match what you picked above. You can hide the categories first to test yourself.</p>
+<div class="seg"><button class="pill" id="hideCat" type="button">Test yourself: hide the categories</button></div>
+<div class="grid" id="cards"></div>
+<p class="note">This is a starting list, not every risk. One day of choices does not decide anything. Being around a carcinogen does not mean you will get cancer. Habits over many years are what add up.</p></div></div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+/* ---------- read aloud ---------- */
+function say(t){try{var sy=window.speechSynthesis;if(!sy)return;sy.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[\u2600-\u27BF\uFE0F\u{1F300}-\u{1FAFF}\u21BA]/gu,"").replace(/\s+/g," ").trim());u.lang="en-US";u.rate=.9;if(window.BVL&&BVL.applyVoice)BVL.applyVoice(u);sy.speak(u)}catch(e){}}
+function addSpk(root){[].forEach.call((root||document).querySelectorAll(".rd"),function(e){if(e.querySelector(".spk"))return;var b=document.createElement("button");b.type="button";b.className="spk";b.setAttribute("aria-label","Read aloud");b.textContent="🔊";b.onclick=function(ev){ev.stopPropagation();var c=e.cloneNode(true);[].forEach.call(c.querySelectorAll(".spk"),function(x){x.remove()});say(c.textContent)};e.appendChild(b)})}
+/* ---------- the eight carcinogens ---------- */
+var CARC=[
+{key:"tob",ic:"🚬",n:"Tobacco products",sub:"Cigarettes, cigars, chewing tobacco, vapes with nicotine",cat:"chem",what:"Tobacco smoke has dozens of chemicals that cause cancer. Chewing tobacco has them too. Tobacco is the top cause of cancer you can prevent. It causes cancers of the lung, mouth, throat and bladder.",low:["Never start. If you use tobacco, quitting helps at any age.","Stay away from secondhand smoke.","Help friends and family who want to quit."]},
+{key:"alc",ic:"🍷",n:"Alcohol",sub:"Beer, wine, liquor",cat:"chem",what:"Your body breaks alcohol down into a chemical that damages DNA. Alcohol is linked to cancers of the mouth, throat, liver, breast and colon. The more a person drinks, the higher the risk.",low:["Not drinking is the lowest-risk choice.","If adults drink, less is better.","Alcohol and tobacco together raise risk even more."]},
+{key:"obe",ic:"⚖️",n:"Obesity or not moving enough",sub:"Extra body fat for many years, and too little activity",cat:"bio",what:"Extra body fat changes hormones and causes swelling (inflammation) in the body. This can make cells divide more. Extra body fat is linked to at least 13 kinds of cancer. Not moving enough raises risk too. Being active is linked to a lower risk of colon, breast and other cancers.",low:["Be active about 60 minutes a day. Walking, sports, dancing and biking all count.","Sit less. Take movement breaks from screens.","Eat mostly plants with lots of fiber. Drink fewer sugary drinks."]},
+{key:"vir",ic:"🦠",n:"Viruses such as HPV",sub:"HPV, hepatitis B and C",cat:"bio",what:"Some infections can turn normal cells into cancer cells. HPV causes almost all cervical cancers and many throat cancers. Hepatitis B and C can lead to liver cancer.",low:["Get the <b>HPV vaccine</b> and the hepatitis B vaccine.","Use protection, or choose abstinence.","Get screened (Pap or HPV tests for the cervix)."]},
+{key:"air",ic:"🏭",n:"Air pollution, poisons and chemicals at work",sub:"Smog, radon gas, asbestos, benzene, pesticides",cat:"chem",what:"Dirty outdoor air can cause lung cancer. Radon (a natural gas that seeps into buildings), asbestos, benzene and some pesticides also raise risk, especially for people who breathe them at work for many years.",low:["Test your home for radon.","Follow safety rules and wear protective gear at work.","Support clean air and clean water laws."]},
+{key:"bpa",ic:"🧴",n:"BPA and plastic chemicals",sub:"Found in some plastics, can linings and receipts",cat:"chem",what:"BPA can act like the hormone estrogen. In animals it changes how cells grow. The evidence in people is still limited. Scientists are still studying it, so many people choose less of it to be safe.",low:["Look for BPA-free products.","Do not microwave food in plastic containers.","Choose fresh or frozen food more often than canned."]},
+{key:"uv",ic:"☀️",n:"UV light",sub:"Sunlight and tanning beds",cat:"phys",what:"Ultraviolet (UV) light damages the DNA in skin cells. Too much UV, and especially sunburns, raises the chance of skin cancer, including melanoma. Tanning beds can cause cancer too.",low:["Wear sunscreen (SPF 30 or higher) and put it on again.","Wear a hat, sunglasses and clothes that cover your skin. Find shade at midday.","Skip tanning beds. Check your skin for new or changing spots."]},
+{key:"diet",ic:"🥩",n:"Food and sugar choices",sub:"Processed meat, red meat, sugary drinks, low fiber",cat:"chem",what:"Processed meats (bacon, hot dogs, deli meat) can cause colon cancer, and red meat probably can too. Eating little fiber, fruit and vegetables is linked to higher risk. <b>Sugar</b> does not cause cancer by itself. But sugary drinks and sweets add calories, which can lead to weight gain.",low:["Fill half your plate with vegetables and fruit. Choose whole grains, beans, nuts, fish and chicken.","Eat processed and red meat less often.","Make water your main drink. Keep added sugar under about 25 g a day. Soda, energy drinks, sweet coffee drinks, juice and sweet tea add up fast."]}];
+var CN={bio:"Biological",chem:"Chemical",phys:"Physical"},hideC=false,touch={};
+function drawCards(){var c=$("cards");c.innerHTML="";CARC.forEach(function(d){var w=document.createElement("div");w.className="cc"+(d.open?" open":"")+(touch[d.key]?" mine":"");
+ w.innerHTML='<button type="button" aria-expanded="'+(!!d.open)+'"><span class="ic">'+d.ic+'</span><span class="tt">'+d.n+'<small>'+d.sub+'</small></span><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+(touch[d.key]?'<span class="chip k-mine">In your day</span>':'')+'<span class="chip '+((hideC&&!d.open)?"hid":"k-"+d.cat)+'">'+((hideC&&!d.open)?"? ? ?":CN[d.cat])+'</span></span></button><div class="bd"><h4>What it does</h4><div class="rd">'+d.what+'</div><h4>How to lower your risk</h4><div class="lower rd"><ul>'+d.low.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div></div>';
+ w.firstChild.onclick=function(){d.open=!d.open;drawCards()};c.appendChild(w)});addSpk($("cards"))}
+$("hideCat").onclick=function(){hideC=!hideC;this.classList.toggle("on",hideC);this.textContent=hideC?"Categories hidden (tap a card to show)":"Test yourself: hide the categories";drawCards()};
+function carcOpen(o){$("carcB").hidden=!o;$("carcH").setAttribute("aria-expanded",o);$("carcA").textContent=o?"▾ tap to close":"▸ tap to open"}
+$("carcH").onclick=function(){carcOpen($("carcB").hidden)};
+/* ---------- build an average day: [name, emoji, fiber g, added sugar g, flag] ---------- */
+var FD=[["Protein and dairy",[["Red meat (burger patty, steak)","🥩",0,0,"red"],["Deli meat, hot dog or bacon","🌭",0,1,"proc"],["Chicken or turkey, baked or grilled","🍗",0,0],["Chicken or turkey, deep-fried (nuggets, tenders)","🍗",1,0,"fried"],["Fish","🐟",0,0],["Eggs","🥚",0,0],["Cheese","🧀",0,0],["Tofu","🫘",1,0],["Beans or lentils, 1 cup","🫘",15,0],["Peanut butter, 2 Tbsp","🥜",2,2],["Plain yogurt","🥛",0,0],["Flavored yogurt","🍦",0,15]],"col"],
+["Grains",[["Bread, bun or pasta: white","🍞",1.5,2,"ref"],["Bread, bun or pasta: whole grain","🍞",3.5,1,"whole"],["Rice: white","🍚",.6,0,"ref"],["Rice: brown","🍚",3.5,0,"whole"],["Oatmeal, 1 cup","🥣",4,0,"whole"],["Cereal: sugary","🥣",1,12,"ref"],["Cereal: whole grain","🥣",5,3,"whole"],["Tortilla (flour or corn)","🌮",1.5,0]],"col"],
+["Fruit and veg",[["Fruit (apple, banana, orange)","🍎",3.5,0],["Berries, 1 cup","🫐",8,0],["Raw veggies (carrots, peppers), 1 cup","🥕",3.5,0],["Cooked veggies (broccoli), 1 cup","🥦",5,0],["Salad with dressing","🥗",4,2],["Avocado, ½","🥑",5,0]],"col"],
+["Drinks",[["Water","💧",0,0],["Unsweetened tea or sparkling water","🍵",0,0],["Milk, 1 cup","🥛",0,0],["Soda, 12 oz","🥤",0,39],["Sugary energy drink, 16 oz","⚡",0,52],["Sweet coffee drink (flavored latte or Frappuccino), 16 oz","☕",0,40],["Sugar-free energy drink (Celsius-type), 12 oz","⚡",0,0],["Coffee, black or with a splash of milk, 12 oz","☕",0,0],["Juice, 12 oz","🧃",.5,31],["Sweet tea or lemonade, 16 oz","🧋",0,34],["Sports drink, 20 oz","🏀",0,34]],"list"],
+["Snacks and sweets",[["French fries, medium","🍟",4,0],["Chips, 1 oz","🥔",1,0],["Candy or chocolate bar","🍫",1,24],["Cookies or ice cream","🍪",1,17],["Toaster pastry or donut","🍩",1,16],["Popcorn, 3 cups","🍿",3.5,0],["Handful of nuts","🥜",3.5,0]],"list"]];
+var QA=[["Pizza, 2 slices","🍕",["Bread, bun or pasta: white","Bread, bun or pasta: white","Cheese"]],["Burger","🍔",["Bread, bun or pasta: white","Red meat (burger patty, steak)","Cheese"]],["Tacos, 2","🌮",["Tortilla (flour or corn)","Tortilla (flour or corn)","Red meat (burger patty, steak)","Cheese"]],["Nuggets and fries","🍟",["Chicken or turkey, deep-fried (nuggets, tenders)","French fries, medium"]],["Hot dog","🌭",["Bread, bun or pasta: white","Deli meat, hot dog or bacon"]],["Turkey sandwich","🥪",["Bread, bun or pasta: white","Bread, bun or pasta: white","Chicken or turkey, baked or grilled"]],["PB&amp;J","🥪",["Bread, bun or pasta: whole grain","Bread, bun or pasta: whole grain","Peanut butter, 2 Tbsp"]],["Pasta with sauce","🍝",["Bread, bun or pasta: white","Cooked veggies (broccoli), 1 cup"]],["Burrito bowl","🌯",["Rice: brown","Beans or lentils, 1 cup","Cooked veggies (broccoli), 1 cup"]],["Eggs and toast","🍳",["Eggs","Eggs","Bread, bun or pasta: whole grain"]]];
+var KEY={};FD.forEach(function(g,gi){g[1].forEach(function(f,i){KEY[f[0]]=gi*100+i})});
+var HAB=[["move","How active were you?",["Mostly sitting (under 20 minutes active)","About 30 minutes active","60 minutes or more active"]],["sun","What about the sun?",["Stayed mostly indoors","Outside, with sunscreen, hat or shade","Outside, no sunscreen","Used a tanning bed"]]];
+var fc={},hab={move:null,sun:null},opt={nic:false,alc:false};
+function analyze(){var fiber=0,sugar=0,proc=0,red=0,any=0,water=0,fried=0,ref=0,whole=0;FD.forEach(function(g,gi){g[1].forEach(function(f,i){var n=fc[gi*100+i]||0;if(!n)return;any+=n;fiber+=n*f[2];sugar+=n*f[3];if(f[4]=="proc")proc+=n;if(f[4]=="red")red+=n;if(f[4]=="fried")fried+=n;if(f[4]=="ref")ref+=n;if(f[4]=="whole")whole+=n;if(g[0]=="Drinks"&&i==0)water+=n})});
+ fiber=Math.round(fiber*10)/10;sugar=Math.round(sugar);var N=[],has=any>0||hab.move!=null||hab.sun!=null||opt.nic||opt.alc,t={};
+ function ok(x){N.push({ok:1,t:x})}function tw(x){N.push({ok:0,t:x})}
+ if(any){
+  if(fiber>=25)ok("<b>Fiber: "+fiber+" g.</b> Great! Fiber helps lower the chance of colon cancer.");else if(fiber>=15)N.push({ok:2,t:"<b>Fiber: "+fiber+" g.</b> Getting close! Beans, fruit and whole grains can help."});else tw("<b>Fiber: "+fiber+" g.</b> That is low. Fiber helps lower the chance of colon cancer. Try beans, fruit, veggies or whole grains.");
+  if(sugar>25)tw("<b>Added sugar: "+sugar+" g.</b> That is over the 25 g limit. Sugar does not cause cancer by itself. But sugary drinks and sweets add calories without filling you up. That can lead to weight gain, and extra body fat is linked to many cancers.");else ok("<b>Added sugar: "+sugar+" g.</b> Under the 25 g limit. Nice!");
+  if(proc)tw("<b>Processed meat</b> (hot dogs, bacon, deli meat) can cause colon cancer. Try to eat it less often.");
+  if(red)tw("<b>Red meat</b> (like hamburger) can raise the chance of cancer if you eat a lot of it for many years. Mix in beans, chicken or fish.");
+  if(fried)tw("<b>Deep-fried food.</b> Frying adds extra fat and calories. These can add up to weight gain over time.");
+  if(ref+whole>0){if(whole>=ref)ok("<b>Whole grains:</b> "+whole+" whole-grain and "+ref+" white servings. Whole grains have fiber.");else tw("<b>Grains:</b> "+ref+" white and "+whole+" whole-grain servings. Trade some for whole grain to get more fiber.")}
+  if(water)ok("<b>Water</b> is the best drink for your body.");
+ }
+ if(hab.move==0)tw("<b>Mostly sitting.</b> Not moving enough raises cancer risk. Try for about 60 minutes of movement a day.");else if(hab.move==1)N.push({ok:2,t:"<b>About 30 minutes active.</b> A good start. The goal for teens is 60 minutes."});else if(hab.move==2)ok("<b>60 minutes or more active.</b> That meets the CDC goal for teens and lowers cancer risk.");
+ if(hab.sun==1)ok("<b>Sunscreen, hat or shade.</b> Great sun protection.");else if(hab.sun==2)tw("<b>No sunscreen outside.</b> UV light from the sun damages skin DNA. Sunburns raise the chance of skin cancer. Use SPF 30 or higher.");else if(hab.sun==3)tw("<b>Tanning bed.</b> Tanning beds can cause cancer. Skip them.");
+ if(opt.nic)tw("<b>Nicotine or tobacco.</b> Tobacco is the top cause of cancer you can prevent.");
+ if(opt.alc)tw("<b>Alcohol.</b> Alcohol is linked to at least 6 kinds of cancer. More alcohol means more risk.");
+ if(any&&(proc||red||sugar>25||fiber<15))t.diet=1;else delete t.diet;
+ if(hab.move==0||(any&&sugar>25))t.obe=1;if(hab.sun>=2)t.uv=1;if(opt.nic)t.tob=1;if(opt.alc)t.alc=1;
+ return{fiber:fiber,sugar:sugar,any:any,N:N,t:t,has:has}}
+function drawDay(){var G=$("bdGroups");G.innerHTML="";
+ HAB.forEach(function(h){var d=document.createElement("div");d.innerHTML="<h3>"+h[1]+"</h3>";var s=document.createElement("div");s.className="seg";h[2].forEach(function(o,i){var b=document.createElement("button");b.type="button";b.className="pill"+(hab[h[0]]===i?" on":"");b.textContent=o;b.onclick=function(){hab[h[0]]=hab[h[0]]===i?null:i;drawDay()};s.appendChild(b)});d.appendChild(s);G.appendChild(d)});
+ var qd=document.createElement("div");qd.innerHTML="<h3>⚡ Quick add: tap a meal to fill in the columns</h3>";var qs=document.createElement("div");qs.className="seg";QA.forEach(function(q){var bt=document.createElement("button");bt.type="button";bt.className="pill";bt.innerHTML=q[1]+" "+q[0];bt.onclick=function(){q[2].forEach(function(nm){var k=KEY[nm];fc[k]=(fc[k]||0)+1});drawDay()};qs.appendChild(bt)});qd.appendChild(qs);G.appendChild(qd);
+ var cols=document.createElement("div");cols.className="cols3";var rest=document.createElement("div");
+ FD.forEach(function(g,gi){var d=document.createElement("div");d.className=g[2]=="col"?"col":"";d.innerHTML="<h3>"+g[0]+"</h3>";var f=document.createElement("div");f.className=g[2]=="col"?"foods v":"foods";g[1].forEach(function(x,i){var k=gi*100+i,n=fc[k]||0,b=document.createElement("button");b.type="button";b.className="food"+(n?" on":"");b.innerHTML=x[1]+" "+x[0]+(n?'<em>×'+n+'</em>':"");b.onclick=function(){fc[k]=(fc[k]||0)+1;drawDay()};if(n){b.querySelector("em").onclick=function(ev){ev.stopPropagation();fc[k]=Math.max(0,n-1);drawDay()}}f.appendChild(b)});d.appendChild(f);(g[2]=="col"?cols:rest).appendChild(d)});
+ var bt2=document.createElement("h3");bt2.textContent="Build your plates: choose from each column";G.appendChild(bt2);G.appendChild(cols);G.appendChild(rest);
+ var o=document.createElement("details");o.innerHTML="<summary>Other habits (optional)</summary>";var s=document.createElement("div");s.className="seg";[["nic","Nicotine or tobacco (vape, cigarettes, pouches)"],["alc","Alcohol"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.className="pill"+(opt[x[0]]?" on":"");b.textContent=x[1];b.onclick=function(){opt[x[0]]=!opt[x[0]];drawDay()};s.appendChild(b)});o.appendChild(s);if(drawDay.open)o.open=true;o.ontoggle=function(){drawDay.open=o.open};G.appendChild(o);
+ var a=analyze();$("bdReset").disabled=!a.has;$("fmI").style.width=Math.min(100,a.fiber/30*100)+"%";$("fmT").textContent=a.fiber+" g of 30 g"+(a.fiber>=30?" 🎉":"");$("sgI").style.width=Math.min(100,a.sugar/25*100)+"%";$("sgI").style.background=a.sugar>25?"#d9534f":"#2f8f83";$("sgT").textContent=a.sugar+" g (limit 25 g)";
+ var n=a.N,good=n.filter(function(x){return x.ok==1}).length,tweak=n.filter(function(x){return x.ok==0}).length;
+ $("bdNotes").innerHTML=a.has?'<p style="margin:8px 0 4px;font-weight:800">'+(good?"✅ "+good+" good choice"+(good>1?"s":""):"")+(good&&tweak?" · ":"")+(tweak?"🔧 "+tweak+" to tweak":"")+'</p>'+n.map(function(x){return'<div class="nt n'+x.ok+' rd">'+(x.ok==1?"✅ ":x.ok==2?"➡️ ":"🔧 ")+x.t+"</div>"}).join(""):'<p class="note">Pick some foods and habits to see how your day adds up.</p>';addSpk($("bdNotes"))}
+$("bdReset").onclick=function(){fc={};hab={move:null,sun:null};opt={nic:false,alc:false};touch={};CARC.forEach(function(d){d.open=false});carcOpen(false);drawDay.open=false;drawCards();drawDay();var b=$("bday").getBoundingClientRect();if(b.top<0)window.scrollTo({top:Math.max(0,b.top+scrollY-60),behavior:"smooth"})};
+$("reveal").onclick=function(){var a=analyze();touch=a.t;CARC.forEach(function(d){d.open=!!touch[d.key]});carcOpen(true);drawCards();var b=$("carc").getBoundingClientRect();window.scrollTo({top:Math.max(0,b.top+scrollY-60),behavior:"smooth"})};
+drawCards();drawDay();addSpk(document);
+</script>
+<script src="/assets/bvl.js"></script>
+<script>if(window.BVL)BVL.guard("iv/bio/day-sim","2099-01-01")</script>
+</body></html>

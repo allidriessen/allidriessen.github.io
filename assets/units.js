@@ -96,7 +96,8 @@ window.BVL_UNITS_BIO=[
 window.BVL_UNITS_CON=JSON.parse(JSON.stringify(window.BVL_UNITS_BIO));
 /* Concepts-only activities */
 window.BVL_UNITS_CON.find(u=>u.n===3).activities.push(
- {key:"con-cce",group:"lab",id:"iv/bio/cce-exp",title:"Cancer Cell Exploration",desc:"Drive a cell around the cell cycle race track, then compare normal and cancer cells.",url:"/iv/bio/cce-exp.html",release:"2099-01-01"});   /* in development: set the real date (or the Google Sheet row iv/bio/cce-exp) when ready */
+ {key:"con-cce",group:"lab",id:"iv/bio/cce-exp",title:"Cancer Cell Exploration",desc:"Drive a cell around the cell cycle race track, then compare normal and cancer cells.",url:"/iv/bio/cce-exp.html",release:"2099-01-01"},
+ {key:"con-day",group:"sim",id:"iv/bio/day-sim",title:"Build an Average Day",desc:"Build a day of food, drinks and habits, then see how it adds up for fiber, sugar and cancer risk.",url:"/iv/bio/day-sim.html",release:"2099-01-01"});   /* in development: set the real date (or the Google Sheet row iv/bio/day-sim) when ready */
 
 /* ===== OLD → NEW IDs. The site now uses topic/level/name-type IDs (for example iv/hon/rcc-exp).
    While the Google Sheet still has rows under the old IDs (for example u3/rcc), the site also looks up the old ID,
