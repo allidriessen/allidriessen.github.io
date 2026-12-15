@@ -33,6 +33,7 @@ CH.init=cfg=>{const i=CH.idx(cfg.id),P=CH.PARTS[i];
  CH.teacherKeys();
  if(cfg.words)CH.wordBox(document.getElementById("wbtop"),cfg.words);
  CH.wordBtn();
+ if(window.VOC)VOC.mount({act:CH.GID,part:cfg.id,root:document.getElementById("pg"),level:"bio"});
  return document.getElementById("pg")};
 CH.finishPart=id=>{LAB.finish(id);LAB.flash("Part complete! Your work is saved.");CH.sync&&CH.sync()};
 /* bottom navigation: Back + Next. Next is locked until the part is done (or teacher mode) */
