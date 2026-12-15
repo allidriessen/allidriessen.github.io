@@ -48,8 +48,8 @@ V.speak=(t,withDef,lv)=>{try{const sy=window.speechSynthesis;if(!sy)return;sy.ca
 const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);border-radius:3px;-webkit-tap-highlight-color:rgba(60,80,160,.15)}
 .vw:focus-visible{outline:3px solid #3a56a8;outline-offset:1px}
 .vw.hl.f{font-weight:700;padding:0 3px;margin:0 -1px}
-.vw.hl.f.v2{background:#fff0a3;border-bottom:2px solid #c99700}
-.vw.hl.f.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
+.vw.hl.f.v2{background:#fff0a3;color:#1c2140;border-bottom:2px solid #c99700}
+.vw.hl.f.v3{background:#cde5ff;color:#1c2140;border-bottom:3px double #2a65bd}
 .vlater-none .vw.hl:not(.f){border-bottom-color:transparent}
 .vbub{position:absolute;z-index:99999;width:min(340px,calc(100vw - 16px));background:#fff;color:#1c2140;border:2px solid #3a56a8;border-radius:14px;box-shadow:0 10px 30px rgba(10,15,50,.35);padding:12px 14px;font:16px/1.45 'Open Sans',system-ui,sans-serif;text-align:left;font-weight:400}
 .vbub .vt{font-weight:800;font-size:19px;line-height:1.2}.vbub .vr{font-style:italic;color:#4a527a;margin-left:6px;font-size:16px}
@@ -63,7 +63,14 @@ const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);bord
 .vtools .vlg{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13px}
 .vtools .vlg i{color:#1c2140;font-style:normal;padding:0 5px;border-radius:3px;font-weight:700}
 .vtools .vlg i.v2{background:#fff0a3;border-bottom:2px solid #c99700}.vtools .vlg i.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
-.ph .vtools{color:#fff}.vtools .vpv{font-size:12px;background:#ece4ff;color:#4b2e83;border-radius:999px;padding:2px 9px}`;
+.ph .vtools{color:#fff}.vtools .vpv{font-size:12px;background:#ece4ff;color:#4b2e83;border-radius:999px;padding:2px 9px}@media (prefers-color-scheme:dark){
+.vw{border-bottom-color:rgba(200,210,245,.65)}
+.vw.hl.f.v2{background:#6b5200;color:#fff6d0;border-bottom:2px solid #ffd23f}
+.vw.hl.f.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
+.vtools .vlg i.v2{background:#6b5200;color:#fff6d0;border-bottom:2px solid #ffd23f}
+.vtools .vlg i.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
+}
+`;
 const addCss=()=>{if(document.getElementById("vocss"))return;const s=document.createElement("style");s.id="vocss";s.textContent=CSS;document.head.appendChild(s)}
 V.css=addCss;
 /* ---------- marking words in an activity page ---------- */
