@@ -46,6 +46,10 @@ svg text{fill:var(--mut);font-size:12px}.ax{stroke:var(--line)}.zero{stroke:var(
 details{margin-top:10px;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0;min-height:36px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-top:1px solid var(--line);padding:6px;text-align:center}th{font-size:12.5px;color:var(--mut)}td:first-child,th:first-child{text-align:left}
 .q{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}.q ul{margin:4px 0 0;padding-left:20px}
+.gt{min-width:560px;width:100%;border-collapse:collapse}.gt th,.gt td{padding:6px 6px;font-size:13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}.gt th{font-size:12px;color:var(--mut)}.gt td.n{font-weight:700}.gt td.n small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}.gt tr.sec td{background:var(--soft);font-weight:800;font-size:12.5px;padding:5px 6px}
+.gt td.gv{font-weight:800;white-space:nowrap}.gt .ta{color:var(--A)}.gt .tb{color:var(--B)}.gt td.gap{font-weight:700;white-space:nowrap}.gt td.mn{font-weight:800;background:var(--soft)}
+.dtrk{position:relative;height:18px;min-width:120px;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}.dtrk i{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--card)}.dtrk i.da{background:var(--A)}.dtrk i.db{background:var(--B)}.dtrk i.dm{background:var(--ink);border-radius:2px;transform:rotate(45deg);width:12px;height:12px;top:3px;margin-left:-6px}
+.gt td small.nd{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}
 .pill:disabled{opacity:.45;cursor:default}
 .go{display:block;width:100%;text-align:center;font:800 15px inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;margin-top:14px;cursor:pointer;min-height:46px}
 @media (prefers-color-scheme:dark){.go{color:#101328}}
@@ -214,11 +218,20 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 <div class="tw"><table class="cmp" id="cmp"></table></div>
 <p class="note">Rank 1 = the highest value among states with data. A higher value is not always "better": more screening is good, but a higher incidence or death rate is not.</p></div>
 
-<div class="card"><h2>Minnesota vs. other states</h2>
+<div class="card" id="mvCard"><h2>Minnesota vs. other states</h2>
+<div class="seg" id="modeSeg"></div><div id="mvBox">
 <p class="sub">Compare Minnesota with four states from the bottom or the top of the rankings. Green means the state does <b>better</b> than Minnesota on that measure, red means <b>worse</b> (new cases are not shaded). Tap a state's row to compare it with Minnesota in the box above. Columns use different units, shown under each name. On a narrow screen, swipe the table sideways to see every column.</p>
 <div class="seg" id="grpSeg"></div><div class="tw"><table class="sc" id="sc"></table></div>
 <p class="note" id="scN"></p>
 <div class="q"><b>Look closely:</b><ul><li>Is Minnesota's rate of <i>new cases</i> lower or higher than these states? What could explain that?</li><li>Now compare <i>deaths per 100 new cases</i>. Once someone has cancer, where is it deadlier?</li><li>Compare the <i>uninsured</i> column. What might it have to do with screening, how early cancer is found, and survival?</li></ul></div></div>
+<div id="tbBox" hidden>
+<p class="sub">These two groups were picked <b>only</b> by the health system rank (1 = best): the <b>four top-ranked</b> and the <b>four lowest-ranked</b> states. Nothing else was used to choose them. Compare the groups first. Then tap <b>Show Minnesota</b> to see where it fits.</p>
+<div class="seg"><button class="pill" id="tbMn" type="button" aria-pressed="false">Show Minnesota</button></div>
+<div class="tw"><table class="gt" id="gt"></table></div>
+<p class="note" id="gtN"></p>
+<details style="margin-top:8px"><summary>See each of the eight states</summary><div class="tw"><table class="sc" id="gt8"></table></div></details>
+<div class="q"><b>Look closely:</b><ul><li>Which gaps between the two groups are the biggest? Which measure is almost the same?</li><li>Cancer is about as common in both groups, but deaths are not. What happens <i>after</i> a person is diagnosed?</li><li>After you show Minnesota: which group does it look like, and on which measures?</li></ul></div>
+</div></div>
 
 <div class="card"><h2>Look for a relationship</h2>
 <p class="sub">Each dot is a state. Tap a dot to see it. Try a starting point:</p>
@@ -434,7 +447,25 @@ function drawScore(){var gs=$("grpSeg");gs.innerHTML="";[["worst","Four lowest-r
  S.forEach(function(s){h+="<tr"+(s=="MN"?" class='me'":" data-s='"+s+"' style='cursor:pointer'")+"><td>"+(s=="MN"?"<b>Minnesota</b>":NAMES[s])+"</td>"+M.map(function(m){var v=val(cancer,m,s),mn=val(cancer,m,"MN"),c="",df="";if(s!="MN"&&v!=null&&mn!=null&&MET[m].good){var d=Math.round((v-mn)*10)/10;c=(d*MET[m].good>0)?"gd":(d*MET[m].good<0?"bd2":"");df="<small>"+(d>0?"+":"")+d+(m=="hq"?" ranks":"")+" vs MN</small>";if(m=="mort"&&s!=SB||m=="mort"&&s==SB){tot++;if(d>0)better++}}return"<td class='"+c+"'>"+f1(v,m)+df+"</td>"}).join("")+"</tr>"});
  $("sc").innerHTML=h;[].forEach.call($("sc").querySelectorAll("tr[data-s]"),function(r){r.onclick=function(){SA="MN";SB=r.getAttribute("data-s");slot="A";p3();$("cmp").scrollIntoView({behavior:"smooth",block:"center"})}});
  $("scN").textContent="Minnesota's death rate for "+CN3[cancer].toLowerCase()+" is lower than "+better+" of the "+tot+" states shown. These four were picked by averaging each state's standing on death rate, 5-year survival, uninsured rate and health system rank for all cancers (DC left out). Uninsured data: US Census Bureau, 2024.";}
-function p3(){$("stageCard").style.display=cancer=="crc"?"":"none";ctl();drawMap();drawScore();drawCmp();drawSel();drawPre();drawSc()}
+var gmode="mn",mnShow=false,GR2=null;
+function rankGroups(){if(GR2)return GR2;var it=[];for(var s in POS){if(s=="DC")continue;var x=val("all","hq",s);if(x!=null)it.push([x,s])}it.sort(function(a,b){return a[0]-b[0]});GR2={top:it.slice(0,4).map(function(x){return x[1]}),bot:it.slice(-4).reverse().map(function(x){return x[1]})};return GR2}
+function mavg(c,m,L){var v=L.map(function(x){return val(c,m,x)}).filter(function(x){return x!=null});return v.length?{a:v.reduce(function(x,y){return x+y},0)/v.length,n:v.length}:null}
+function fav(v,m){return v==null?"No data":m=="hq"?"#"+(Math.round(v*10)/10):(Math.round(v*10)/10).toFixed(1)}
+function drawTb(){var ms=$("modeSeg");if(!ms)return;ms.innerHTML="";[["mn","Minnesota vs. a group"],["tb","Top four vs. bottom four by rank"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.className="pill"+(gmode==x[0]?" on":"");b.textContent=x[1];b.onclick=function(){gmode=x[0];drawTb()};ms.appendChild(b)});
+ $("mvBox").hidden=gmode!="mn";$("tbBox").hidden=gmode!="tb";if(gmode!="tb")return;
+ var G=rankGroups(),M=mk(cancer),SEC=[["Access to care",["uns","hq"]],["Finding it early",["scr","loc"]],["Outcomes (what happens to patients)",["mort","dc","surv"]],["How often cancer is found",["inc"]]];
+ $("tbMn").textContent=mnShow?"Hide Minnesota":"Show Minnesota";$("tbMn").setAttribute("aria-pressed",mnShow);$("tbMn").onclick=function(){mnShow=!mnShow;drawTb()};
+ var h="<tr><th>Measure</th><th class='ta'>Four top-ranked</th><th class='tb'>Four lowest-ranked</th><th>Gap</th><th>Where they sit</th>"+(mnShow?"<th>Minnesota</th>":"")+"</tr>";
+ SEC.forEach(function(sc){var ks=sc[1].filter(function(k){return M.indexOf(k)>=0});if(!ks.length)return;h+="<tr class='sec'><td colspan='"+(mnShow?6:5)+"'>"+sc[0]+"</td></tr>";
+  ks.forEach(function(m){var A=mavg(cancer,m,G.top),B=mavg(cancer,m,G.bot);var all=[];for(var s in POS){if(s=="DC")continue;var x=val(cancer,m,s);if(x!=null)all.push(x)}var lo=Math.min.apply(0,all),hi=Math.max.apply(0,all),pos=function(v){return(hi==lo?50:(v-lo)/(hi-lo)*100)+"%"};
+   var gap=A&&B?Math.round((B.a-A.a)*10)/10:null,mn=val(cancer,m,"MN");
+   h+="<tr><td class='n'>"+MET[m].n+"<small>"+U2[m]+"</small></td><td class='gv ta'>"+(A?fav(A.a,m)+(A.n<4?"<small class='nd'>"+A.n+" of 4 states</small>":""):"No data")+"</td><td class='gv tb'>"+(B?fav(B.a,m)+(B.n<4?"<small class='nd'>"+B.n+" of 4 states</small>":""):"No data")+"</td><td class='gap'>"+(gap==null?"":(gap>0?"+":"")+gap+(m=="hq"?" ranks":""))+"</td><td><div class='dtrk' role='img' aria-label='"+MET[m].n+": top group "+(A?fav(A.a,m):"no data")+", lowest group "+(B?fav(B.a,m):"no data")+(mnShow&&mn!=null?", Minnesota "+fav(mn,m):"")+"'>"+(A?"<i class='da' style='left:"+pos(A.a)+"'></i>":"")+(B?"<i class='db' style='left:"+pos(B.a)+"'></i>":"")+(mnShow&&mn!=null?"<i class='dm' style='left:"+pos(mn)+"'></i>":"")+"</div></td>"+(mnShow?"<td class='mn'>"+f1(mn,m)+"</td>":"")+"</tr>"})});
+ $("gt").innerHTML=h;
+ $("gtN").innerHTML="Each number is the <b>average</b> of the states with data (\"No data\" states are left out). The dots show where the two averages fall between the lowest and highest state on that measure"+(mnShow?"; the diamond is Minnesota":"")+". Top four: "+G.top.map(function(s){return NAMES[s]}).join(", ")+". Lowest four: "+G.bot.map(function(s){return NAMES[s]}).join(", ")+". The rank is the Commonwealth Fund 2025 Scorecard for the whole health system, not only cancer care. A pattern shows a link; it does not prove one thing causes the other.";
+ var S8=G.top.concat(G.bot),h8="<tr><th>State</th><th>Rank</th>"+M.filter(function(m){return m!="hq"}).map(function(m){return"<th>"+MET[m].n+"<small style='display:block;font-weight:500;font-size:10.5px'>"+U2[m]+"</small></th>"}).join("")+"</tr>";
+ S8.forEach(function(s,i){h8+="<tr><td>"+(i<4?"<b class='ta'>":"<b class='tb'>")+NAMES[s]+"</b></td><td>"+f1(val(cancer,"hq",s),"hq")+"</td>"+M.filter(function(m){return m!="hq"}).map(function(m){return"<td>"+f1(val(cancer,m,s),m)+"</td>"}).join("")+"</tr>"});
+ $("gt8").innerHTML=h8}
+function p3(){$("stageCard").style.display=cancer=="crc"?"":"none";ctl();drawMap();drawScore();drawTb();drawCmp();drawSel();drawPre();drawSc()}
 function drawAll(){if(cur==1){g1();g3();g4()}if(cur==3){p3();drawStage()}}
 drawCards();drawDay();drawDrinks();
 
