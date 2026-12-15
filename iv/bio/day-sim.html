@@ -103,6 +103,11 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 .spk:focus-visible{outline:3px solid var(--acc)}
 .rdrow{display:flex;gap:6px;align-items:flex-start}.rdrow>div{flex:1}
 body{font-size:17px}
+.close{margin:18px 0 4px;padding:16px 18px;border-radius:16px;background:var(--soft);border:3px solid var(--bio)}
+.close p{margin:0 0 10px}.close p:last-child{margin:0}
+.close .cbig{font-size:23px;font-weight:800;line-height:1.3}
+.close .cmid{font-size:19px;line-height:1.5;font-weight:600}
+.close .cfine{font-size:17px;line-height:1.5}
 </style></head><body><div class="wrap">
 <h1>Build an Average Day</h1>
 <p class="sub">Your choices add up. Build a day and see what it does for your body.</p>
@@ -133,7 +138,9 @@ body{font-size:17px}
 <p class="sub">Tap a card to open it. Cards marked <b>In your day</b> match what you picked above. You can hide the categories first to test yourself.</p>
 <div class="seg"><button class="pill" id="hideCat" type="button">Test yourself: hide the categories</button></div>
 <div class="grid" id="cards"></div>
-<p class="note">This is a starting list, not every risk. One day of choices does not decide anything. Being around a carcinogen does not mean you will get cancer. Habits over many years are what add up.</p></div></div>
+<div class="close"><p class="rd cbig">🌱 Life is about balance. You do not have to be perfect.</p>
+<p class="rd cmid">Small changes add up over time. A little more fiber, a water instead of a sugary drink, more time moving, or sunscreen on a sunny day can make a big difference. Over the years, these choices can help you feel better, improve your health, and lower your risk of cancer and other illness.</p>
+<p class="rd cfine"><b>Keep in mind:</b> This is a starting list, not every risk. One day of choices does not decide anything. Being around a carcinogen does not mean you will get cancer. Habits over many years are what add up.</p></div></div></div>
 </div>
 <script>
 function $(i){return document.getElementById(i)}
