@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Glossary · Exploratory Biology</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--ink:#1f1b2e;--muted:#6a647a;--card:#fff;--line:#e6e0d4;--teal:#1f7a8c;--blue:#3a56a8;--y:#fff0a3;--yl:#c99700;--b:#cde5ff;--bl:#2a65bd}
+@media(prefers-color-scheme:dark){:root{--bg:#14111d;--ink:#f3f0fa;--muted:#a79fbd;--card:#1d1829;--line:#322b45;--blue:#9db5f2;--y:#5a4a00;--yl:#e0b400;--b:#17406f;--bl:#7fb4f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+.w{max-width:960px;margin:0 auto;padding:26px 16px 40px}
+a{color:var(--blue)}
+h1{font-size:clamp(28px,5.5vw,42px);margin:6px 0 2px;line-height:1.1}
+.sub{margin:0 0 14px;color:var(--muted);font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+.bar input[type=search],.bar select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.bar input[type=search]{flex:1 1 220px}
+.chip{font:700 15px 'Open Sans',sans-serif;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+@media(prefers-color-scheme:dark){.chip[aria-pressed=true]{color:#14111d}}
+.n{color:var(--muted);font-size:14px;margin:0 0 8px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.r{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:6px 18px;align-items:start}
+.r.hit{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,86,168,.25)}
+.wd{font-size:20px;font-weight:800;line-height:1.2}
+.rs{font-style:italic;color:var(--muted);font-size:16px;margin-top:2px}
+.sp{font:700 15px sans-serif;min-height:40px;min-width:40px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer;vertical-align:middle;margin-left:6px}
+.df{font-size:17px}
+.tg{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid}
+.tg.v2{background:var(--y);border-color:var(--yl)}.tg.v3{background:var(--b);border-color:var(--bl)}
+.u{font-size:13px;color:var(--muted);margin-top:4px}
+.msg{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;font-size:18px}
+.pv{display:inline-block;background:#ece4ff;color:#4b2e83;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;margin-left:8px;vertical-align:middle}
+@media(max-width:620px){.r{grid-template-columns:1fr}}
+</style>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+</head>
+<body><div class="w">
+<a id="back" href="/rhs/">← Back to my class page</a>
+<h1 id="h">Glossary</h1>
+<p class="sub" id="sub"></p>
+<div id="main"></div>
+<footer id="site-footer"></footer>
+</div>
+<script src="/assets/footer.js"></script>
+<script src="/assets/bvl.js"></script>
+<script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),lv=VOC.level(q.get("c")||(BVL.course&&BVL.course())||"bio"),word=(q.get("w")||"").toLowerCase();
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+VOC.onRefresh(function(){location.reload()});
+var main=document.getElementById("main"),tier=0,text="";
+document.getElementById("h").innerHTML="Glossary"+(BVL.preview&&!VOC.glossaryPublic(lv)?'<span class="pv">Teacher preview: students do not see this yet</span>':"");
+document.getElementById("sub").textContent=lv==="hon"?"Honors Biology: science words and academic words, with how to say them.":"Concepts and Biology: science words and academic words, with how to say them.";
+var c=BVL.course&&BVL.course();document.getElementById("back").href=c?BVL.courseUrl(c):(lv==="hon"?"/rhs/hon/":"/rhs/bio/");
+if(!VOC.glossaryOpen(lv)){main.innerHTML='<div class="msg">The glossary is not open yet. Check back soon!</div>';return}
+var terms=VOC.terms.filter(VOC.usable).sort(function(a,b){return a.t.toLowerCase()<b.t.toLowerCase()?-1:1});
+var units=[];terms.forEach(function(t){if(t.unit&&units.indexOf(t.unit)<0)units.push(t.unit)});units.sort(function(a,b){return a-b});
+var unit="";
+function draw(){
+ var list=terms.filter(function(t){return(!tier||t.tier===tier)&&(!unit||t.unit===unit)&&(!text||(t.t+" "+VOC.def(t,lv)).toLowerCase().indexOf(text)>=0)});
+ var rows=list.map(function(t){var hit=word&&t.t.toLowerCase()===word;
+  return '<div class="r'+(hit?" hit":"")+'" id="w'+t.i+'"><div><span class="wd">'+esc(t.t)+'</span><button type="button" class="sp" data-i="'+t.i+'" aria-label="Hear '+esc(t.t)+'">🔊</button>'+(t.r?'<div class="rs">'+esc(t.r)+'</div>':"")+'</div><div><div class="df">'+esc(VOC.def(t,lv))+'</div><span class="tg v'+t.tier+'">'+VOC.tierName(t.tier)+'</span>'+(t.ok?"":' <span class="tg" style="background:#ece4ff;border-color:#8a4fa8">Draft: students do not see this word yet</span>')+'</div></div>'}).join("");
+ document.getElementById("list").innerHTML=(rows||'<div class="msg">No words match.</div>');
+ document.getElementById("cnt").textContent=list.length+" word"+(list.length===1?"":"s");
+ var hh=terms.filter(function(t){return word&&t.t.toLowerCase()===word})[0],h=hh&&document.getElementById("w"+hh.i);if(h&&!draw.d){draw.d=1;h.scrollIntoView({block:"center"})}}
+var uo=units.length?'<select id="u" aria-label="Unit"><option value="">All units</option>'+units.map(function(u){return'<option value="'+esc(u)+'">Unit '+esc(u)+'</option>'}).join("")+'</select>':"";
+main.innerHTML='<div class="bar"><input type="search" id="s" placeholder="Search words" aria-label="Search words">'+uo+'</div><div class="bar"><button type="button" class="chip" data-t="0" aria-pressed="true">All</button><button type="button" class="chip" data-t="3" aria-pressed="false">Science words</button><button type="button" class="chip" data-t="2" aria-pressed="false">Academic words</button></div><p class="n" id="cnt"></p><div class="rows" id="list"></div>';
+var su=document.getElementById("u");if(su)su.onchange=function(){unit=su.value;draw()};
+document.getElementById("s").oninput=function(e){text=e.target.value.toLowerCase().trim();draw()};
+main.onclick=function(e){var c=e.target.closest(".chip");if(c){tier=+c.dataset.t;[].forEach.call(main.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x===c)});draw();return}
+ var s=e.target.closest(".sp");if(s){var t=terms.filter(function(x){return x.i==s.dataset.i})[0];if(t)VOC.speak(t,true,lv)}};
+draw();
+})();
+</script></body></html>
