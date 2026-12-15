@@ -144,12 +144,11 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 <div class="card" id="bday"><h2>Build an average day</h2>
 <p class="sub">Choose what a typical day looks like for you. Tap a food again to add another serving; tap the ×1 badge to remove one. Nothing is saved or shared. Amounts are approximate.</p>
 <div id="bdGroups"></div>
-<h3>Your day at a glance</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Your day at a glance</h3><button class="pill" id="bdReset" type="button">↺ Reset my day</button></div>
 <div class="mrow"><b>Fiber</b><span class="gl">goal: about 30 g</span></div><div class="fm"><i id="fmI"></i><span id="fmT"></span></div>
 <div class="mrow"><b>Added sugar</b><span class="gl">limit: 25 g (about 6 teaspoons)</span></div><div class="fm sg"><i id="sgI"></i><span id="sgT"></span></div>
 <div id="bdNotes"></div>
-<button class="go" id="reveal" type="button">Reveal the common carcinogens in my day ▼</button>
-<div style="text-align:center;margin-top:10px"><button class="pill" id="bdReset" type="button">↺ Reset my day</button></div></div>
+<button class="go" id="reveal" type="button">Reveal the common carcinogens in my day ▼</button></div>
 
 <div class="card" id="carc"><button class="hd" id="carcH" type="button" aria-expanded="false"><span>Common carcinogens</span><span id="carcA">▸ tap to open</span></button>
 <div id="carcB" hidden>
