@@ -473,7 +473,22 @@ B.kindOf=(a,def)=>{const id=String(a.id||"").toLowerCase(),e=B.sched&&(B.sched[i
 B.markBackup=()=>{set("lastbackup",{t:Date.now()})};
 B.lastSave=()=>{const u=B.user();if(!u)return 0;const d=get("data:"+u.id)||{};let t=0;Object.keys(d).forEach(k=>{if(d[k]&&d[k].t>t)t=d[k].t});return t};
 B.ago=t=>{if(!t)return"never";const m=Math.round((Date.now()-t)/60000);if(m<2)return"just now";if(m<60)return m+" minutes ago";const h=Math.round(m/60);if(h<48)return h+" hour"+(h>1?"s":"")+" ago";const d=Math.round(h/24);return d+" days ago"};
-B.saveInfo=el=>{const lb=get("lastbackup"),d=document.createElement("p");d.className="bvl-s";d.innerHTML="<b>Last backup:</b> "+(lb?B.ago(lb.t):"never. Tap <b>Save progress file</b> below to download your current progress.")+' <a href="'+ROOT+'storagecheck.html">Check that saving works on this device</a>';el.querySelector(".bvl-box")&&el.querySelector(".bvl-box").appendChild(d)};
+B.saveInfo=el=>{const lb=get("lastbackup"),d=document.createElement("p");d.className="bvl-s";d.innerHTML="<b>Last backup:</b> "+(lb?B.ago(lb.t):"never. Tap <b>Save progress file</b> below to download your current progress.")+' <a href="'+ROOT+'storagecheck.html">Check that saving works on this device</a>';if(location.pathname.indexOf("/iv/bio/")===0)d.innerHTML+='<br><b>Read-aloud voice:</b> <a href="'+ROOT+'my-work.html#voice">choose a voice and speed</a>';el.querySelector(".bvl-box")&&el.querySelector(".bvl-box").appendChild(d)};
+/* Read-aloud voice (device setting): a student picks a voice and speed once on My work; every read-aloud button then uses it. Saved as bvl:voice on this device only. */
+B.voicePrefs=()=>Object.assign({n:"",r:.9},get("voice")||{});
+B.voices=()=>{try{return (window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
+B.applyVoice=u=>{try{const p=B.voicePrefs();if(p.n){const v=B.voices().find(x=>x.name===p.n);if(v){u.voice=v;u.lang=v.lang}}u.rate=+p.r||.9}catch(e){}return u};
+B.mountVoice=el=>{if(!window.speechSynthesis){el.innerHTML='<p class="bvl-s">Read-aloud is not available in this browser.</p>';return}
+ const SP=[["Slower",.7],["Normal",.9],["Faster",1.1]];
+ const draw=()=>{const p=B.voicePrefs(),vs=B.voices();
+  el.innerHTML='<div class="bvl-vc"><h2>Read-aloud voice</h2><p class="bvl-s">Pick the voice and speed used by the <b>🔊</b> buttons in the Biology activities. This is saved on <b>this device</b> only.</p>'
+   +'<label>Voice <select id="bvlvn"><option value="">Automatic (this device\'s default)</option>'+vs.map(v=>'<option value="'+v.name.replace(/"/g,"&quot;")+'"'+(v.name===p.n?" selected":"")+'>'+v.name.replace(/</g,"&lt;")+" ("+v.lang+")</option>").join("")+'</select></label>'
+   +'<label>Speed <select id="bvlvr">'+SP.map(x=>'<option value="'+x[1]+'"'+(Math.abs(x[1]-p.r)<.05?" selected":"")+">"+x[0]+"</option>").join("")+'</select></label>'
+   +'<button type="button" id="bvlvt" class="bvl-b">🔊 Hear a sample</button>'+(vs.length?"":'<p class="bvl-s">No English voices were found on this device.</p>')+'</div>';
+  const save=()=>{set("voice",{n:el.querySelector("#bvlvn").value,r:+el.querySelector("#bvlvr").value})};
+  el.querySelector("#bvlvn").onchange=el.querySelector("#bvlvr").onchange=save;
+  el.querySelector("#bvlvt").onclick=()=>{save();const S=speechSynthesis;S.cancel();S.speak(B.applyVoice(new SpeechSynthesisUtterance("Hello! This is how read aloud will sound in your activities. Cells are the basic units of life.")))}};
+ draw();if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=draw};
 B.persist=()=>{try{if(B.user()&&navigator.storage&&navigator.storage.persist){const p=get("persisted");if(p&&p.r)return;navigator.storage.persist().then(r=>set("persisted",{r:!!r,t:Date.now()})).catch(()=>{})}}catch(e){}};
 B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.classList.contains("emb"))return;
  const SS=sessionStorage;

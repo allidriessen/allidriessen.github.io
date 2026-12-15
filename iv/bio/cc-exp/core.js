@@ -33,7 +33,7 @@ L.readText=el=>{const c=el.cloneNode(true);c.querySelectorAll(".spk,.fb,.czr but
  c.querySelectorAll("p,li,tr,div,h2,h3,td").forEach(e=>e.append(". "));return L.sayClean(c.textContent).replace(/(\.\s*){2,}/g,". ")};
 L.say=(t,btn)=>{const S=window.speechSynthesis;if(!S){L.flash("Read-aloud is not available in this browser.");return}
  const was=btn&&btn.classList.contains("on");S.cancel();document.querySelectorAll(".spk.on").forEach(b=>b.classList.remove("on"));if(was)return;
- const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;if(btn){btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}S.speak(u)};
+ const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;if(window.BVL&&BVL.applyVoice)BVL.applyVoice(u);if(btn){btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}S.speak(u)};
 document.addEventListener("click",e=>{const b=e.target.closest(".spk");if(!b)return;e.preventDefault();e.stopPropagation();const host=b.closest("[data-say],.q,.info,.bgb,.say,.box,.wbc")||b.parentElement;L.say(b.dataset.t?L.sayClean(b.dataset.t):L.readText(host),b)},true);
 /* add a 🔊 button to the start of an element (for background text and directions) */
 L.addSpk=el=>{if(el&&!el.querySelector(":scope > .spk"))el.insertAdjacentHTML("afterbegin",L.spkB());return el};
