@@ -7,6 +7,6 @@ window.VOC_DATA={
  },
  "urls": {
   "settings": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1749178323&single=true&output=csv",
-  "glossary": ""
+  "glossary": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=545093685&single=true&output=csv"
  }
 };
