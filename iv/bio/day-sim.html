@@ -103,6 +103,18 @@ select{font:600 14px inherit;font-family:inherit;padding:8px;border-radius:10px;
 .spk:focus-visible{outline:3px solid var(--acc)}
 .rdrow{display:flex;gap:6px;align-items:flex-start}.rdrow>div{flex:1}
 body{font-size:17px}
+#lab .lp[hidden]{display:none}
+.lvl{border-radius:12px;padding:10px 12px;margin:8px 0;border:2px solid var(--line);background:var(--card)}.lvl b{display:block;margin-bottom:2px}.lvl>span{display:block;font-size:15px;line-height:1.45}
+.lvl.l1{border-color:#2f8f83}.lvl.l2{border-color:#e0a526}.lvl.l3{border-color:#c0392b}
+.nfw{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.nf{background:#fff;color:#111;border:3px solid #111;padding:8px 10px;font-size:14px;line-height:1.35}
+.nft{font-weight:900;font-size:22px;border-bottom:1px solid #111}.nfh{font-weight:800;font-style:italic;margin:3px 0}.nfs{font-size:13px;border-bottom:7px solid #111;padding-bottom:4px;margin-bottom:2px}
+.nfr{display:flex;justify-content:space-between;border-bottom:1px solid #999;padding:2px 0}.nfr.ind{padding-left:16px}.nfi{font-size:12.5px;margin-top:6px;line-height:1.4}
+.sgn{background:#fff0a3;color:#1c2140;border-radius:3px;padding:0 3px;font-weight:700}.r40{background:#ffd6d6;color:#7a0a0a;border-radius:3px;padding:0 3px;font-weight:800}
+.qq{border-radius:10px;background:var(--soft);padding:8px 10px;margin:8px 0;font-size:15px}
+.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}.sbox{border-radius:12px;padding:10px 12px;border:2px solid var(--line);background:var(--card)}.sbox b{display:block;margin-bottom:3px}.sbox>span{display:block;font-size:15px;line-height:1.45}.sbox.ok{border-color:#2f8f83}.sbox.warn{border-color:#c0762b}
+.cmpt{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}.cmpt th,.cmpt td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}.cmpt th{font-size:12.5px;color:var(--mut)}
+@media (prefers-color-scheme:dark){.sgn{background:#6b5200;color:#fff6d0}.r40{background:#7a1f1f;color:#ffe3e3}}
 .close{margin:18px 0 4px;padding:16px 18px;border-radius:16px;background:var(--soft);border:3px solid var(--bio)}
 .close p{margin:0 0 10px}.close p:last-child{margin:0}
 .close .cbig{font-size:23px;font-weight:800;line-height:1.3}
@@ -125,6 +137,65 @@ body{font-size:17px}
 <div class="mrow"><b>Added sugar</b><span class="gl">limit: 25 grams (about 6 teaspoons)</span></div><div class="fm sg"><i id="sgI"></i><span id="sgT"></span></div>
 <div id="bdNotes"></div>
 <button class="go" id="reveal" type="button">Show the common carcinogens in my day ▼</button></div>
+
+<div class="card" id="lab"><h2>Read the label 🔎</h2>
+<p class="sub rd">Foods in a box, bag or bottle come with clues about what is inside. Pick a tab to learn what to look for.</p>
+<div class="seg" id="labTabs" role="tablist"></div>
+
+<div class="lp" id="lp0">
+<div class="rd"><p><b>Food processing</b> means any change made to a food before you eat it. Washing, cutting, freezing, cooking and canning are all processing.</p></div>
+<div class="lvl l1"><b>1. Whole or lightly processed</b><span>Fresh fruit and vegetables, eggs, plain oats, plain milk, plain nuts, frozen vegetables.</span></div>
+<div class="lvl l2"><b>2. Processed</b><span>Whole foods with salt, oil or sugar added to keep them or make them taste better: canned beans, cheese, fresh bread, canned fish.</span></div>
+<div class="lvl l3"><b>3. Ultra-processed</b><span>Made in factories from many ingredients, often ones you would not use at home, like colors, flavors, preservatives and thickeners: soda, candy, many chips, packaged cookies, sweet cereal, hot dogs, chicken nuggets, instant noodles.</span></div>
+<div class="rd"><p><b>Processed does not always mean unhealthy.</b> Frozen vegetables and canned beans are processed, and they are still smart choices. The worry is about foods that are high in added sugar, salt and fat, have little fiber, and are eaten a lot. Studies link eating a lot of ultra-processed food with health problems such as heart disease and type 2 diabetes, and some studies link it to certain cancers. Scientists are still working out why.</p>
+<p><b>Quick test:</b> Look at the ingredient list. Is it short, with words you know? Or is it long, with many words you do not know?</p></div>
+</div>
+
+<div class="lp" id="lp1" hidden>
+<div class="rd"><p>These example labels are <b>made up for teaching</b>. Real labels look like these. Look for the <span class="sgn">sugar names</span> and the <span class="r40">colors</span>.</p></div>
+<div class="nfw">
+<div class="nf" data-novoc><div class="nft">Nutrition Facts</div><div class="nfh">Example: fruit-flavored drink</div><div class="nfs">1 bottle (16 fl oz)</div>
+<div class="nfr"><b>Total Sugars</b><span>46 g</span></div><div class="nfr ind">Includes <b>46 g Added Sugars</b><span></span></div><div class="nfr"><b>Dietary Fiber</b><span>0 g</span></div>
+<div class="nfi"><b>Ingredients:</b> Water, <span class="sgn">high fructose corn syrup</span>, <span class="sgn">sugar</span>, citric acid, natural and artificial flavors, <span class="r40">Red 40</span>, sodium benzoate (preservative).</div></div>
+<div class="nf" data-novoc><div class="nft">Nutrition Facts</div><div class="nfh">Example: sweet cereal</div><div class="nfs">¾ cup (30 g)</div>
+<div class="nfr"><b>Total Sugars</b><span>12 g</span></div><div class="nfr ind">Includes <b>11 g Added Sugars</b><span></span></div><div class="nfr"><b>Dietary Fiber</b><span>1 g</span></div>
+<div class="nfi"><b>Ingredients:</b> Corn flour, <span class="sgn">sugar</span>, whole grain oats, <span class="sgn">corn syrup</span>, canola oil, salt, <span class="r40">Red 40</span>, <span class="r40">Yellow 5</span>, <span class="r40">Blue 1</span>, BHT (preservative).</div></div>
+<div class="nf" data-novoc><div class="nft">Nutrition Facts</div><div class="nfh">Example: a banana</div><div class="nfs">1 medium banana (118 g)</div>
+<div class="nfr"><b>Total Sugars</b><span>14 g</span></div><div class="nfr ind">Includes <b>0 g Added Sugars</b><span></span></div><div class="nfr"><b>Dietary Fiber</b><span>3 g</span></div>
+<div class="nfi"><b>Ingredients:</b> Bananas.</div></div>
+</div>
+<div class="rd"><p><b>How to read a label</b></p><ul>
+<li><b>Ingredients are listed from the most to the least.</b> The first ingredients are the biggest part of the food.</li>
+<li><b>Find "Includes ___ g Added Sugars."</b> This page uses a limit of 25 grams a day. One bottle of the drink has almost double that. One bowl of the cereal is almost half.</li>
+<li><b>Look for sugar by other names</b> (see the Types of sugar tab).</li>
+<li><b>Look for colors</b> such as Red 40, Yellow 5 and Blue 1.</li>
+<li><b>Count the ingredients.</b> A banana has one. A long list is a clue that a food is ultra-processed.</li></ul>
+<p class="note">Labels show a "% Daily Value" for added sugar based on 50 grams. This page uses the American Heart Association limit for kids and teens of 25 grams.</p></div>
+<div class="qq"><b>Try it:</b> Which label has the most ingredients? Which has the least? Which two have Red 40? Where is the fiber?</div>
+</div>
+
+<div class="lp" id="lp2" hidden>
+<div class="rd"><p><b>Red 40</b> is a bright red food dye. It is made in a lab from petroleum (oil). It adds color and nothing else: no flavor, no nutrition. On labels it may be written <b>Red 40</b>, <b>Red 40 Lake</b>, <b>Allura Red</b> or <b>FD&amp;C Red No. 40</b>.</p>
+<p><b>Where it is found:</b> candy, soda, sports drinks, fruit drinks, cereal, gelatin, frosting, chips, and even some medicines.</p>
+<p><b>What the science says:</b> Red 40 is approved for use in food in the United States. It has not been shown to cause cancer in people. Some studies have raised questions, especially about behavior in some children, and scientists are still studying it. A different dye, Red 3, was taken off the approved list in 2025 after studies found it caused cancer in lab rats.</p>
+<p><b>What is changing:</b> In April 2025 the FDA announced a plan to phase out petroleum-based dyes, including Red 40, with food companies switching to colors from plants such as beet juice, turmeric and spirulina. The plan depends on companies making the change, so you may still see Red 40 on labels today.</p>
+<p><b>Why it is in this activity:</b> Red 40 is a clue, not a verdict. A food with an artificial color is probably ultra-processed, and it often has a lot of added sugar too. Spotting it helps you read the whole label.</p></div>
+</div>
+
+<div class="lp" id="lp3" hidden>
+<div class="rd"><p><b>Sugar</b> is a family of small molecules your body uses for energy. Some names: <b>glucose</b>, <b>fructose</b> (fruit sugar), <b>sucrose</b> (table sugar) and <b>lactose</b> (milk sugar).</p>
+<p>The sugar in a banana and the sugar in soda are made of the same kinds of molecules. What is different is <b>what comes with the sugar</b>.</p></div>
+<div class="two2">
+<div class="sbox ok"><b>🍌 Natural sugar in whole foods</b><span>Fruit, plain milk, plain yogurt, vegetables. The sugar comes with fiber, water, vitamins and minerals. The fiber slows how fast the sugar gets into your blood, and it fills you up, so it is hard to eat too much.</span></div>
+<div class="sbox warn"><b>🥤 Added sugar</b><span>Sugar put in when food is made or at the table: soda, candy, sweet drinks, cereal, flavored yogurt, sauces. It comes with no fiber, so it enters your blood quickly, and it adds calories without filling you up.</span></div></div>
+<table class="cmpt" data-novoc><tr><th></th><th>Sugar</th><th>Fiber</th><th>Added sugar</th></tr>
+<tr><td>🍌 1 medium banana</td><td>14 g</td><td>3 g</td><td>0 g</td></tr>
+<tr><td>🥤 Soda, 12 oz</td><td>39 g</td><td>0 g</td><td>39 g</td></tr>
+<tr><td>🧃 Juice, 12 oz</td><td>about 31 g</td><td>about 0 g</td><td>natural, but counted here (no fiber)</td></tr></table>
+<div class="rd"><p><b>"Bananas are unhealthy because they have sugar."</b> That is a myth. The sugar limit on this page is for <b>added sugar</b>, and fruit does not count toward it. Whole fruit is a healthy choice, and eating more fruit and vegetables is linked to a lower risk of some cancers. Juice is in between: the sugar is natural, but the fiber is gone, so it acts more like a sweet drink. Whole fruit is the better choice.</p>
+<p><b>Other names for added sugar on labels:</b> sugar, cane sugar, brown sugar, corn syrup, high fructose corn syrup, honey, maple syrup, agave, molasses, fruit juice concentrate, and many words ending in <b>-ose</b> (dextrose, maltose). Honey and maple syrup come from nature, but they still count as added sugar when they are added to a food.</p></div>
+</div>
+</div>
 
 <div class="card" id="carc"><button class="hd" id="carcH" type="button" aria-expanded="false"><span>Common carcinogens</span><span id="carcA">▸ tap to open</span></button>
 <div id="carcB" hidden>
@@ -206,6 +277,10 @@ function drawDay(){var G=$("bdGroups");G.innerHTML="";
  $("bdNotes").innerHTML=a.has?'<p style="margin:8px 0 4px;font-weight:800">'+(good?"✅ "+good+" good choice"+(good>1?"s":""):"")+(good&&tweak?" · ":"")+(tweak?"🔧 "+tweak+" to tweak":"")+'</p>'+n.map(function(x){return'<div class="nt n'+x.ok+' rd">'+(x.ok==1?"✅ ":x.ok==2?"➡️ ":"🔧 ")+x.t+"</div>"}).join(""):'<p class="note">Pick some foods and habits to see how your day adds up.</p>';addSpk($("bdNotes"))}
 $("bdReset").onclick=function(){fc={};hab={move:null,sun:null};opt={nic:false,alc:false};touch={};CARC.forEach(function(d){d.open=false});carcOpen(false);drawDay.open=false;drawCards();drawDay();var b=$("bday").getBoundingClientRect();if(b.top<0)window.scrollTo({top:Math.max(0,b.top+scrollY-60),behavior:"smooth"})};
 $("reveal").onclick=function(){var a=analyze();touch=a.t;CARC.forEach(function(d){d.open=!!touch[d.key]});carcOpen(true);drawCards();var b=$("carc").getBoundingClientRect();window.scrollTo({top:Math.max(0,b.top+scrollY-60),behavior:"smooth"})};
+
+/* ---------- Read the label tabs ---------- */
+(function(){var T=["Processed foods","Reading a label","Red 40","Types of sugar"],bar=$("labTabs"),cur=0;
+ function draw(){bar.innerHTML="";T.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.className="pill"+(i==cur?" on":"");b.textContent=n;b.setAttribute("role","tab");b.setAttribute("aria-selected",i==cur);b.onclick=function(){cur=i;draw()};bar.appendChild(b);var p=$("lp"+i);if(p)p.hidden=i!=cur})}draw()})();
 drawCards();drawDay();addSpk(document);
 </script>
 <script src="/assets/bvl.js"></script>
