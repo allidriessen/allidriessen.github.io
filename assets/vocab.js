@@ -13,29 +13,37 @@ function csv(t){const rows=[];let r=[],c="",q=false;t=String(t||"").replace(/^�
 const table=t=>{const rows=csv(t);if(rows.length<2)return[];const h=rows[0].map(norm);return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o})};
 const list=s=>String(s||"").split(/[,;\n]/).map(norm).filter(Boolean);
 /* ---------- data ---------- */
-V.terms={bio:[],hon:[]};V.settings=[];const PEND=[],HOOKS=[];
-const buildTerms=t=>table(t).filter(o=>o.term).map((o,i)=>{const t3=String(o.tier).indexOf("3")>=0?3:2,base=o.term.replace(/\s*\([^)]*\)\s*/g," ").trim();
- return{i,t:o.term,base,tier:t3,d:o.definition,r:o.respelling,s:o["say it like"],forms:[base].concat(String(o["also matches"]||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean)),hl:list(o["highlight in"]),tap:list(o["tap only in"]),
+const PEND=[],HOOKS=[];
+V.terms=[];V.settings=[];
+/* One master table, one row per word. Style: Highlight, Tap only or Off (blank = Highlight for science words, Tap only for academic words). Honors definition blank = same as Definition.
+   Only rows marked Approved are shown to students; a teacher in preview sees every row. */
+const buildTerms=t=>table(t).filter(o=>o.term).map((o,i)=>{const tier=String(o.tier).indexOf("3")>=0?3:2,base=o.term.replace(/\s*\([^)]*\)\s*/g," ").trim(),sy=norm(o.style);
+ return{i,t:o.term,base,tier,style:/tap/.test(sy)?"tap":(/off|none/.test(sy)?"off":(/high/.test(sy)?"hl":(tier===3?"hl":"tap"))),d:o.definition,dh:o["honors definition"]||"",r:o.respelling,s:o["say it like"],unit:o.unit||"",ok:/^(y|true|1|approved)/i.test(o.approved||""),
+  forms:[base].concat(String(o["also matches"]||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean)),skip:list(o["skip in"]),
   cs:/[0-9]/.test(base)||(base===base.toUpperCase()&&/[A-Z]/.test(base))}});
 const buildSettings=t=>table(t).filter(o=>o.activity).map(o=>({act:norm(o.activity),part:norm(o.part),mode:/tap only/i.test(o.mode)?"tap":(/off/i.test(o.mode)||!o.mode?"off":"on"),students:/^(y|true|1)/i.test(o["visible to students"]||""),later:/none|off|no/i.test(o["later uses"]||"")?"none":"underline"}));
 const cached=k=>{try{return localStorage.getItem("bvl:voc:"+k)}catch(e){return null}};
-V.load=()=>{const c=D0.csv||{};V.terms.bio=buildTerms(cached("bio")||c.bio);V.terms.hon=buildTerms(cached("hon")||c.hon);V.settings=buildSettings(cached("settings")||c.settings)};
+V.load=()=>{const c=D0.csv||{};V.terms=buildTerms(cached("glossary")||c.glossary);V.settings=buildSettings(cached("settings")||c.settings)};
 V.load();
-V.fetchSheets=cb=>{const u=D0.urls||{};let n=0,ch=false;["bio","hon","settings"].forEach(k=>{if(!u[k])return;n++;fetch(u[k],{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{if(csv(t).length<2)return;try{if(localStorage.getItem("bvl:voc:"+k)!==t){localStorage.setItem("bvl:voc:"+k,t);ch=true}}catch(e){}}).catch(()=>{}).then(()=>{if(--n===0&&ch){V.load();cb&&cb()}})})};
+V.fetchSheets=cb=>{const u=D0.urls||{};let n=0,ch=false;["glossary","settings"].forEach(k=>{if(!u[k])return;n++;fetch(u[k],{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{if(csv(t).length<2)return;try{if(localStorage.getItem("bvl:voc:"+k)!==t){localStorage.setItem("bvl:voc:"+k,t);ch=true}}catch(e){}}).catch(()=>{}).then(()=>{if(--n===0&&ch){V.load();cb&&cb()}})})};
 /* ---------- helpers ---------- */
+const prev=()=>!!(B()&&B().preview);
 const actName=a=>{const A=B()&&B().ACT;return norm(A&&A[a]&&A[a].name)};
 const isAct=(item,act)=>item===norm(act)||(!!actName(act)&&item===actName(act));
-V.setting=(act,part)=>{const rows=V.settings.filter(s=>isAct(s.act,act));return rows.find(s=>part&&s.part===norm(part))||rows.find(s=>!s.part)||{mode:"off",students:false,later:"underline"}};
+V.setting=(act,part)=>{const pick=a=>a.find(s=>part&&s.part===norm(part))||a.find(s=>!s.part);
+ return pick(V.settings.filter(s=>isAct(s.act,act)))||pick(V.settings.filter(s=>s.act==="all activities"))||{mode:"off",students:false,later:"underline"}};
 V.onRefresh=f=>HOOKS.push(f);
 V.glossaryPublic=lv=>V.settings.some(s=>s.act===(lv==="hon"?"glossary page: honors":"glossary page: concepts and biology")&&s.students);
-V.glossaryOpen=lv=>!!(B()&&B().preview)||V.glossaryPublic(lv);
+V.glossaryOpen=lv=>prev()||V.glossaryPublic(lv);
 V.level=c=>c==="hon"?"hon":"bio";
+V.usable=t=>t.style!=="off"&&(prev()||t.ok);
+V.def=(t,lv)=>(lv==="hon"&&t.dh)?t.dh:t.d;
 const pref=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const setPref=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 V.on=()=>!pref().off;
 const TIER={2:"Academic word",3:"Science word"};V.tierName=t=>TIER[t];
 /* ---------- speaking ---------- */
-V.speak=(t,withDef)=>{try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance((t.s||t.base)+(withDef&&t.d?". "+t.d:""));u.lang="en-US";u.rate=.9;if(B()&&B().applyVoice)B().applyVoice(u);sy.speak(u)}catch(e){}};
+V.speak=(t,withDef,lv)=>{try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const d=V.def(t,lv);const u=new SpeechSynthesisUtterance((t.s||t.base)+(withDef&&d?". "+d:""));u.lang="en-US";u.rate=.9;if(B()&&B().applyVoice)B().applyVoice(u);sy.speak(u)}catch(e){}};
 /* ---------- style ---------- */
 const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);border-radius:3px;-webkit-tap-highlight-color:rgba(60,80,160,.15)}
 .vw:focus-visible{outline:3px solid #3a56a8;outline-offset:1px}
@@ -61,8 +69,8 @@ V.css=addCss;
 /* ---------- marking words in an activity page ---------- */
 const SKIP="button,select,option,textarea,input,script,style,svg,a,summary,label,h1,.spk,.vw,.opt,.dcard,.dz,.dtray,.tag,.wbox,.wbpanel,.wbb,.pbtn,.vtools,.vbub,.toast,.foot,[data-novoc]";
 const X=[];
-function ctxFor(o){const lv=o.level||"bio",st=V.setting(o.act,o.part),ts=V.terms[lv],act=[];
- ts.forEach(t=>{const h=t.hl.some(x=>isAct(x,o.act)),p=t.tap.some(x=>isAct(x,o.act));if(!h&&!p)return;act.push({t,kind:(st.mode==="on"&&h)?"hl":"tap"})});
+function ctxFor(o){const lv=o.level||"bio",st=V.setting(o.act,o.part),act=[];
+ V.terms.forEach(t=>{if(!V.usable(t)||t.skip.some(x=>isAct(x,o.act)))return;act.push({t,kind:(st.mode==="on"&&t.style==="hl")?"hl":"tap"})});
  const map={},src=[];
  act.forEach(a=>a.t.forms.forEach(f=>{const k=a.t.cs?f:norm(f);map[k]=a;src.push(f)}));
  src.sort((x,y)=>y.length-x.length);
@@ -91,20 +99,20 @@ let bub=null,bubFor=null;
 V.closeBubble=()=>{if(bub){bub.remove();bub=null;try{speechSynthesis.cancel()}catch(e){}}bubFor=null};
 V.openBubble=(el,t,lv)=>{if(bubFor===el){V.closeBubble();return}V.closeBubble();addCss();bubFor=el;
  const b=bub=document.createElement("div");b.className="vbub";b.setAttribute("role","dialog");b.setAttribute("aria-label","Word help: "+t.t);
- b.innerHTML=`<button type="button" class="vx" aria-label="Close">✕</button><div><span class="vt">${esc(t.t)}</span>${t.r?`<span class="vr">${esc(t.r)}</span>`:""}</div><span class="vk v${t.tier}">${TIER[t.tier]}</span><p>${esc(t.d)}</p><div class="vb"><button type="button" class="vh">🔊 Hear it</button><a class="vgl" href="/glossary.html?c=${lv}&w=${encodeURIComponent(t.t)}" target="_blank" rel="noopener">📖 Glossary</a></div>`;
+ b.innerHTML=`<button type="button" class="vx" aria-label="Close">✕</button><div><span class="vt">${esc(t.t)}</span>${t.r?`<span class="vr">${esc(t.r)}</span>`:""}</div><span class="vk v${t.tier}">${TIER[t.tier]}</span>${t.ok?"":'<span class="vk" style="margin-left:6px;border-color:#8a4fa8;background:#ece4ff">Draft</span>'}<p>${esc(V.def(t,lv))}</p><div class="vb"><button type="button" class="vh">🔊 Hear it</button><a class="vgl" href="/glossary.html?c=${lv}&w=${encodeURIComponent(t.t)}" target="_blank" rel="noopener">📖 Glossary</a></div>`;
  document.body.appendChild(b);
  const r=el.getBoundingClientRect(),sx=scrollX,sy=scrollY,w=b.offsetWidth,h=b.offsetHeight;
  let left=Math.max(8,Math.min(r.left+sx,sx+innerWidth-w-8)),top=r.bottom+sy+8;if(r.bottom+h+12>innerHeight&&r.top>h+12)top=r.top+sy-h-8;
  b.style.left=left+"px";b.style.top=top+"px";
  b.querySelector(".vx").onclick=V.closeBubble;b.querySelector(".vh").onclick=()=>V.speak(t,true)};
-document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".vw");if(w){const t=(V.terms[w.dataset.l]||[])[+w.dataset.k];if(t){e.preventDefault();V.openBubble(w,t,w.dataset.l)}return}if(bub&&!e.target.closest(".vbub"))V.closeBubble()},true);
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".vw");if(w){const t=V.terms[+w.dataset.k];if(t){e.preventDefault();V.openBubble(w,t,w.dataset.l)}return}if(bub&&!e.target.closest(".vbub"))V.closeBubble()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")V.closeBubble();else if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("vw")){e.preventDefault();e.target.click()}});
 /* ---------- mount on an activity page: V.mount({act:"iv/bio/cc-exp", part:"p1", root:<element>, level:"bio"}) ---------- */
 V.mount=o=>{const st=V.setting(o.act,o.part);const vis=!!(B()&&B().preview)||st.students;if(!vis||st.mode==="off"){if(!o.again)PEND.push(o);return}
  addCss();const c=ctxFor(o);X.push(c);if(V.on())start(c);
  /* tools row: glossary link, on/off switch and a small key */
  const host=document.querySelector("header.ph")||o.root;const bar=document.createElement("div");bar.className="vtools";
- bar.innerHTML=`<a href="/glossary.html?c=${c.lv}&a=${encodeURIComponent(o.act)}" target="_blank" rel="noopener">📖 Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
+ bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener">📖 Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
  host.appendChild(bar);const sw=bar.querySelector(".vsw");
  const label=()=>{sw.textContent="Vocabulary help: "+(V.on()?"On":"Off");sw.setAttribute("aria-pressed",V.on())};label();
  sw.onclick=()=>{const p=pref();p.off=V.on();setPref(p);label();V.closeBubble();X.forEach(x=>{if(V.on())start(x);else x.stop&&x.stop()})};
@@ -113,7 +121,7 @@ V.refresh=()=>{X.forEach(c=>{c.stop&&c.stop();const n=ctxFor(c.o);Object.assign(
 /* link or card on a class page / activity page */
 V.mountLink=(host,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountLink(host,level))}host.innerHTML="";if(!V.glossaryOpen(level))return;addCss();host.innerHTML=`<a href="/glossary.html?c=${level}" style="font:700 17px 'Open Sans',system-ui,sans-serif;color:inherit">📖 Glossary: science words and academic words</a>${B()&&B().preview&&!V.glossaryPublic(level)?'<span style="font-size:13px;opacity:.7"> (teacher preview)</span>':""}`};
 V.mountCard=(host,act,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountCard(host,act,level))}const st=V.setting(act,"");if(!((B()&&B().preview)||st.students)||st.mode==="off"){host.innerHTML="";return}
- const n=V.terms[level].filter(t=>t.hl.concat(t.tap).some(x=>isAct(x,act))).length;
- host.innerHTML=`<div class="card" style="--c:#3a56a8"><div class="row"><div class="num" aria-hidden="true">📖</div><div><h2>Glossary</h2></div></div><p>${n} science and academic words, with how to say them and what they mean.</p><a class="go" href="/glossary.html?c=${level}&a=${encodeURIComponent(act)}">Open the glossary →</a>${B()&&B().preview&&!st.students?'<p style="font-size:13px;flex:none">Teacher preview: students do not see this yet.</p>':""}</div>`};
+ const n=V.terms.filter(V.usable).length;
+ host.innerHTML=`<div class="card" style="--c:#3a56a8"><div class="row"><div class="num" aria-hidden="true">📖</div><div><h2>Glossary</h2></div></div><p>${n} science and academic words, with how to say them and what they mean. Tap a highlighted word in any part for a quick meaning.</p><a class="go" href="/glossary.html?c=${level}">Open the glossary →</a>${B()&&B().preview&&!st.students?'<p style="font-size:13px;flex:none">Teacher preview: students do not see this yet.</p>':""}</div>`};
 if(D0.urls&&(D0.urls.bio||D0.urls.hon||D0.urls.settings))setTimeout(()=>V.fetchSheets(V.refresh),0);
 })();

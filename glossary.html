@@ -53,36 +53,30 @@ h1{font-size:clamp(28px,5.5vw,42px);margin:6px 0 2px;line-height:1.1}
 <script src="/assets/vocab.js"></script>
 <script>
 (function(){
-var q=new URLSearchParams(location.search),lv=VOC.level(q.get("c")||(BVL.course&&BVL.course())||"bio"),act=q.get("a")||"",word=(q.get("w")||"").toLowerCase();
+var q=new URLSearchParams(location.search),lv=VOC.level(q.get("c")||(BVL.course&&BVL.course())||"bio"),word=(q.get("w")||"").toLowerCase();
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 VOC.onRefresh(function(){location.reload()});
-var main=document.getElementById("main"),tier=0,text="",sel=act;
+var main=document.getElementById("main"),tier=0,text="";
 document.getElementById("h").innerHTML="Glossary"+(BVL.preview&&!VOC.glossaryPublic(lv)?'<span class="pv">Teacher preview: students do not see this yet</span>':"");
 document.getElementById("sub").textContent=lv==="hon"?"Honors Biology: science words and academic words, with how to say them.":"Concepts and Biology: science words and academic words, with how to say them.";
 var c=BVL.course&&BVL.course();document.getElementById("back").href=c?BVL.courseUrl(c):(lv==="hon"?"/rhs/hon/":"/rhs/bio/");
 if(!VOC.glossaryOpen(lv)){main.innerHTML='<div class="msg">The glossary is not open yet. Check back soon!</div>';return}
-var terms=VOC.terms[lv].slice().sort(function(a,b){return a.t.toLowerCase()<b.t.toLowerCase()?-1:1});
-/* activities that use words: names from the sheet settings or the activity list */
-function acts(){var o={};terms.forEach(function(t){t.hl.concat(t.tap).forEach(function(x){o[x]=1})});return Object.keys(o)}
-function nameOf(x){var A=BVL.ACT||{},k;for(k in A){if(k.toLowerCase()===x||String(A[k].name).toLowerCase()===x)return A[k].name}return x.replace(/\b\w/g,function(m){return m.toUpperCase()})}
-function inAct(t,a){if(!a)return true;var A=BVL.ACT||{},n=A[a]&&String(A[a].name).toLowerCase(),al=a.toLowerCase();return t.hl.concat(t.tap).some(function(x){return x===al||(n&&x===n)})}
+var terms=VOC.terms.filter(VOC.usable).sort(function(a,b){return a.t.toLowerCase()<b.t.toLowerCase()?-1:1});
+var units=[];terms.forEach(function(t){if(t.unit&&units.indexOf(t.unit)<0)units.push(t.unit)});units.sort(function(a,b){return a-b});
+var unit="";
 function draw(){
- var list=terms.filter(function(t){return(!tier||t.tier===tier)&&inAct(t,sel)&&(!text||(t.t+" "+t.d).toLowerCase().indexOf(text)>=0)});
- var rows=list.map(function(t,i){var hit=word&&t.t.toLowerCase()===word;
-  var used=t.hl.concat(t.tap).map(nameOf).join(", ");
-  return '<div class="r'+(hit?" hit":"")+'" id="w'+t.i+'"><div><span class="wd">'+esc(t.t)+'</span><button type="button" class="sp" data-i="'+t.i+'" aria-label="Hear '+esc(t.t)+'">🔊</button>'+(t.r?'<div class="rs">'+esc(t.r)+'</div>':"")+'</div><div><div class="df">'+esc(t.d)+'</div><span class="tg v'+t.tier+'">'+VOC.tierName(t.tier)+'</span>'+(used?'<div class="u">Used in: '+esc(used)+'</div>':"")+'</div></div>'}).join("");
+ var list=terms.filter(function(t){return(!tier||t.tier===tier)&&(!unit||t.unit===unit)&&(!text||(t.t+" "+VOC.def(t,lv)).toLowerCase().indexOf(text)>=0)});
+ var rows=list.map(function(t){var hit=word&&t.t.toLowerCase()===word;
+  return '<div class="r'+(hit?" hit":"")+'" id="w'+t.i+'"><div><span class="wd">'+esc(t.t)+'</span><button type="button" class="sp" data-i="'+t.i+'" aria-label="Hear '+esc(t.t)+'">🔊</button>'+(t.r?'<div class="rs">'+esc(t.r)+'</div>':"")+'</div><div><div class="df">'+esc(VOC.def(t,lv))+'</div><span class="tg v'+t.tier+'">'+VOC.tierName(t.tier)+'</span>'+(t.ok?"":' <span class="tg" style="background:#ece4ff;border-color:#8a4fa8">Draft: students do not see this word yet</span>')+'</div></div>'}).join("");
  document.getElementById("list").innerHTML=(rows||'<div class="msg">No words match.</div>');
  document.getElementById("cnt").textContent=list.length+" word"+(list.length===1?"":"s");
- var h=document.getElementById("w"+(terms.filter(function(t){return word&&t.t.toLowerCase()===word})[0]||{}).i);if(h&&!draw.d){draw.d=1;h.scrollIntoView({block:"center"})}}
-var ao=acts().map(function(x){return'<option value="'+esc(x)+'">'+esc(nameOf(x))+'</option>'}).join("");
-main.innerHTML='<div class="bar"><input type="search" id="s" placeholder="Search words" aria-label="Search words"><select id="a" aria-label="Words from"><option value="">All words</option>'+ao+'</select></div><div class="bar"><button type="button" class="chip" data-t="0" aria-pressed="true">All</button><button type="button" class="chip" data-t="3" aria-pressed="false">Science words</button><button type="button" class="chip" data-t="2" aria-pressed="false">Academic words</button></div><p class="n" id="cnt"></p><div class="rows" id="list"></div>';
-var sa=document.getElementById("a");
-if(act){var m=[].slice.call(sa.options).filter(function(o){var A=BVL.ACT||{};return o.value===act.toLowerCase()||(A[act]&&String(A[act].name).toLowerCase()===o.value)})[0];if(m){sa.value=m.value;sel=m.value}else sel=""}
-else sel="";
-sa.onchange=function(){sel=sa.value;draw()};
+ var hh=terms.filter(function(t){return word&&t.t.toLowerCase()===word})[0],h=hh&&document.getElementById("w"+hh.i);if(h&&!draw.d){draw.d=1;h.scrollIntoView({block:"center"})}}
+var uo=units.length?'<select id="u" aria-label="Unit"><option value="">All units</option>'+units.map(function(u){return'<option value="'+esc(u)+'">Unit '+esc(u)+'</option>'}).join("")+'</select>':"";
+main.innerHTML='<div class="bar"><input type="search" id="s" placeholder="Search words" aria-label="Search words">'+uo+'</div><div class="bar"><button type="button" class="chip" data-t="0" aria-pressed="true">All</button><button type="button" class="chip" data-t="3" aria-pressed="false">Science words</button><button type="button" class="chip" data-t="2" aria-pressed="false">Academic words</button></div><p class="n" id="cnt"></p><div class="rows" id="list"></div>';
+var su=document.getElementById("u");if(su)su.onchange=function(){unit=su.value;draw()};
 document.getElementById("s").oninput=function(e){text=e.target.value.toLowerCase().trim();draw()};
 main.onclick=function(e){var c=e.target.closest(".chip");if(c){tier=+c.dataset.t;[].forEach.call(main.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x===c)});draw();return}
- var s=e.target.closest(".sp");if(s){var t=terms.filter(function(x){return x.i==s.dataset.i})[0];if(t)VOC.speak(t,true)}};
+ var s=e.target.closest(".sp");if(s){var t=terms.filter(function(x){return x.i==s.dataset.i})[0];if(t)VOC.speak(t,true,lv)}};
 draw();
 })();
 </script></body></html>
