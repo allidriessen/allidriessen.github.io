@@ -7,8 +7,8 @@ window.VOC_DATA={
   "settings": "Activity,Part,Mode,Visible to students,Later uses,Notes\nThe Cell Cycle (Biology),,Highlight and tap,No,Underline,Whole activity. Pilot: only you see this (teacher preview).\nGlossary page: Concepts and Biology,,,No,,Turn Yes to show the Glossary link on the Concepts and Biology class pages.\nGlossary page: Honors,,,No,,Turn Yes to show the Glossary link on the Honors class page.\n"
  },
  "urls": {
-  "bio": "",
-  "hon": "",
-  "settings": ""
+  "bio": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=295054222&single=true&output=csv",
+  "hon": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1917915143&single=true&output=csv",
+  "settings": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGoDKJrgFC0DdbtCc21l52gNYcXwonDIJwHQYxC_IvpXx9j5Y9Kzo1zUhP8CPOOwwqX5mFFDosfTKh/pub?gid=1749178323&single=true&output=csv"
  }
 };
