@@ -111,7 +111,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")V.closeBubble();else
 V.mount=o=>{const st=V.setting(o.act,o.part);const vis=!!(B()&&B().preview)||st.students;if(!vis||st.mode==="off"){if(!o.again)PEND.push(o);return}
  addCss();const c=ctxFor(o);X.push(c);if(V.on())start(c);
  /* tools row: glossary link, on/off switch and a small key */
- const host=document.querySelector("header.ph")||o.root;const bar=document.createElement("div");bar.className="vtools";
+ const host=o.host||document.querySelector("header.ph")||o.root;const bar=document.createElement("div");bar.className="vtools";
  bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener">📖 Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
  host.appendChild(bar);const sw=bar.querySelector(".vsw");
  const label=()=>{sw.textContent="Vocabulary help: "+(V.on()?"On":"Off");sw.setAttribute("aria-pressed",V.on())};label();
