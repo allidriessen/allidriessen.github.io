@@ -99,86 +99,96 @@ const TRUTH={ // lining cells per field = 100, so the count equals the percent
 };
 
 function buildSlide(k){
-  const rng=mulberry32(4000+k*131), R=(a,b)=>a+(b-a)*rng();
-  const cells=[],lumens=[],lymph=[];let id=0;
-  let muscle=null;           // y of muscle top, null = none
-  let surfaceY=null;         // y of mucosal surface (pale lumen above), null = none
-  function gland(cx0,top,nL,nR,sp,len,wid,lh,amp,ph,nuc){
-    const g=gland.n=(gland.n||0)+1, span=Math.max(nL,nR)*sp+sp/2;
-    const xc=y=>cx0+amp*Math.sin(y/55+ph);
-    const pts=[];for(let y=(surfaceY||top)-30;y<=top+span;y+=8)pts.push([xc(y),y]);
-    lumens.push({pts,w:lh*2});
-    [['L',nL],['R',nR]].forEach(([side,n])=>{
-      for(let i=0;i<n;i++){
-        const y=top+i*(span-sp/2)/Math.max(1,n-1)*0.97+(side==='R'?sp*0.25:0);
-        const s=amp/55*Math.cos(y/55+ph);
-        const aR=Math.atan2(-s,1)*180/PI, ang=side==='R'?aR:aR+180, off=lh+len/2-2;
-        const px=xc(y)+Math.cos(ang*PI/180)*off, py=y+Math.sin(ang*PI/180)*off;
-        cells.push({id:id++,x:px,y:py,ang,len:len+R(-3,3),wid:wid+R(-1.5,1.5),type:'norm',t:(y-top)/span,g,nuc});
-      }
-    });
-  }
-  if(k===1){
-    surfaceY=172;muscle=545;
-    [150,275,400,525,650].forEach(x=>gland(x,190+R(0,10),10,10,27,40,26.5,8,5,R(0,6),'round'));
-  }
-  if(k===2){
-    surfaceY=172;muscle=550;
-    const ph0=R(0,6);[212,337,462,587].forEach(x=>gland(x,176+R(0,8),12,13,24,48,23.5,5,21,ph0+R(0,.5),'pencil'));
-  }
-  if(k===3){
-    muscle=470;
-    const C=[[250,200,14],[440,160,12],[600,265,13],[150,385,12],[335,360,12],[535,420,13],[280,595,12],[520,615,12]];
-    C.forEach(([cx,cy,n],ci)=>{
-      const rr=R(56,70),lr=Math.max(10,rr-26),g=ci+1;
-      lumens.push({circle:[cx,cy,lr],w:0,debris:true});
-      for(let i=0;i<n;i++){
-        const a=2*PI*i/n+R(-.12,.12),r=rr+R(-4,6);
-        cells.push({id:id++,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,ang:a*180/PI+R(-22,22),len:R(36,46),wid:R(27,33),type:'norm',t:0,g,nuc:'big',nrx:R(11,15),nry:R(8,12),nrot:R(0,180)});
-      }
-    });
-  }
-  // ---- assign cell types ----
-  const pick=(list,n,used)=>{const out=[];const pool=list.filter(c=>!used.has(c.id));
-    while(out.length<n&&pool.length){const j=Math.floor(rng()*pool.length);out.push(pool.splice(j,1)[0]);}out.forEach(c=>used.add(c.id));return out;};
-  const used=new Set(),T=TRUTH[k];
-  let mitPool,apoPool;
-  if(k===1){mitPool=cells.filter(c=>c.t>0.72);apoPool=cells.filter(c=>c.t<0.28);}
-  else if(k===2){mitPool=cells.filter(c=>c.t>0.08&&c.t<0.95);apoPool=cells.filter(c=>c.t<0.6);}
-  else {mitPool=cells;apoPool=cells;}
-  if(k===2){ // make sure dividing cells really are spread: 3 in the upper half, 3 in the lower half
-    pick(mitPool.filter(c=>c.t<0.5),3,used).forEach(c=>c.type='mit');
-    pick(mitPool.filter(c=>c.t>=0.5),3,used).forEach(c=>c.type='mit');
-  } else pick(mitPool,T.mit,used).forEach(c=>c.type='mit');
-  pick(apoPool,T.apo,used).forEach(c=>c.type='apo');
-  cells.forEach(c=>{if(c.type==='mit'){c.mv=Math.floor(rng()*3);c.mrot=R(-18,18);}
-    if(c.type==='apo'){c.fr=[[R(-4,-1),R(-4,-1),R(3,4)],[R(1,4),R(0,3),R(2.4,3.4)],[R(-2,2),R(3,6),R(1.8,2.6)]];}});
+  const CX=400,CY=400,CLIP=395,rng=mulberry32(4000+k*131),R=(a,b)=>a+(b-a)*rng();
+  const D=(x,y)=>Math.hypot(x-CX,y-CY);
+  let muscle=600,surfaceY=150,surfEnd=800;
+  let cells=[],lumens=[],lymph=[],nextG=0;
+  const mk=(o)=>{const c=Object.assign({type:'norm',t:0,nuc:'round'},o);return c};
+  /* a tube-shaped crypt that keeps going past the edge of the view */
+  function tube(cx,top,bot,o){const g=++nextG,out=[];const xc=y=>cx+o.amp*Math.sin(y/55+o.ph);
+    const pts=[];for(let y=surfaceY-40;y<=bot+12;y+=8)pts.push([xc(y),y]);
+    lumens.push({pts,w:o.lh*2,band:null});
+    ['L','R'].forEach(side=>{for(let y=top+(side==='R'?o.sp/2:0);y<=bot;y+=o.sp){
+      const s=o.amp/55*Math.cos(y/55+o.ph),aR=Math.atan2(-s,1)*180/PI,ang=side==='R'?aR:aR+180,len=o.len+R(-3,3),wid=o.wid+R(-1.5,1.5),off=o.lh+len/2-2;
+      const px=xc(y)+Math.cos(ang*PI/180)*off,py=y+Math.sin(ang*PI/180)*off;
+      if(D(px,py)>440)continue;
+      out.push(mk({x:px,y:py,ang,len,wid,t:(y-top)/(bot-top),g,nuc:o.nuc,nrx:R(14,19),nry:R(10,14),nrot:R(0,180),noff:R(-5,6)}))}});
+    return out}
+  /* irregular gland with an uneven open center, or a solid nest when lumen=false */
+  function blob(cx,cy,n,a,b,rot,lumen,len0,wid0){const g=++nextG,p1=R(0,6.28),p2=R(0,6.28),rr=rot*PI/180;
+    const sh=th=>1+0.17*Math.sin(2*th+p1)+0.11*Math.sin(3*th+p2);
+    const P=(th,da,db)=>{const q=sh(th),X=(a+da)*Math.cos(th)*q,Y=(b+db)*Math.sin(th)*q;return[cx+X*Math.cos(rr)-Y*Math.sin(rr),cy+X*Math.sin(rr)+Y*Math.cos(rr)]};
+    const outer=[];for(let q=0;q<40;q++)outer.push(P(2*PI*q/40,lumen?29:24,lumen?29:24));
+    const lum=lumen?[]:null;if(lumen)for(let q=0;q<40;q++)lum.push(P(2*PI*q/40,-27,-27));
+    lumens.push({blob:lum,band:outer,debris:lumen,guard:[cx,cy,Math.min(a,b)*0.5]});
+    const out=[];for(let i=0;i<n;i++){const th=2*PI*i/n+R(-.07,.07),pt=P(th,0,0),pa=P(th-.02,0,0),pb=P(th+.02,0,0);
+      let nx=pb[1]-pa[1],ny=-(pb[0]-pa[0]);if(nx*(pt[0]-cx)+ny*(pt[1]-cy)<0){nx=-nx;ny=-ny}
+      out.push(mk({x:pt[0],y:pt[1],ang:Math.atan2(ny,nx)*180/PI+R(-14,14),len:len0+R(-5,5),wid:wid0+R(-3,3),g,nuc:'big',nrx:R(14,19),nry:R(10,14),nrot:R(0,180),noff:R(-5,6)}))}
+    return out}
+  function nest(cx,cy,n,sp){const g=++nextG,out=[];let rm=0;for(let i=0;i<n;i++){const r=sp*Math.sqrt(i),th=i*2.4+R(-.2,.2),x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r;rm=Math.max(rm,r);
+      out.push(mk({x,y,ang:R(0,360),len:R(54,64),wid:R(40,46),g,nuc:'big',nrx:R(14,19),nry:R(10,14),nrot:R(0,180),noff:R(-4,5)}))}
+    const outer=[];for(let q=0;q<28;q++){const th=2*PI*q/28,r=(rm+24)*(1+0.1*Math.sin(3*th+cx));outer.push([cx+Math.cos(th)*r,cy+Math.sin(th)*r])}
+    lumens.push({blob:null,band:outer,guard:[cx,cy,6]});return out}
+  const whole=c=>D(c.x,c.y)+Math.max(c.len,c.wid)/2<=CLIP-2;
+  const core=c=>D(c.x,c.y)<=335;
+  function layoutTubes(x0,sp,p){lumens=[];cells=[];nextG=0;const r2=mulberry32(77+k*13+Math.round(x0*3+sp*7)),Rr=(a,b)=>a+(b-a)*r2();
+    const ph0=Rr(0,6);for(let i=-1;i<8;i++){const cx=x0+i*p.pitch;cells=cells.concat(tube(cx,surfaceY+p.first,p.bot,{sp,len:p.len,wid:p.wid,lh:p.lh,amp:p.amp,ph:ph0+(p.amp>10?i*0.35:0),nuc:p.nuc}))}}
+  const T1={pitch:150,len:50,wid:38,lh:8,amp:4,nuc:'round',bot:560,first:22};
+  const T2={pitch:142,len:50,wid:35,lh:4,amp:16,nuc:'pencil',bot:565,first:18};
   if(k<3){
-    pick(cells.filter(c=>c.t>0.15&&c.t<0.85),k===1?14:8,used).forEach(c=>c.type='goblet');
-    pick(cells,3,used).forEach(c=>c.dark=true); // dark but normal: look-alikes
+    const p=k===1?T1:T2;let done=false;
+    for(let sp=(k===1?36:33);sp<=(k===1?44:52)&&!done;sp+=0.5)for(let x0=-70;x0<=70&&!done;x0+=3){layoutTubes(x0,sp,p);cells=cells.filter(c=>true);if(cells.filter(whole).length===100)done=true}
+    if(!done)throw new Error('could not fit 100 cells on slide '+k);
   } else {
-    pick(cells,4,used).forEach(c=>c.dark=true);
+    muscle=600;surfEnd=470;
+    const base=nz=>{lumens=[];cells=[];nextG=0;
+      /* left: still tube-shaped, but crowded with big dark nuclei */
+      for(let i=0;i<3;i++)cells=cells.concat(tube(28+i*128,surfaceY+20,500-i*45,{sp:34,len:52,wid:35,lh:5,amp:14,ph:i*0.9,nuc:'big'}));
+      /* middle: pits fuse and lose their shape */
+      cells=cells.concat(blob(370,300,13,86,60,-30,true,52,36));
+      cells=cells.concat(blob(400,500,11,78,48,12,true,52,36));
+      /* right: solid nests and sheets */
+      cells=cells.concat(nest(585,250,nz+2,24));
+      cells=cells.concat(nest(630,440,nz+3,24));
+      /* invasion into the muscle layer */
+      cells=cells.concat(nest(300,675,Math.max(4,nz-1),24));
+      cells=cells.concat(nest(540,665,nz,24));
+    };
+    let nz=14;do{base(nz);nz--}while(cells.filter(whole).length>100&&nz>2);
+    /* top up to exactly 100 with single invading cells ("tumor buds") ahead of the front */
+    let guard=0;while(cells.filter(whole).length<100&&guard++<6000){const x=R(260,740),y=R(200,640);
+      if(D(x,y)>335||cells.some(c=>Math.hypot(c.x-x,c.y-y)<52)||lumens.some(l=>l.guard&&Math.hypot(l.guard[0]-x,l.guard[1]-y)<l.guard[2]+85))continue;
+      cells=cells.concat(nest(x,y,1,24))}
+    if(cells.filter(whole).length!==100)throw new Error('slide 3 count '+cells.filter(whole).length);
   }
-  // ---- lymphocyte look-alikes in the stroma (not lining cells, not counted) ----
-  const want=k===3?22:14;let tries=0;
-  while(lymph.length<want&&tries++<4000){
-    const x=R(30,770),y=R(30,770);
-    if((x-400)**2+(y-400)**2>370**2)continue;
-    if(surfaceY&&y<surfaceY+10)continue;
-    if(muscle&&y>muscle-4&&k<3&&rng()<0.8)continue;
-    if(cells.some(c=>(c.x-x)**2+(c.y-y)**2<30*30))continue;
-    if(lumens.some(l=>l.circle&&((l.circle[0]-x)**2+(l.circle[1]-y)**2<(l.circle[2]+8)**2)))continue;
-    if(lumens.some(l=>l.pts&&l.pts.some(p=>Math.abs(p[1]-y)<6&&Math.abs(p[0]-x)<14)))continue;
-    lymph.push({x,y,r:R(4.2,5.6)});
-  }
-  return {k,cells,lumens,lymph,muscle,surfaceY,rng:mulberry32(9000+k)};
+  cells.forEach((c,i)=>{c.id=i;c.whole=whole(c);c.core=core(c)});
+  /* ---- assign cell types ---- */
+  const T=TRUTH[k];const used=new Set();
+  const pick=(list,n)=>{const out=[],pool=list.filter(c=>!used.has(c.id));while(out.length<n&&pool.length){const j=Math.floor(rng()*pool.length);out.push(pool.splice(j,1)[0])}out.forEach(c=>used.add(c.id));return out};
+  const W=cells.filter(c=>c.whole&&c.core);
+  if(k===1){pick(W.filter(c=>c.t>0.72),T.mit).forEach(c=>c.type='mit');pick(W.filter(c=>c.t<0.3),T.apo).forEach(c=>c.type='apo')}
+  else if(k===2){pick(W.filter(c=>c.t>0.05&&c.t<0.5),3).forEach(c=>c.type='mit');pick(W.filter(c=>c.t>=0.5&&c.t<0.97),3).forEach(c=>c.type='mit');pick(W.filter(c=>c.t<0.6),T.apo).forEach(c=>c.type='apo')}
+  else{pick(W,T.mit).forEach(c=>c.type='mit');pick(W,T.apo).forEach(c=>c.type='apo')}
+  cells.forEach(c=>{if(c.type==='mit'){c.mv=Math.floor(rng()*3);c.mrot=R(-18,18)}
+    if(c.type==='apo'){c.fr=[[R(-4,-1),R(-4,-1),R(3,4)],[R(1,4),R(0,3),R(2.4,3.4)],[R(-2,2),R(3,6),R(1.8,2.6)]]}});
+  if(k<3){pick(W.filter(c=>c.t>0.12&&c.t<0.9),k===1?26:9).forEach(c=>c.type='goblet');pick(W,3).forEach(c=>c.dark=true)}
+  else pick(W,4).forEach(c=>c.dark=true);
+  /* ---- small dark cells in the supporting tissue (not counted) ---- */
+  const want=k===3?46:40;let tries=0;
+  while(lymph.length<want&&tries++<6000){const x=R(20,780),y=R(20,780);
+    if(D(x,y)>385||y<surfaceY+12||(muscle&&y>muscle-6&&rng()<0.85))continue;
+    if(cells.some(c=>Math.hypot(c.x-x,c.y-y)<(k===3?46:34)))continue;
+    if(lumens.some(l=>l.guard&&Math.hypot(l.guard[0]-x,l.guard[1]-y)<l.guard[2]+60))continue;
+    if(lumens.some(l=>l.pts&&l.pts.some(p=>Math.abs(p[1]-y)<8&&Math.abs(p[0]-x)<16)))continue;
+    lymph.push({x,y,r:R(4.2,5.6)})}
+  return {k,cells,lumens,lymph,muscle,surfaceY,surfEnd,rng:mulberry32(9000+k)};
 }
 
 let _uid=0;
 function cellSVG(c,scale){
   const L=c.len,W=c.wid,s=c.type;
   let o=`<g class="cell" data-id="${c.id}" transform="translate(${c.x.toFixed(1)},${c.y.toFixed(1)}) rotate(${c.ang.toFixed(1)})${scale?' scale('+scale+')':''}">`;
-  const cyto=c.slide===3?'#d9a2c9':c.slide===2?'#dcabd0':'#eab9d5';
+  const cyto=c.slide===3?'rgba(214,170,222,.55)':c.slide===2?'#dcabd0':'#eab9d5';
   if(s==='apo'){
     o+=`<ellipse rx="${L*0.6}" ry="${W*0.6}" fill="#fff" opacity=".95"/>`;
     o+=`<ellipse rx="${L*0.34}" ry="${W*0.38}" fill="#f07fb0" stroke="#c0467d" stroke-width="1"/>`;
@@ -199,11 +209,11 @@ function cellSVG(c,scale){
     if(c.nuc==='round'){const r=c.dark?7.2:5.6;o+=`<ellipse cx="${L*0.26}" rx="${r}" ry="${r+0.6}" fill="${c.dark?'#2f1658':'url(#nuc)'}"/>`;}
     else if(c.nuc==='pencil'){o+=`<ellipse cx="${L*0.12}" rx="${L*0.34}" ry="${W*0.2}" fill="${c.dark?'#2c1450':'#4a2a80'}"/>`;}
     else { // big irregular nucleus
-      const pts=[];const n=9;for(let i=0;i<n;i++){const a=2*PI*i/n,j=0.82+((i*37+Math.round(c.x))%10)/28;pts.push(`${(Math.cos(a)*c.nrx*j).toFixed(1)},${(Math.sin(a)*c.nry*j).toFixed(1)}`);}
-      o+=`<polygon points="${pts.join(' ')}" transform="rotate(${c.nrot})" fill="${c.dark?'#2a1250':'#3d1c6b'}" stroke="#25104a" stroke-linejoin="round"/>`;
+      const bx=Math.cos(c.nrot*1.7)*c.nrx*0.55,by=Math.sin(c.nrot*1.7)*c.nry*0.7,nc=c.dark?'#2a1250':'#3d1c6b';
+      o+=`<g transform="translate(${c.noff||0} 0)" fill="${nc}" stroke="#25104a" stroke-width=".8"><ellipse rx="${c.nrx}" ry="${c.nry}" transform="rotate(${c.nrot})"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(c.nry*0.62).toFixed(1)}"/><circle cx="${(-bx*0.7).toFixed(1)}" cy="${(-by*0.8).toFixed(1)}" r="${(c.nry*0.5).toFixed(1)}"/></g>`;
     }
   }
-  o+=`<circle r="${c.slide===3?23:21}" fill="transparent"/></g>`;
+  o+=`<circle r="${c.slide===3?17:21}" fill="transparent"/></g>`;
   return o;
 }
 
@@ -215,10 +225,10 @@ function slideSVG(S,opts){
    <filter id="fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter>
    <radialGradient id="nuc"><stop offset="0" stop-color="#6d49a8"/><stop offset="1" stop-color="#47287c"/></radialGradient></defs>`;
   o+=`<rect width="800" height="800" fill="#0b0b0e"/><g clip-path="url(#${u}c)">`;
-  o+=`<rect width="800" height="800" fill="#f2c8dd"/>`;
+  o+=`<rect width="800" height="800" fill="${k===3?'#e6b2d4':'#f2c8dd'}"/>`;
   // faint stroma fibrils
   const fr=mulberry32(77+k);for(let i=0;i<70;i++){const x=fr()*800,y=fr()*800,a=fr()*PI;o+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(a)*26}" y2="${y+Math.sin(a)*26}" stroke="#e9a9c7" stroke-width="1.2" opacity=".55"/>`;}
-  if(S.surfaceY)o+=`<rect width="800" height="${S.surfaceY}" fill="#fbf6f9"/><line x1="0" y1="${S.surfaceY}" x2="800" y2="${S.surfaceY}" stroke="#b97aa2" stroke-width="3"/>`;
+  if(S.surfaceY)o+=`<rect width="800" height="${S.surfaceY}" fill="#fbf6f9"/><line x1="0" y1="${S.surfaceY}" x2="${S.surfEnd}" y2="${S.surfaceY}" stroke="#b97aa2" stroke-width="3"/>`;
   if(S.muscle){
     const y0=S.muscle;let path=`M0 800 L0 ${y0}`;for(let x=0;x<=800;x+=40)path+=` L${x} ${y0+Math.sin(x/70+k)*9}`;path+=` L800 800 Z`;
     o+=`<path d="${path}" fill="#e88fa9"/>`;
@@ -227,9 +237,10 @@ function slideSVG(S,opts){
   }
   S.lymph.forEach(l=>o+=`<circle cx="${l.x}" cy="${l.y}" r="${l.r}" fill="#35205f" stroke="#1d1040" stroke-width=".8"/>`);
   S.lumens.forEach(l=>{
+    if(l.band)o+=`<path d="M${l.band.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} Z" fill="#b58fc6" stroke="#8d63a6" stroke-width="1.2"/>`;
     if(l.pts)o+=`<polyline points="${l.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#fbf4f8" stroke-width="${l.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else {const [cx,cy,r]=l.circle;o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fbf1f6"/>`;
-      if(l.debris){const dr=mulberry32(Math.round(cx*7+cy));for(let i=0;i<7;i++){const a=dr()*2*PI,rr=dr()*r*0.7;o+=`<circle cx="${cx+Math.cos(a)*rr}" cy="${cy+Math.sin(a)*rr}" r="${1.2+dr()*1.8}" fill="#e3a6c4"/>`;}}}
+    if(l.blob){o+=`<path d="M${l.blob.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} Z" fill="#fbf1f6" stroke="#e6b3cf" stroke-width="1"/>`;
+      const g=l.guard,dr=mulberry32(Math.round(g[0]*7+g[1]));for(let q=0;q<9;q++){const an=dr()*2*PI,rd=dr()*g[2]*0.9;o+=`<circle cx="${(g[0]+Math.cos(an)*rd*1.5).toFixed(1)}" cy="${(g[1]+Math.sin(an)*rd).toFixed(1)}" r="${(1.2+dr()*2.2).toFixed(1)}" fill="#d9a0c2" opacity=".8"/>`}}
   });
   S.cells.forEach(c=>o+=cellSVG(c));
   o+=`<g class="marks"></g></g>`;
@@ -270,7 +281,7 @@ const wc=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
 
 /* ---------- answer keys ---------- */
 const P1=[
- {k:'shape',label:'Crypt shape',opts:[['a','Evenly spaced test-tube-shaped pits'],['b','Crowded, longer, wavy pits'],['c','No clear pits; cells in irregular clusters'],['d','Short, wide pits with a smooth surface']],ans:'abc',hint:'Look at how the lining cells line up and how far apart the tubes are.'},
+ {k:'shape',label:'Crypt shape',opts:[['a','Evenly spaced test-tube-shaped pits'],['b','Crowded, longer, wavy pits'],['c','Pits lose their shape: fused, irregular glands and clusters of cells'],['d','Short, wide pits with a smooth surface']],ans:'abc',hint:'Look at how the lining cells line up and how far apart the tubes are.'},
  {k:'nuc',label:'Nucleus (dark center of a cell)',opts:[['a','Small and round'],['b','Larger, stretched, darker'],['c','Large, irregular, very dark; sizes vary'],['d','Pale and hard to see']],ans:'abc',hint:'Zoom in on a few cells in each slide and compare the nuclei.'},
  {k:'bound',label:'Boundary',opts:[['a','Stays inside the lining, above the muscle layer'],['b','Cells push into the muscle layer'],['c','Cells have left the colon']],ans:'aab',hint:'Find the pink muscle layer. Are any lining cells down in it?'}];
 const WHERE=[['bottom','Bottom third of each pit only'],['spread','Spread up toward the surface'],['every','Everywhere, with no pattern']];
@@ -430,7 +441,7 @@ const GUIDE=open=>`<details class="fg"${open?' open':''}><summary><b>🔎 Field 
    <figure><div data-tissue="lumen"></div><figcaption><b>Lumen</b><br>The open space in the middle of a crypt, surrounded by lining cells.</figcaption></figure>
    <figure><div data-tissue="stroma"></div><figcaption><b>Stroma</b><br>The supporting tissue packed between crypts. The small dark dots in it are immune cells.</figcaption></figure>
    <figure><div data-tissue="muscle"></div><figcaption><b>Muscle layer</b><br>The deep pink band with stripes and flat nuclei. The lining sits above it.</figcaption></figure></div>
-  <div class="muted" style="font-size:.84rem">Scale: the bar at the bottom of each slide is 100 µm, one tenth of a millimeter. Every field shows exactly 100 lining cells.</div></details>`;
+  <div class="muted" style="font-size:.84rem">Scale: the bar at the bottom of each slide is 100 µm, one tenth of a millimeter. Each view contains exactly 100 <i>whole</i> lining cells. Cells cut off by the edge of the circle are not part of the 100 and are never dividing or dying. Tissue continues past the edge of every view.</div></details>`;
 
 /* ---------- build the page ---------- */
 const main=$('#main');
@@ -452,7 +463,8 @@ main.innerHTML=`
 <section class="part" data-p="1">
  <div class="card"><h2>Part A, step 1: Compare the slides</h2>
   <p>Pathologists compare tissue under the microscope. These three slides come from Jamie's colon. Dr. Brooks labeled them 1, 2 and 3 and is not telling you which is which. Look closely at all three, using <b>+</b> to zoom in. Then fill in the table. You can use the scale bar: <b>100 µm</b> is a tenth of a millimeter.</p>
-  <div id="v1"></div>${GUIDE(false)}</div>
+  ${GUIDE(false)}
+  <div id="v1"></div></div>
  <div class="card"><table class="t"><thead><tr><th>Feature</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
  ${P1.map(r=>`<tr><th>${r.label}</th>${[1,2,3].map(k=>`<td>${selHTML(`p1-${r.k}-${k}`,r.opts,r.label+' Slide '+k)}</td>`).join('')}</tr>`).join('')}
  </tbody></table></div>
@@ -461,7 +473,7 @@ main.innerHTML=`
 
 <section class="part" data-p="2">
  <div class="card"><h2>Part A, step 2: Count dividing and dying cells</h2>
-  <p>Each view shows exactly <b>100 lining cells</b>. Your job is to find the cells that are <b>dividing</b> and the cells that are <b>dying</b>. Choose a tool, then tap the cells you find. Press <b>Check</b> when you are done with a slide.</p>
+  <p>Each view contains exactly <b>100 whole lining cells</b> (cells cut off by the edge of the circle are not counted, and none of them are dividing or dying). Your job is to find the cells that are <b>dividing</b> and the cells that are <b>dying</b>. Choose a tool, then tap the cells you find. Press <b>Check</b> when you are done with a slide.</p>
   ${GUIDE(true)}
   <div id="v2"></div></div>
  <div class="card"><table class="t"><thead><tr><th>Your counts</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
@@ -475,8 +487,8 @@ main.innerHTML=`
 <section class="part" data-p="3">
  <div class="card"><h2>Part A, step 3: Cells in a dish</h2>
   <p>Scientists can grow cells in a dish with a liquid food supply. Normal cells need <b>growth signals</b> to divide, and they stop when the dish is full. Each dish below holds 20 cells from one of your slides. First watch what happens with <b>no growth signals</b>. Then add growth signals and watch what happens as the dish fills up.</p>
+  ${GUIDE(false)}
   <div id="dishhost"></div></div>
- <div class="card">${GUIDE(false)}</div>
  <div class="card"><table class="t"><thead><tr><th>What you saw</th><th>Dish 1<br><span class="muted">(Slide 1 cells)</span></th><th>Dish 2<br><span class="muted">(Slide 2 cells)</span></th><th>Dish 3<br><span class="muted">(Slide 3 cells)</span></th></tr></thead><tbody>
   <tr><th>Cells at hour 24 (no growth signals; started with 20)</th>${[0,1,2].map(i=>`<td class="num" data-d24="${i}">–</td>`).join('')}</tr>
   <tr><th>Growth in a dish with <b>no</b> growth signals added</th>${[1,2,3].map(k=>`<td>${selHTML(`p3-nosig-${k}`,DISH1,'No signals, dish '+k)}</td>`).join('')}</tr>
@@ -487,9 +499,9 @@ main.innerHTML=`
 </section>
 
 <section class="part" data-p="4">
- <div class="card">${GUIDE(false)}</div>
  <div class="card"><h2>Your data</h2><p class="muted" style="margin:0 0 6px">Everything you found in steps 1–3, collected in one place to use as evidence. It fills in from your own work.</p><div id="datatable"></div></div>
  <div class="card"><h2>Part A, step 4: Make sense of it</h2>
+  ${GUIDE(false)}
   <details class="calc" open><summary><b>🧮 Calculator</b></summary>
   <div class="calcbox"><input id="cdisp" class="cdisp" readonly value="0" aria-label="Calculator display">
   <div class="ckeys">${['C','⌫','÷','×','7','8','9','−','4','5','6','+','1','2','3','=','0','.'].map(k=>`<button type="button" class="ck${'÷×−+='.includes(k)?' op':''}${k==='='?' eq':''}${k==='0'?' zero':''}" data-ck="${k}">${k}</button>`).join('')}</div></div></details>
