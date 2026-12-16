@@ -42,6 +42,7 @@ h1{margin:2px 0 0;font-size:clamp(30px,6vw,56px);font-weight:800;line-height:1.0
 <section class="grp" id="s-lab"><h2>Virtual labs &amp; explorations</h2><p class="gd">Guided activities with questions to answer along the way.</p><nav class="tiles" id="g-lab" aria-label="Virtual labs and explorations"></nav></section>
 <section class="grp" id="s-sim"><h2>Independent simulators</h2><p class="gd">Open-ended tools to explore on your own, as many times as you like.</p><nav class="tiles" id="g-sim" aria-label="Independent simulators"></nav></section>
 <section class="grp" id="s-data"><h2>Data and reference tools</h2><p class="gd">Real data and background information to explore and refer to as you answer your questions.</p><nav class="tiles" id="g-data" aria-label="Data and reference tools"></nav></section>
+<section class="grp" id="s-review" hidden><h2>Review and practice</h2><p class="gd">Build practice tests from everything in the unit and track your progress.</p><nav class="tiles" id="g-review" aria-label="Review and practice"></nav></section>
 </main>
 </div>
 <script>
@@ -58,12 +59,12 @@ load("/assets/units.js",function(){
       document.getElementById("msg").innerHTML="";
       try{
         if(!window.BVL_UNITS_BIO)throw new Error("BVL_UNITS_BIO is missing");var U=BVL_UNITS_BIO.find(function(u){return u.n===N});if(!U)throw new Error("Unit "+N+" is not in BVL_UNITS_BIO");
-        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";BVL.unitHero(document.getElementById("hero"),N,"Coming soon",1);["lab","sim","data"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/bio/">Back to home</a></p>';return}
+        if(!BVL.released({id:"rhs/bio/u"+N,release:U.release})){document.getElementById("ut").textContent="Not yet discovered";BVL.unitHero(document.getElementById("hero"),N,"Coming soon",1);["lab","sim","data","review"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">This unit opens later in the year. <a href="/rhs/bio/">Back to home</a></p>';return}
         var rw=BVL.row("rhs/bio/u"+N),title=(rw&&rw.title)||U.title;
         document.getElementById("ut").textContent=title;document.title=title+" · "+(BVL_CFG.siteTitle||"Exploratory Biology");BVL.unitHero(document.getElementById("hero"),N,title);
         var A=BVL.unitActs("bio",N,U);
-        if(!A.length){["lab","sim","data"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
-        ["lab","sim","data"].forEach(function(g){var items=A.filter(function(a){return BVL.kindOf(a,"lab")===g});document.getElementById("s-"+g).hidden=!items.length;if(items.length)BVL.unitCards(document.getElementById("g-"+g),items,N,g)});
+        if(!A.length){["lab","sim","data","review"].forEach(function(g){document.getElementById("s-"+g).hidden=true});document.getElementById("msg").innerHTML='<p class="note">Activities for this unit are on the way.</p>';return}
+        ["lab","sim","data","review"].forEach(function(g){var items=A.filter(function(a){return BVL.kindOf(a,"lab")===g});document.getElementById("s-"+g).hidden=!items.length;if(items.length)BVL.unitCards(document.getElementById("g-"+g),items,N,g)});
       }catch(e){problem("Teacher: this page could not read its settings from /assets/units.js ("+e.message+").")}
     }
     render();BVL.loadSchedule(render);
