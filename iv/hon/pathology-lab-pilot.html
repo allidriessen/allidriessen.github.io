@@ -84,6 +84,7 @@ footer a,footer button{color:var(--muted);background:none;border:0;text-decorati
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
+<div class="print-only" id="printOrder" style="max-width:1100px;margin:0 auto;padding:0 16px"></div>
 <footer><span id="teacherNote"></span> <button id="printBtn">Print or save my work</button> · <button id="teacherBtn">Teacher mode (draft only)</button><button id="fillBtn" style="display:none">Auto-fill everything (teacher)</button> · <button id="resetBtn">Start over</button></footer>
 <div class="toast" id="toast"></div>
 <script>
@@ -209,7 +210,7 @@ function cellSVG(c,scale){
 function slideSVG(S,opts){
   opts=opts||{};const u='s'+(++_uid),k=S.k;
   S.cells.forEach(c=>c.slide=k);
-  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" class="slide-svg" role="img" aria-label="Microscope view of slide ${k}">`;
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" class="slide-svg" role="img" aria-label="Microscope view of a tissue slide">`;
   o+=`<defs><clipPath id="${u}c"><circle cx="400" cy="400" r="395"/></clipPath>
    <filter id="fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter>
    <radialGradient id="nuc"><stop offset="0" stop-color="#6d49a8"/><stop offset="1" stop-color="#47287c"/></radialGradient></defs>`;
@@ -252,10 +253,18 @@ if(typeof module!=='undefined')module.exports={buildSlide,slideSVG,sampleCellSVG
 (function(){
 const KEY='u3-TT1-partA-jamie-draft';
 const TEACHER=/[?&]teacher\b/.test(location.search)||(()=>{try{return sessionStorage.getItem('pa-teacher')==='1'}catch(e){return false}})();
-const SL={1:buildSlide(1),2:buildSlide(2),3:buildSlide(3)};
 const $=(s,r)=> (r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({part:0,began:false,b:{sc:{}},c:{combos:{}},hook:'',sel:{},first:{},marks:{1:{},2:{},3:{}},checks:{1:0,2:0,3:0},passed:{},dish:{},a1:{},a3:'',a4:'',finished:false},S||{});
+/* random assignment of tissue types to slide labels: PERM[k-1] = 1 normal, 2 polyp, 3 cancer */
+(function(){const m=location.search.match(/[?&]order=([123]{3})/);let p=S.perm;
+  if(m&&new Set(m[1]).size===3)p=m[1].split('').map(Number);
+  else if(!p||p.length!==3){const hasWork=Object.values(S.marks||{}).some(o=>Object.keys(o).length);p=[1,2,3];if(!hasWork)for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}
+  S.perm=p})();
+const T=k=>S.perm[k-1];
+const KOF=t=>S.perm.indexOf(t)+1; /* slide label that holds tissue type t */
+const NAME={1:'normal colon lining',2:'a benign polyp (an adenoma)',3:'an adenocarcinoma (cancer that has begun to invade)'};
+const SL={1:buildSlide(T(1)),2:buildSlide(T(2)),3:buildSlide(T(3))};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const wc=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
 
@@ -274,11 +283,11 @@ const A2=[
  {label:'Abnormal cell and nucleus structure',ans:['No','Partly','Yes']},
  {label:'Invades neighboring tissue',ans:['No','No','Yes']}];
 const KEYS={},HINTS={},IDS={1:[],2:[],3:[],4:[],5:[],6:[]};
-P1.forEach(r=>[1,2,3].forEach(k=>{const id=`p1-${r.k}-${k}`;KEYS[id]=r.ans[k-1];HINTS[id]=r.hint;IDS[1].push(id)}));
-[1,2,3].forEach(k=>{const id=`p2-where-${k}`;KEYS[id]=TRUTH[k].where;HINTS[id]='Look at where your blue marks are on this slide.';IDS[2].push(id)});
-[1,2,3].forEach((k,i)=>{let id=`p3-nosig-${k}`;KEYS[id]=['stop','slow','fast'][i];HINTS[id]='Compare the cell counts at 24 hours.';IDS[3].push(id);
- id=`p3-crowd-${k}`;KEYS[id]=['one','some','pile'][i];HINTS[id]='Watch what happens once the dish is crowded.';IDS[3].push(id)});
-A2.forEach((r,i)=>[1,2,3].forEach(k=>{const id=`p4-a2-${i}-${k}`;KEYS[id]=r.ans[k-1];HINTS[id]='Use evidence from the slides, your counts, and the dish.';IDS[4].push(id)}));
+P1.forEach(r=>[1,2,3].forEach(k=>{const id=`p1-${r.k}-${k}`;KEYS[id]=r.ans[T(k)-1];HINTS[id]=r.hint;IDS[1].push(id)}));
+[1,2,3].forEach(k=>{const id=`p2-where-${k}`;KEYS[id]=TRUTH[T(k)].where;HINTS[id]='Look at where your blue marks are on this slide.';IDS[2].push(id)});
+[1,2,3].forEach((k,i)=>{let id=`p3-nosig-${k}`;KEYS[id]=['stop','slow','fast'][T(k)-1];HINTS[id]='Compare the cell counts at 24 hours.';IDS[3].push(id);
+ id=`p3-crowd-${k}`;KEYS[id]=['one','some','pile'][T(k)-1];HINTS[id]='Watch what happens once the dish is crowded.';IDS[3].push(id)});
+A2.forEach((r,i)=>[1,2,3].forEach(k=>{const id=`p4-a2-${i}-${k}`;KEYS[id]=r.ans[T(k)-1];HINTS[id]='Use evidence from the slides, your counts, and the dish.';IDS[4].push(id)}));
 /* Part B and C keys */
 const PRED=[['grow','Grows'],['same','Stays about the same'],['shrink','Shrinks']];
 const SCEN=[{n:1,div:3,rem:1,txt:'Cells divide <b>3×</b> as often as normal. Cell removal is normal.',ans:'grow'},
@@ -347,7 +356,7 @@ function checkSlide(k,host){S.checks[k]++;const r=evalCount(k),msgs=[];
     else if(!x.clean)msgs.push(`A few of your ${w} marks are not ${w} cells.`);});
   const pass=r.mit.enough&&r.mit.clean&&r.apo.enough&&r.apo.clean;S.passed[k]=pass;
   let m=pass?'✓ Good counting! Your marks match this slide.':msgs.join(' ');
-  if(!pass&&S.checks[k]>=2)m+=' Hint: '+SLIDE_HINT[k];
+  if(!pass&&S.checks[k]>=2)m+=' Hint: '+SLIDE_HINT[T(k)];
   $('.chkmsg',host).textContent=m;$('.chkmsg',host).style.color=pass?'var(--ok)':'var(--bad)';save();V2.marks();refresh()}
 
 /* ---------- petri dishes ---------- */
@@ -375,7 +384,7 @@ let dishes=[],dishState={phase:0,running:false};
 function dishUI(host){
   host.innerHTML=`<div class="dishes">${[1,2,3].map(k=>`<div class="dish"><b>Dish ${k}</b><div class="muted" style="font-size:.8rem">cells from Slide ${k}</div><canvas data-k="${k}"></canvas><div class="n" id="dn${k}"></div></div>`).join('')}</div>
    <div class="tabs" style="margin-top:8px"><button class="btn primary" id="runA">▶ Run 24 hours (no growth signals)</button><button class="btn primary" id="runB" disabled>➕ Add growth signals, run 48 more hours</button><button class="btn" id="dishReset">Reset dishes</button><span id="dclock" class="chip">Hour 0</span><span id="dsig" class="chip">Growth signals: OFF</span></div>`;
-  dishes=[1,2,3].map((k,i)=>new Dish($(`canvas[data-k="${k}"]`,host),['normal','poly','mass'][i]));
+  dishes=[1,2,3].map((k,i)=>new Dish($(`canvas[data-k="${k}"]`,host),['normal','poly','mass'][T(k)-1]));
   const upd=()=>{dishes.forEach((d,i)=>{$('#dn'+(i+1)).textContent='Cells: '+d.cells.length});$('#dclock').textContent='Hour '+dishes[0].t};
   upd();
   function run(hours,sig,after){if(dishState.running)return;dishState.running=true;$('#runA').disabled=$('#runB').disabled=true;$('#dsig').textContent='Growth signals: '+(sig?'ON':'OFF');
@@ -463,10 +472,10 @@ main.innerHTML=`
    ${A2.map((r,i)=>`<tr><th>${r.label}</th>${[1,2,3].map(k=>`<td>${selHTML(`p4-a2-${i}-${k}`,[['Yes','Yes'],['Partly','Partly'],['No','No']],r.label+' Slide '+k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="q"><b>A3.</b> <i>Claim–Evidence–Reasoning.</i> Which slide shows an invasive cancer? Which slide shows abnormal cells that have <i>not yet</i> invaded? Write 4–5 sentences using at least three pieces of evidence from your counts, the slides, and the dishes.
    <textarea data-ta="a3" aria-label="A3 answer"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="a3">0</span> words</div></div>
-  <div class="q"><b>A4.</b> Doctors remove polyps like the one on Slide 2 even though they have not spread. Use your evidence from Slide 2 to explain why.
+  <div class="q"><b>A4.</b> Doctors remove polyps like the abnormal slide that had <i>not</i> yet invaded, even though they have not spread. Use your evidence from that slide to explain why.
    <textarea data-ta="a4" aria-label="A4 answer"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="a4">0</span> words</div></div>
  </div>
- <div class="card brooks" id="reveal" style="display:none"><div class="av">DB</div><div><b>Dr. Brooks:</b> Good work, resident. I read the slides the same way. <b>Slide 1</b> is normal colon lining, <b>Slide 2</b> is a benign polyp (an adenoma), and <b>Slide 3</b> is an adenocarcinoma, a cancer that has begun to invade. I'll sign out the report. Jamie's care team has a different question for us now: how does a tissue end up like this?</div></div>
+ <div class="card brooks" id="reveal" style="display:none"><div class="av">DB</div><div><b>Dr. Brooks:</b> Good work, resident. I read the slides the same way. <span id="revealtxt"></span> I'll sign out the report. Jamie's care team has a different question for us now: how does a tissue end up like this?</div></div>
  <div class="nextbar"><span class="note" data-note="4"></span><button class="btn primary" data-next="5">Next: Part B →</button></div>
 </section>
 
@@ -487,8 +496,8 @@ main.innerHTML=`
    </tbody></table></div>
   <div class="q"><b>B3.</b> Which statement about tissue growth fits all three scenarios?
    ${selHTML('b-sum',[['a','A tissue grows whenever cells divide more than normal, no matter what else is happening.'],['b','A tissue grows whenever cells are made faster than they are lost, either from more division, less cell loss, or both.'],['c','A tissue grows only when cells die less than normal.']],'B3')}</div>
-  <div class="q"><b>B4.</b> Now test Jamie's polyp. This button uses <i>your</i> counts from Part A to set the dials, comparing Slide 2 to normal (Slide 1).
-   <div class="tabs" style="margin-top:4px"><button class="btn primary" id="loadPolyp">Load my Slide 2 counts and run</button><span id="polypTxt" class="muted"></span></div>
+  <div class="q"><b>B4.</b> Now test Jamie's polyp. This button uses <i>your</i> counts from Part A to set the dials, comparing the <b>polyp slide</b> (<span class="kP"></span>) to the <b>normal slide</b> (<span class="kN"></span>).
+   <div class="tabs" style="margin-top:4px"><button class="btn primary" id="loadPolyp">Load my polyp-slide counts and run</button><span id="polypTxt" class="muted"></span></div>
    Which statement fits the polyp's numbers?
    ${selHTML('b-load',[['a','Only division has changed from normal.'],['b','Only cell removal has changed from normal.'],['c','Both have changed, and both changes push toward growth.']],'B4')}</div>
  </div>
@@ -528,7 +537,7 @@ nav.innerHTML=T_PART.map((t,i)=>`<button data-p="${i}">${t}</button>`).join('');
 const unlocked=p=>TEACHER||p===0||done(p-1);
 function done(p){switch(p){case 0:return !!S.began;case 5:return !!S.b.base&&SCEN.every(s=>S.b.sc[s.n]!==undefined)&&!!S.b.load&&allSel(IDS[5]);case 6:return Object.keys(S.c.combos).length>=4&&allSel(IDS[6])&&wc(S.hook)>=8;case 1:return allSel(IDS[1]);case 2:return [1,2,3].every(k=>S.passed[k])&&allSel(IDS[2]);case 3:return dishesDone()&&allSel(IDS[3]);case 4:return a1ok()&&allSel(IDS[4])&&wc(S.a3)>=15&&wc(S.a4)>=10}return false}
 function need(p){const n=[];
-  if(p===5){if(!S.b.base)n.push('run the simulator at 1× and 1×');const t=SCEN.filter(s=>S.b.sc[s.n]===undefined).length;if(t)n.push(`test ${t} scenario${t>1?'s':''}`);if(!S.b.load)n.push('load your Slide 2 counts and run');const l=IDS[5].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''} still need the right answer`)}
+  if(p===5){if(!S.b.base)n.push('run the simulator at 1× and 1×');const t=SCEN.filter(s=>S.b.sc[s.n]===undefined).length;if(t)n.push(`test ${t} scenario${t>1?'s':''}`);if(!S.b.load)n.push('load your polyp-slide counts and run');const l=IDS[5].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''} still need the right answer`)}
   if(p===6){const c=4-Object.keys(S.c.combos).length;if(c>0)n.push(`try all 4 switch settings (${c} to go)`);const l=IDS[6].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''}`);if(wc(S.hook)<8)n.push('your guess (at least 8 words)')}
   if(p===1){const left=IDS[1].filter(i=>!sel(i)).length;if(left)n.push(`${left} table choice${left>1?'s':''} still need the right answer`)}
   if(p===2){const left=[1,2,3].filter(k=>!S.passed[k]);if(left.length)n.push('press Check and get a ✓ on Slide '+left.join(', '));const w=IDS[2].filter(i=>!sel(i)).length;if(w)n.push(`${w} “where” choice${w>1?'s':''}`)}
@@ -559,13 +568,14 @@ function refresh(){
   [1,2,3,4,5,6].forEach(p=>{const n=need(p),note=$(`[data-note="${p}"]`);const ok=!n.length;note.className='note'+(ok?' ok':'');note.textContent=ok?'✅ You can go on':'Still needed: '+n.join('; ')+'.';
     const nb=$(`section[data-p="${p}"] [data-next]`);if(nb)nb.disabled=!ok&&!TEACHER});
   $('#finish6').disabled=!!need(6).length&&!TEACHER;
+  $('#revealtxt').innerHTML=[1,2,3].map(t=>`<b>Slide ${KOF(t)}</b> is ${NAME[t]}`).join(', ')+'.';
   $('#reveal').style.display=(done(4)||TEACHER)?'flex':'none';
   renderB();renderGates();
   [1,2,3].forEach(k=>{$(`[data-cnt="mit-${k}"]`).textContent=countMarks(k,'mit');$(`[data-cnt="apo-${k}"]`).textContent=countMarks(k,'apo')});
   if(S.dish.r24)S.dish.r24.forEach((v,i)=>$(`[data-d24="${i}"]`).textContent=v);
   if(S.dish.r72)S.dish.r72.forEach((v,i)=>$(`[data-d72="${i}"]`).textContent=v);
   [1,2,3].forEach(k=>{const v=parseFloat(S.a1[k]),fb=$(`[data-a1fb="${k}"]`);fb.textContent=S.a1[k]===undefined||S.a1[k]===''?'':(!isNaN(v)&&Math.abs(v-countMarks(k,'mit'))<0.01?'✓':'✗ Divide your dividing cells by 100, then multiply by 100.');fb.className='fb '+(fb.textContent==='✓'?'ok':'bad')});
-  $('#teacherNote').textContent=TEACHER?'Teacher mode: all parts unlocked.':'';
+  $('#teacherNote').textContent=TEACHER?`Teacher mode: all parts unlocked. Slide order: ${[1,2,3].map(k=>'Slide '+k+' = '+['normal','polyp','cancer'][T(k)-1]).join(', ')}.`:'';$('#printOrder').textContent='Slide order for grading: '+[1,2,3].map(k=>k+' = '+['normal','polyp','cancer'][T(k)-1]).join(', ');
 }
 
 /* wire up inputs */
@@ -581,9 +591,9 @@ if(TEACHER){$('#teacherBtn').style.display='none';const fb=$('#fillBtn');fb.styl
   [1,2,3].forEach(k=>SL[k].cells.forEach(c=>{if(c.type==='mit'||c.type==='apo')S.marks[k][c.id]=c.type;}));
   [1,2,3].forEach(k=>{S.passed[k]=true;S.a1[k]=String(countMarks(k,'mit'))});
   Object.keys(KEYS).forEach(i=>{S.sel[i]=KEYS[i];S.first[i]=true});
-  S.dish={r24:[20,40,165],r72:[248,340,700],p1:true,p2:true};
+  S.dish={r24:[1,2,3].map(k=>[20,40,165][T(k)-1]),r72:[1,2,3].map(k=>[248,340,700][T(k)-1]),p1:true,p2:true};
   S.b={base:true,load:true,sc:{1:3.3,2:1.8,3:1}};S.c={combos:{'00':1,'01':1,'10':1,'11':1}};S.hook='Maybe a mistake while the cell copies its DNA could change the protein.';S.began=true;
-  S.a3='Slide 3 shows an invasive cancer because its cells have large dark irregular nuclei, reach the muscle layer, and divide in every cluster. Slide 2 is abnormal but has not invaded.';
+  S.a3='Slide '+KOF(3)+' shows an invasive cancer because its cells have large dark irregular nuclei, reach the muscle layer, and divide in every cluster. Slide '+KOF(2)+' is abnormal but has not invaded.';
   S.a4='The polyp divides more than normal tissue and dies less, so it can grow and could turn into cancer later.';
   save();location.reload()}}
 $('#resetBtn').onclick=()=>{if(confirm('Erase all of your work on this page?')){localStorage.removeItem(KEY);location.reload()}};
@@ -631,14 +641,14 @@ $('#dDiv').oninput=$('#dRem').oninput=syncDials;
 $('#simRun').onclick=()=>{const d=+$('#dDiv').value,r=+$('#dRem').value;runSim(d,r,()=>{if(d===1&&r===1){S.b.base=true;save();refresh()}})};
 $('#simClear').onclick=()=>{if(simBusy)return;runs.length=0;drawSim()};
 $$('.sctest').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,s=SCEN[n-1];runSim(s.div,s.rem,pts=>{S.b.sc[n]=pts[20]/START;save();const sl=$(`select[data-id="b-sc${n}"]`);paintSel(sl);refresh()})});
-$('#loadPolyp').onclick=()=>{const m1=Math.max(1,countMarks(1,'mit')),a1=Math.max(1,countMarks(1,'apo'));
-  let dv=countMarks(2,'mit')/m1,rm=countMarks(2,'apo')/a1;dv=Math.min(6,Math.round(dv*4)/4);rm=Math.min(6,Math.round(rm*4)/4);
+$('#loadPolyp').onclick=()=>{const kN=KOF(1),kP=KOF(2),m1=Math.max(1,countMarks(kN,'mit')),a1=Math.max(1,countMarks(kN,'apo'));
+  let dv=countMarks(kP,'mit')/m1,rm=countMarks(kP,'apo')/a1;dv=Math.min(6,Math.round(dv*4)/4);rm=Math.min(6,Math.round(rm*4)/4);
   S.b.polyp={dv,rm};runs.length=0;runSim(dv,rm,()=>{S.b.load=true;save();refresh()})};
 function renderB(){
   $$('.sctest').forEach(b=>{b.disabled=simBusy||!S.sel['b-sc'+b.dataset.n]});
   SCEN.forEach(s=>{const r=S.b.sc[s.n],c=$(`.scres[data-n="${s.n}"]`);c.textContent=r===undefined?'–':`${Math.round(r*START)} cells (${r.toFixed(1)}× the start)`});
-  const m1=countMarks(1,'mit'),a1=countMarks(1,'apo'),m2=countMarks(2,'mit'),a2=countMarks(2,'apo');
-  $('#polypTxt').textContent=S.b.load&&S.b.polyp?`Your counts: Slide 1 had ${m1} dividing and ${a1} dying; Slide 2 had ${m2} and ${a2}. So division = ${fx(S.b.polyp.dv)} normal, removal = ${fx(S.b.polyp.rm)} normal.`:'';
+  const kN=KOF(1),kP=KOF(2),m1=countMarks(kN,'mit'),a1=countMarks(kN,'apo'),m2=countMarks(kP,'mit'),a2=countMarks(kP,'apo');$$('.kP').forEach(e=>e.textContent='Slide '+kP);$$('.kN').forEach(e=>e.textContent='Slide '+kN);
+  $('#polypTxt').textContent=S.b.load&&S.b.polyp?`Your counts: the normal slide (Slide ${kN}) had ${m1} dividing and ${a1} dying; the polyp slide (Slide ${kP}) had ${m2} and ${a2}. So division = ${fx(S.b.polyp.dv)} normal, removal = ${fx(S.b.polyp.rm)} normal.`:'';
   $('#loadPolyp').disabled=simBusy||!countMarks(1,'mit')&&!countMarks(2,'mit')&&!TEACHER&&false;}
 
 /* ---------- Part C: cycle chart + gates ---------- */
