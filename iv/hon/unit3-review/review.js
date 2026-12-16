@@ -8,6 +8,8 @@ const GROUPS=[["Membrane and transport",["Homeostasis and feedback","Membrane st
  ["Cell communication",["Cell communication","Cell communication and the cell cycle"]],
  ["Cell cycle",["Cell cycle: phases and checkpoints","Cell cycle regulation","Cell cycle and cancer"]],
  ["Cancer",["Cancer cells and tumors","Cancer risk factors and screening"]]];
+/* which learning targets (Standards tab of the Release Dates sheet) each topic group practices; the results page rolls the group scores up by target */
+const GTARGETS={"Membrane and transport":["9L.1.2.1.1-CCC-1","9L.1.2.1.1-CCC-2","9L.3.1.1.1-CCC-1"],"Cell size":["9L.3.1.1.1-CCC-1"],"Cell communication":["9L.1.2.1.1-DCI-1"],"Cell cycle":["9L.3.1.1.2-SEP-1","9L.3.1.1.2-CCC-1","9L.3.1.1.2-DCI-1"],"Cancer":["9L.3.1.1.2-CCC-1","9L.4.1.1.2-DCI-1"]};
 const NICE={"Homeostasis and feedback":"Homeostasis","Mixed membrane and transport":"Membrane and transport mixed","Cell size and surface area to volume":"Cell size and surface area to volume","Cell communication and the cell cycle":"Cell communication and the cell cycle"};
 const nice=t=>NICE[t]||t;
 const byTopic={};BANK.items.forEach(q=>{(byTopic[q.t]=byTopic[q.t]||[]).push(q)});
@@ -74,6 +76,8 @@ function showResult(){const p=Math.round(100*LAST.tot/LAST.n);$("rsc").textConte
  const miss=LAST.res.filter(r=>r.got<.999).length;$("rmsg").textContent=p>=90?"Excellent. You are ready for the unit test.":p>=75?"Good work. Look at the topics below to see what to review.":"Keep going. Review the topics in red, then try another test.";
  const gp={};Object.keys(LAST.tp).forEach(t=>{const g=(GROUPS.find(x=>x[1].includes(t))||[t])[0],x=gp[g]=gp[g]||[0,0];x[0]+=LAST.tp[t][0];x[1]+=LAST.tp[t][1]});
  $("rtop").innerHTML=Object.keys(gp).sort((a,b)=>gp[a][0]/gp[a][1]-gp[b][0]/gp[b][1]).map(t=>bar(t,gp[t][0],gp[t][1])).join("");
+ const tg={};Object.keys(gp).forEach(g=>(GTARGETS[g]||[]).forEach(id=>{const x=tg[id]=tg[id]||[0,0];x[0]+=gp[g][0];x[1]+=gp[g][1]}));
+ if(window.BVL&&BVL.loadStd)BVL.loadStd(m=>{const ids=Object.keys(tg).filter(id=>m.byId[id]);$("rtar").innerHTML=ids.length?ids.sort((a,b)=>tg[a][0]/tg[a][1]-tg[b][0]/tg[b][1]).map(id=>bar(m.byId[id].text,tg[id][0],tg[id][1]).replace('<span class="lb">'+esc(nice(m.byId[id].text)),'<span class="lb">'+esc(m.byId[id].text))).join(""):""});
  $("miss").hidden=!miss;$("miss").textContent="Retry only what I missed ("+miss+")";
  let msg="";
  if(LAST.n<5)msg="Tests shorter than 5 questions are not saved.";

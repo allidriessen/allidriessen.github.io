@@ -138,10 +138,13 @@ B.mountActFooter=()=>{const id=B.pageId(),a=B.ACT[id];if(!a||document.getElement
  document.querySelectorAll("#rs,#sv").forEach(e=>{if(e.tagName!=="svg"&&!e.closest("svg"))e.remove()});
  if(!document.getElementById("bvlfcss")){const st=document.createElement("style");st.id="bvlfcss";st.textContent="#bvlfoot{max-width:980px;margin:26px auto 0;padding:0 14px 8px;text-align:left;font-family:'Open Sans',system-ui,sans-serif;color:#241a38}#bvlfoot details.fb{background:#fff;border:2px solid #d6dcee;border-radius:14px;margin:0 0 10px;padding:0}#bvlfoot details.fb>summary{cursor:pointer;font-weight:700;padding:14px 16px;min-height:22px}#bvlfoot .fbi{padding:0 16px 14px}.emb #bvlfoot{display:none}";document.head.appendChild(st)}
  const f=document.createElement("section");f.id="bvlfoot";
- f.innerHTML=(a.own?"":`<details class="fb" id="bvlfsave"><summary>Save my progress / get a resume code</summary><div class="fbi" id="bvlfsv"></div></details>`)+`<details class="fb"><summary>Standards addressed (NGSS and Minnesota)</summary><div class="fbi" id="bvlfstd"><p>Standards for this activity are being added.</p></div></details>`;
+ f.innerHTML=(a.own?"":`<details class="fb" id="bvlfsave"><summary>Save my progress / get a resume code</summary><div class="fbi" id="bvlfsv"></div></details>`)+`<details class="fb"><summary>Minnesota State Standards</summary><div class="fbi" id="bvlfstd"><p>Standards for this activity are being added.</p></div></details>`;
  const anchor=document.getElementById("site-footer");if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(f,anchor);else document.body.appendChild(f);
  if(!a.own)B.mountSavePanel(document.getElementById("bvlfsv"));
- const x=document.createElement("script");x.src=ROOT+"assets/standards.js";x.onload=()=>{const S=window.BVL_STANDARDS&&BVL_STANDARDS[id];if(S&&S.length)document.getElementById("bvlfstd").innerHTML="<ul>"+S.map(t=>`<li><b>${esc(t.code)}</b> ${esc(t.text||"")}</li>`).join("")+"</ul>"};x.onerror=()=>{};document.head.appendChild(x)};
+ B.loadStd(m=>{const T=BVL_STD.forPage(m,id);if(!T.length)return;const g={};T.forEach(x=>{(g[x.std]=g[x.std]||{n:x.stdName,t:[]}).t.push(x)});
+  document.getElementById("bvlfstd").innerHTML=Object.keys(g).map(k=>`<p style="margin:10px 0 4px"><b>${esc(k)}</b> ${esc(g[k].n)}</p><ul style="margin:0 0 6px;padding-left:22px">${g[k].t.map(x=>`<li>${esc(x.text)} <span style="opacity:.6;font-size:12px">(${esc(x.dim)} ${esc(x.dcode)})</span></li>`).join("")}</ul>`).join("")+`<p style="font-size:12px;opacity:.7;margin:8px 0 0">Targets are drafted by district teachers from the 2019 Minnesota K-12 Academic Standards in Science.</p>`})};
+/* loads assets/standards.js once, then hands the standards model (live sheet tab, or the built-in copy) to cb */
+B.loadStd=cb=>{const go=()=>BVL_STD.load(cb);if(window.BVL_STD)return go();const x=document.createElement("script");x.src=ROOT+"assets/standards.js";x.onload=go;x.onerror=()=>{};document.head.appendChild(x)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>B.mountActFooter());else setTimeout(()=>B.mountActFooter(),0);
 /* ---- hand-in buttons look the same everywhere: Full PDF = blue, Grade Report = green; pale until they can be used, bright when they can ---- */
 (()=>{const st=document.createElement("style");st.id="bvlhcss";st.textContent="#exb,#bfull,#hand #bfull{background:#1a73e8!important;color:#fff!important;border:2px solid #1a73e8!important;opacity:1!important}#exb:disabled,#bfull:disabled,#hand #bfull:disabled{background:#cfe0fa!important;color:#4a5f86!important;border-color:#cfe0fa!important;cursor:not-allowed}#brep,#hand #brep{background:#1e9e4a!important;color:#fff!important;border:2px solid #1e9e4a!important;opacity:1!important}#brep:disabled,#hand #brep:disabled{background:#cdeedb!important;color:#3f6b50!important;border-color:#cdeedb!important;cursor:not-allowed}";document.head.appendChild(st)})();
@@ -255,8 +258,9 @@ B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  el.innerHTML=`<details class="bvl-rs" style="margin-top:14px;text-align:left"><summary style="cursor:pointer">Start this activity over</summary><p style="margin:8px 0">This clears your saved answers and progress for <b>${name}</b> only. Your work in other activities is not changed.</p><button type="button" class="bvl-rsb">Reset this activity</button></details>`;
  el.querySelector(".bvl-rsb").onclick=()=>{if(confirm("Clear ALL of your saved answers and progress for "+name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(k);location.reload()}}};
 /* ---- understanding self-check: 0-5 sliders, start UNSET, optional. Saved as its own record "sc:<key>" ---- */
-B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=(rec.v||[]).slice();
- const sv=()=>{B.save("sc:"+key,{title:"Understanding self-check",summary:v.filter(x=>x!=null).length+" of "+rows.length+" rated",rows:rows,v:rows.map((_,i)=>v[i]==null?null:v[i])})};
+B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=(rec.v||[]).slice(),TS={ids:[],rows:[],v:[]};
+ const tOld=rec.tg||{ids:[],v:[]};
+ const sv=()=>{const nt=TS.v.filter(x=>x!=null).length;B.save("sc:"+key,{title:"Understanding self-check",summary:v.filter(x=>x!=null).length+" of "+rows.length+" rated"+(TS.ids.length?"; "+nt+" of "+TS.ids.length+" learning targets rated":""),rows:rows,v:rows.map((_,i)=>v[i]==null?null:v[i]),tg:TS.ids.length?{ids:TS.ids,rows:TS.rows,v:TS.v.slice()}:(rec.tg||undefined)})};
  const w=document.createElement("section");w.className="box bvl-sc";
  w.innerHTML=`<style>.bvl-sc table{width:100%;border-collapse:collapse}.bvl-sc td{padding:8px 6px;border-top:1px solid #d6dcee;vertical-align:middle}.bvl-sc .scl{font-weight:700}.bvl-sc input[type=range]{width:100%;min-width:150px;height:34px}.bvl-sc .scv{width:84px;text-align:center;font-weight:800}.bvl-sc .un{opacity:.55}.bvl-sc .ends{display:flex;justify-content:space-between;font-size:12px;opacity:.8}.bvl-sc .clr{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px}</style>
  <h2>How well do you understand each part?</h2><p class="note">Move each slider from <b>0</b> (I do not understand yet) to <b>5</b> (I get it!). This is for you. It is optional, and it will be printed on your PDF.</p>
@@ -265,12 +269,25 @@ B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=
  w.querySelectorAll("tr").forEach(tr=>{const i=+tr.dataset.i,r=tr.querySelector("input"),o=tr.querySelector(".scv");
   const show=()=>{if(v[i]==null){r.value=0;r.classList.add("un");o.innerHTML='<span class="un">not rated</span>'}else{r.value=v[i];r.classList.remove("un");o.innerHTML=v[i]+" / 5 <br><button type=\"button\" class=\"clr\">clear</button>";o.querySelector(".clr").onclick=()=>{v[i]=null;sv();show()}}};
   const set=()=>{v[i]=+r.value;sv();show()};
-  r.addEventListener("input",set);r.addEventListener("pointerup",set);r.addEventListener("keyup",set);show()})};
-B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
+  r.addEventListener("input",set);r.addEventListener("pointerup",set);r.addEventListener("keyup",set);show()})
+ B.loadStd(m=>{const T=BVL_STD.forPage(m,({"iv/hon/cce2-exp":"iv/hon/cce-exp"})[B.pageId()]||B.pageId())||[];if(!T.length)return;
+  const old={};(tOld.ids||[]).forEach((id,k)=>old[id]=(tOld.v||[])[k]);
+  T.forEach(x=>{TS.ids.push(x.id);TS.rows.push(x.text);TS.v.push(old[x.id]==null?null:old[x.id])});
+  const w2=document.createElement("section");w2.className="box bvl-sc";
+  w2.innerHTML=`<h2>Learning targets</h2><p class="note">How sure are you about each one? Move the slider from <b>0</b> (not yet) to <b>5</b> (I can do this!). It is optional, and it will be printed on your PDF.</p><table>${T.map((x,i)=>`<tr data-i="${i}"><td class="scl">${esc(x.text)}</td><td><input type="range" min="0" max="5" step="1" value="0" class="${TS.v[i]==null?"un":""}" aria-label="${esc(x.text).replace(/"/g,"")}: from 0 to 5"><div class="ends"><span>0</span><span>5</span></div></td><td class="scv"></td></tr>`).join("")}</table>`;
+  host.appendChild(w2);
+  w2.querySelectorAll("tr").forEach(tr=>{const i=+tr.dataset.i,r=tr.querySelector("input"),o=tr.querySelector(".scv");
+   const show=()=>{if(TS.v[i]==null){r.value=0;r.classList.add("un");o.innerHTML='<span class="un">not rated</span>'}else{r.value=TS.v[i];r.classList.remove("un");o.innerHTML=TS.v[i]+" / 5 <br><button type=\"button\" class=\"clr\">clear</button>";o.querySelector(".clr").onclick=()=>{TS.v[i]=null;sv();show()}}};
+   const set=()=>{TS.v[i]=+r.value;sv();show()};
+   r.addEventListener("input",set);r.addEventListener("pointerup",set);r.addEventListener("keyup",set);show()})})};
+B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);
+ if(rec&&rec.tg&&(rec.tg.v||[]).some(x=>x!=null)){const n=rec.tg.rows.length;d.room(34+n*30);d.text("Learning targets (0 = not yet, 5 = I can do this!)",{size:11,bold:true,color:[58,86,168],gap:3});
+  rec.tg.rows.forEach((r,i)=>{const val=rec.tg.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)}
+ if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
  const n=rec.rows.length;d.room(30+n*17);d.text("Understanding self-check (0 = I do not understand yet, 5 = I get it!)",{size:11,bold:true,color:[58,86,168],gap:3});
  rec.rows.forEach((r,i)=>{const val=rec.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)};
 /* one-line text of the self-check ratings for grade reports, e.g. "4, 3, not rated, 5" (empty if none rated) */
-B.scLine=key=>{const r=B.load("sc:"+key);if(!r||!r.rows||!(r.v||[]).some(x=>x!=null))return"";return r.rows.map((_,i)=>r.v[i]==null?"-":r.v[i]).join("  ·  ")};
+B.scLine=key=>{const r=B.load("sc:"+key);if(!r)return"";const tl=r.tg&&(r.tg.v||[]).some(x=>x!=null)?"   |   I can: "+r.tg.v.map(x=>x==null?"-":x).join("  ·  "):"";if(!r.rows||!(r.v||[]).some(x=>x!=null))return tl?tl.replace(/^\s*\|\s*/,""):"";return r.rows.map((_,i)=>r.v[i]==null?"-":r.v[i]).join("  ·  ")+tl};
 /* One-page Grade Report for Schoology, built from a lab-style data object D ({mc,ans,pr,sig,order}).
    cfg: {D, title, sub, file, sc (self-check key), items?:()=>[{id,kind:"mc"|"w",part}], parts:[[label,partId]], prompt?:id=>text, honor?, simple?}
    Items default to D.order (mc excluding predictions/observations, and written answers). */

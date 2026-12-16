@@ -571,6 +571,7 @@ main.innerHTML=`
  <div class="nextbar"><span class="note" data-note="6"></span><button class="btn primary" id="finish6">Finish ✓</button></div>
  <div class="card" id="summary" style="display:none"><h2>Case file complete</h2><p id="sumtext"></p>
   <div class="brooks" style="display:flex;gap:10px"><div class="av">DB</div><div><b>Dr. Brooks:</b> Thank you, resident. You found a tissue where division outran cell loss, and cells whose checkpoint proteins no longer follow the rules. That tells us what is going wrong, not yet why. Jamie's family will have more questions, and so do I. Keep your guess from C5.</div></div>
+  <div id="lt" style="margin-top:12px"></div>
   <p style="margin-top:10px"><button class="btn" onclick="window.print()">Print or save as PDF</button></p></div>
 </section>`;
 
@@ -749,6 +750,13 @@ if(!unlocked(S.part))S.part=0;
 S.c.combos['00']=1;drawSim();if(S.a1open===false)$('#a1box').open=false;
 V2.marks();refresh();
 window.__PA={S,SL,KEYS,IDS,TRUTH,done,refresh,setPart,dishes:()=>dishes,V2,countMarks};
+
+/* learning targets (Minnesota standards) shown only here, at the end: self-rating 0-5, saved with the rest of the work and printed */
+(function(){const host=$('#lt');if(!host)return;const ID='iv/hon/pathology-lab';
+  const go=()=>{if(!window.BVL_STD)return;BVL_STD.load(m=>{const T=BVL_STD.forPage(m,ID);if(!T.length)return;S.lt=S.lt||{};
+    host.innerHTML='<h3 style="margin:0 0 4px">Learning targets</h3><p class="muted" style="margin:0 0 6px">How sure are you about each one? Move the slider from 0 (not yet) to 5 (I can do this!). Optional.</p><table class="t" style="width:100%"><tbody>'+T.map(x=>'<tr><td>'+x.text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</td><td style="min-width:150px"><input type="range" min="0" max="5" step="1" value="'+(S.lt[x.id]==null?0:S.lt[x.id])+'" data-lt="'+x.id+'" style="width:100%" aria-label="Rate yourself 0 to 5"><span class="muted" data-ltv="'+x.id+'" style="font-size:.8rem">'+(S.lt[x.id]==null?'not rated':S.lt[x.id]+' / 5')+'</span></td></tr>').join('')+'</tbody></table><p class="muted" style="font-size:.78rem;margin:6px 0 0">Minnesota State Standards: '+[...new Set(T.map(x=>x.std+' '+x.stdName))].join('; ')+'</p>';
+    host.oninput=e=>{const r=e.target.closest('[data-lt]');if(!r)return;S.lt[r.dataset.lt]=+r.value;save();host.querySelector('[data-ltv="'+r.dataset.lt+'"]').textContent=r.value+' / 5'}})};
+  if(window.BVL_STD)return go();const s=document.createElement('script');s.src='/assets/standards.js';s.onload=go;s.onerror=()=>{};document.head.appendChild(s)})();
 })();
 
 </script>
