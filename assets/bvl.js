@@ -229,7 +229,26 @@ B.ACT={
  "iv/bio/life-exp":{name:"A Day in the Life of a Cell",m:keyMatch("biolife")},
  "iv/bio/ch-exp":{name:"Cellular Homeostasis (Biology)",m:keyMatch("bioch")},
  "iv/bio/cc-exp":{name:"The Cell Cycle (Biology)",m:keyMatch("biocc")},
- "iv/bio/cce-exp":{name:"Cancer Cell Exploration (Concepts)",m:keyMatch("bioce")}};
+ "iv/bio/cce-exp":{name:"Cancer Cell Exploration (Concepts)",m:keyMatch("bioce")},
+ "iv/hon/unit3-review":{name:"Unit 3 Review practice scores",m:x=>x==="rv:hon3"}};
+/* ---- review scores (practice tests): one saved record per unit review; shown on My work as a box per unit with a graph over time ---- */
+B.REVIEWS=[{key:"rv:hon3",id:"iv/hon/unit3-review",url:"/iv/hon/unit3-review.html",name:"Unit 3 review: Cellular Dynamics",release:"2099-01-01"}];
+B.scoreGraph=at=>{if(!at||!at.length)return"";const W=640,H=240,L=40,R=14,T=26,Bm=34,n=at.length,px=i=>n===1?L+(W-L-R)/2:L+(W-L-R)*i/(n-1),py=v=>T+(H-T-Bm)*(1-v/100);
+ const dt=t=>{try{return new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"})}catch(e){return""}};
+ let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line graph of review scores over attempts" style="width:100%;max-width:640px;height:auto;display:block;color:#1f1b2e"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff" rx="10"/>';
+ [0,25,50,75,100].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="#e1dcec"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" font-size="11" text-anchor="end" fill="#6a647a">'+v+'%</text>'});
+ g+='<polyline fill="none" stroke="#4b2e83" stroke-width="3" stroke-linejoin="round" points="'+at.map((a,i)=>px(i)+","+py(a.p)).join(" ")+'"/>';
+ at.forEach((a,i)=>{g+='<circle cx="'+px(i)+'" cy="'+py(a.p)+'" r="5" fill="#4b2e83"/><text x="'+px(i)+'" y="'+(py(a.p)-10)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#1f1b2e">'+a.p+'</text>';
+  if(n<=12||i%Math.ceil(n/10)===0||i===n-1)g+='<text x="'+px(i)+'" y="'+(H-14)+'" font-size="10" text-anchor="middle" fill="#6a647a">'+(i+1)+'</text>'});
+ g+='<text x="'+((L+W-R)/2)+'" y="'+(H-2)+'" font-size="11" text-anchor="middle" fill="#6a647a">Attempt number ('+dt(at[0].d)+(n>1?" to "+dt(at[n-1].d):"")+')</text></svg>';
+ const agg={};at.forEach(a=>Object.keys(a.tp||{}).forEach(t=>{const x=agg[t]=agg[t]||[0,0];x[0]+=a.tp[t][0];x[1]+=a.tp[t][1]}));
+ const rows=Object.keys(agg).filter(t=>agg[t][1]).sort((a,b)=>agg[a][0]/agg[a][1]-agg[b][0]/agg[b][1]).map(t=>{const p=Math.round(100*agg[t][0]/agg[t][1]);return'<tr><td style="padding:3px 8px">'+esc(t)+'</td><td style="padding:3px 8px;text-align:right;font-weight:700">'+p+'%</td></tr>'}).join("");
+ return g+'<p class="bvl-s" style="margin:10px 0 4px"><b>Best:</b> '+Math.max.apply(null,at.map(a=>a.p))+'%  ·  <b>Latest:</b> '+at[n-1].p+'%  ·  <b>Attempts:</b> '+n+'</p>'+(rows?'<p class="bvl-s" style="margin:8px 0 2px"><b>Average by topic (all attempts), lowest first</b></p><table style="border-collapse:collapse;font-size:14px">'+rows+'</table>':"")};
+B.mountScores=el=>{if(!el)return;const u=B.user();if(!u){el.innerHTML="";return}
+ const d=get("data:"+u.id)||{};let h="";
+ B.REVIEWS.forEach(r=>{const at=(d[r.key]&&d[r.key].attempts)||[];if(!at.length&&!B.released({id:r.id,release:r.release}))return;
+  h+='<details class="bvl-vc" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:18px">'+esc(r.name)+' ('+at.length+' attempt'+(at.length===1?"":"s")+')</summary><div style="margin-top:10px">'+(at.length?B.scoreGraph(at):'<p class="bvl-s">No attempts yet.</p>')+'<p style="margin:10px 0 0"><a href="'+r.url+'">Open the review</a></p></div></details>'});
+ el.innerHTML=h};
 B.pageId=()=>location.pathname.replace(/^\//,"").replace(/\.html$/,"");
 B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  if(!u){el.innerHTML="";return}
