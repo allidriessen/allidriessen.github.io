@@ -43,7 +43,7 @@ section.part.show{display:block}
 .tool.apo.on{background:#c2410c;border-color:#c2410c;color:#fff}
 .chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.85rem;background:var(--soft);margin-right:6px}
 .guide{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
-.guide figure{margin:0;width:150px;font-size:.8rem;text-align:center}
+.fg{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--soft)}.fg summary{cursor:pointer}.guide figure{margin:0;width:150px;font-size:.8rem;text-align:center}
 .guide figcaption{margin-top:2px}
 table.t{border-collapse:collapse;width:100%;font-size:.9rem;table-layout:fixed}table.t th:first-child{width:24%}
 table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -395,6 +395,43 @@ function dishUI(host){
 }
 const dishesDone=()=>!!(S.dish.p1&&S.dish.p2);
 
+
+/* ---------- field guide (shared by every step of Part A) ---------- */
+const FG_PINK='#f2c8dd';
+function tissueSVG(k){
+  const wrap=b=>`<svg viewBox="0 0 120 120" width="96" height="96" role="img"><rect width="120" height="120" rx="10" fill="${FG_PINK}"/>${b}</svg>`;
+  const lab=(x,y,t,anc)=>`<text x="${x}" y="${y}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#1c2140" text-anchor="${anc||'middle'}" stroke="#fff" stroke-width="2.4" paint-order="stroke">${t}</text>`;
+  if(k==='crypt'){let s='<rect x="46" y="8" width="28" height="104" rx="14" fill="#fbf1f6"/>';
+    for(let i=0;i<5;i++){const y=22+i*20;[[36,'#eab9d5'],[84,'#eab9d5']].forEach(([x,c],j)=>{s+=`<ellipse cx="${x}" cy="${y+(j?8:0)}" rx="10" ry="8" fill="${c}" stroke="#b97aa2"/><circle cx="${x+(j?3:-3)}" cy="${y+(j?8:0)}" r="3.4" fill="#47287c"/>`})}
+    return wrap(s+lab(60,66,'tube','middle').replace('font-size="9.5"','font-size="9"'))}
+  if(k==='lumen'){return wrap('<rect x="40" y="6" width="40" height="108" rx="20" fill="#fbf1f6"/>'+[[28,24],[28,52],[28,80],[92,38],[92,66],[92,94]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="${x+(x<60?-3:3)}" cy="${y}" r="3.4" fill="#47287c"/>`).join('')+lab(60,64,'open')+lab(60,76,'space'))}
+  if(k==='muscle'){let s='<path d="M0 62 Q30 56 60 62 T120 60 L120 120 L0 120Z" fill="#e88fa9"/>';
+    for(let y=72;y<120;y+=9)s+=`<path d="M0 ${y} Q30 ${y-5} 60 ${y} T120 ${y-1}" fill="none" stroke="#d2698c" stroke-width="1.3"/>`;
+    [[20,84],[48,96],[78,80],[100,100],[34,108]].forEach(([x,y])=>s+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="2.6" fill="#52308a"/>`);
+    s+='<ellipse cx="30" cy="30" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="27" cy="30" r="3.4" fill="#47287c"/><ellipse cx="62" cy="28" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="59" cy="28" r="3.4" fill="#47287c"/><ellipse cx="94" cy="30" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="91" cy="30" r="3.4" fill="#47287c"/>';
+    return wrap(s+lab(60,16,'lining')+lab(60,78,'muscle layer'))}
+  if(k==='stroma'){let s='';for(let i=0;i<22;i++){const x=(i*37)%110+6,y=(i*53)%100+8,an=(i*41)%180;s+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(an*Math.PI/180)*16}" y2="${y+Math.sin(an*Math.PI/180)*16}" stroke="#e9a9c7" stroke-width="1.4"/>`}
+    return wrap(s+'<rect x="0" y="0" width="22" height="120" fill="#fbf1f6" opacity=".0"/>'+'<ellipse cx="18" cy="60" rx="10" ry="46" fill="#fbf1f6"/><ellipse cx="102" cy="60" rx="10" ry="46" fill="#fbf1f6"/>'+lab(60,62,'stroma'))}
+  return ''}
+const GUIDE=open=>`<details class="fg"${open?' open':''}><summary><b>🔎 Field guide: cell types and tissue parts</b></summary>
+  <div class="muted" style="margin:6px 0 0;font-size:.86rem">Cell types</div>
+  <div class="guide">
+   <figure><div data-sample="norm"></div><figcaption><b>Normal lining cell</b><br>Pink body with one smooth, round or oval nucleus (the dark center that holds DNA).</figcaption></figure>
+   <figure><div data-sample="mit"></div><figcaption><b>Dividing (mitosis)</b><br>Dark, clumped chromosomes in a band, two bars, or a ring. No smooth nucleus.</figcaption></figure>
+   <figure><div data-sample="apo"></div><figcaption><b>Dying (apoptosis)</b><br>Shrunken, bright pink cell with small dark pieces inside and a clear ring around it.</figcaption></figure></div>
+  <div style="font-weight:700">Look-alikes (do <u>not</u> count these as dividing or dying):</div>
+  <div class="guide">
+   <figure><div data-sample="goblet"></div><figcaption><b>Mucus cell</b><br>Large clear “bubble” with a small dark nucleus squeezed to the edge.</figcaption></figure>
+   <figure><div data-sample="lymph"></div><figcaption><b>Small dark dots</b><br>Tiny, round and solid. They sit <i>outside</i> the tubes or clusters.</figcaption></figure>
+   <figure><div data-sample="dark"></div><figcaption><b>Dark but smooth nucleus</b><br>Dark, but a solid smooth oval. Dividing cells show clumps, bars, or rings.</figcaption></figure></div>
+  <div class="muted" style="margin:6px 0 0;font-size:.86rem">Parts of the tissue</div>
+  <div class="guide">
+   <figure><div data-tissue="crypt"></div><figcaption><b>Crypt (gland)</b><br>A test-tube-shaped pit lined with cells. It is how the colon lining is organized.</figcaption></figure>
+   <figure><div data-tissue="lumen"></div><figcaption><b>Lumen</b><br>The open space in the middle of a crypt, surrounded by lining cells.</figcaption></figure>
+   <figure><div data-tissue="stroma"></div><figcaption><b>Stroma</b><br>The supporting tissue packed between crypts. The small dark dots in it are immune cells.</figcaption></figure>
+   <figure><div data-tissue="muscle"></div><figcaption><b>Muscle layer</b><br>The deep pink band with stripes and flat nuclei. The lining sits above it.</figcaption></figure></div>
+  <div class="muted" style="font-size:.84rem">Scale: the bar at the bottom of each slide is 100 µm, one tenth of a millimeter. Every field shows exactly 100 lining cells.</div></details>`;
+
 /* ---------- build the page ---------- */
 const main=$('#main');
 const T_PART=['Intro','A: Compare','A: Count','A: Dish','A: Interpret','B: Balance','C: Checkpoint'];
@@ -415,7 +452,7 @@ main.innerHTML=`
 <section class="part" data-p="1">
  <div class="card"><h2>Part A, step 1: Compare the slides</h2>
   <p>Pathologists compare tissue under the microscope. These three slides come from Jamie's colon. Dr. Brooks labeled them 1, 2 and 3 and is not telling you which is which. Look closely at all three, using <b>+</b> to zoom in. Then fill in the table. You can use the scale bar: <b>100 µm</b> is a tenth of a millimeter.</p>
-  <div id="v1"></div></div>
+  <div id="v1"></div>${GUIDE(false)}</div>
  <div class="card"><table class="t"><thead><tr><th>Feature</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
  ${P1.map(r=>`<tr><th>${r.label}</th>${[1,2,3].map(k=>`<td>${selHTML(`p1-${r.k}-${k}`,r.opts,r.label+' Slide '+k)}</td>`).join('')}</tr>`).join('')}
  </tbody></table></div>
@@ -425,17 +462,7 @@ main.innerHTML=`
 <section class="part" data-p="2">
  <div class="card"><h2>Part A, step 2: Count dividing and dying cells</h2>
   <p>Each view shows exactly <b>100 lining cells</b>. Your job is to find the cells that are <b>dividing</b> and the cells that are <b>dying</b>. Choose a tool, then tap the cells you find. Press <b>Check</b> when you are done with a slide.</p>
-  <details open><summary><b>Field guide</b></summary><div class="guide">
-   <figure><div id="g1"></div><figcaption><b>Normal cell</b><br>Pink body with one smooth, round or oval nucleus.</figcaption></figure>
-   <figure><div id="g2"></div><figcaption><b>Dividing (mitosis)</b><br>Dark, clumped chromosomes in a band, two bars, or a ring. No smooth nucleus.</figcaption></figure>
-   <figure><div id="g3"></div><figcaption><b>Dying (apoptosis)</b><br>Shrunken, bright pink cell with small dark pieces inside and a clear ring around it.</figcaption></figure>
-   </div>
-   <div style="font-weight:700;margin-top:4px">Do not count these (they look similar but are not dividing or dying):</div>
-   <div class="guide">
-   <figure><div id="g4"></div><figcaption><b>Mucus cell</b><br>Large clear “bubble” with a small dark nucleus squeezed to the edge.</figcaption></figure>
-   <figure><div id="g5"></div><figcaption><b>Small dark dots</b><br>Tiny, round and solid. They sit <i>outside</i> the tubes or clusters.</figcaption></figure>
-   <figure><div id="g6"></div><figcaption><b>Dark but smooth nucleus</b><br>Dark, but a solid smooth oval. Dividing cells show clumps, bars, or rings.</figcaption></figure>
-  </div></details>
+  ${GUIDE(true)}
   <div id="v2"></div></div>
  <div class="card"><table class="t"><thead><tr><th>Your counts</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
   <tr><th>Dividing cells (per 100)</th>${[1,2,3].map(k=>`<td class="num" data-cnt="mit-${k}">0</td>`).join('')}</tr>
@@ -449,6 +476,7 @@ main.innerHTML=`
  <div class="card"><h2>Part A, step 3: Cells in a dish</h2>
   <p>Scientists can grow cells in a dish with a liquid food supply. Normal cells need <b>growth signals</b> to divide, and they stop when the dish is full. Each dish below holds 20 cells from one of your slides. First watch what happens with <b>no growth signals</b>. Then add growth signals and watch what happens as the dish fills up.</p>
   <div id="dishhost"></div></div>
+ <div class="card">${GUIDE(false)}</div>
  <div class="card"><table class="t"><thead><tr><th>What you saw</th><th>Dish 1<br><span class="muted">(Slide 1 cells)</span></th><th>Dish 2<br><span class="muted">(Slide 2 cells)</span></th><th>Dish 3<br><span class="muted">(Slide 3 cells)</span></th></tr></thead><tbody>
   <tr><th>Cells at hour 24 (no growth signals; started with 20)</th>${[0,1,2].map(i=>`<td class="num" data-d24="${i}">–</td>`).join('')}</tr>
   <tr><th>Growth in a dish with <b>no</b> growth signals added</th>${[1,2,3].map(k=>`<td>${selHTML(`p3-nosig-${k}`,DISH1,'No signals, dish '+k)}</td>`).join('')}</tr>
@@ -459,6 +487,7 @@ main.innerHTML=`
 </section>
 
 <section class="part" data-p="4">
+ <div class="card">${GUIDE(false)}</div>
  <div class="card"><h2>Your data</h2><p class="muted" style="margin:0 0 6px">Everything you found in steps 1–3, collected in one place to use as evidence. It fills in from your own work.</p><div id="datatable"></div></div>
  <div class="card"><h2>Part A, step 4: Make sense of it</h2>
   <details class="calc" open><summary><b>🧮 Calculator</b></summary>
@@ -688,7 +717,7 @@ $('#finish6').dataset.ready='1';
 /* viewers, guide, dishes, restore */
 const V1=makeViewer($('#v1'),'look');
 const V2=makeViewer($('#v2'),'count');
-$('#g1').innerHTML=sampleCellSVG('norm');$('#g2').innerHTML=sampleCellSVG('mit');$('#g3').innerHTML=sampleCellSVG('apo');$('#g4').innerHTML=sampleCellSVG('goblet');$('#g5').innerHTML=sampleCellSVG('lymph');$('#g6').innerHTML=sampleCellSVG('dark');
+$$('[data-sample]').forEach(e=>e.innerHTML=sampleCellSVG(e.dataset.sample));$$('[data-tissue]').forEach(e=>e.innerHTML=tissueSVG(e.dataset.tissue));
 dishUI($('#dishhost'));
 if(S.dish.p1)dishState.phase=S.dish.p2?2:1;
 if(S.dish.p1&&!S.dish.p2)$('#runB').disabled=false;
