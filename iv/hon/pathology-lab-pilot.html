@@ -93,7 +93,7 @@ footer a,footer button{color:var(--muted);background:none;border:0;text-decorati
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const PI=Math.PI;
 const TRUTH={ // lining cells per field = 100, so the count equals the percent
-  1:{mit:1,apo:4,where:'bottom'},
+  1:{mit:2,apo:3,where:'bottom'},
   2:{mit:6,apo:2,where:'spread'},
   3:{mit:12,apo:1,where:'every'}
 };
@@ -169,7 +169,7 @@ function buildSlide(k){
   if(k===1){pick(W.filter(c=>c.t>0.72),T.mit).forEach(c=>c.type='mit');pick(W.filter(c=>c.t<0.3),T.apo).forEach(c=>c.type='apo')}
   else if(k===2){pick(W.filter(c=>c.t>0.05&&c.t<0.5),3).forEach(c=>c.type='mit');pick(W.filter(c=>c.t>=0.5&&c.t<0.97),3).forEach(c=>c.type='mit');pick(W.filter(c=>c.t<0.6),T.apo).forEach(c=>c.type='apo')}
   else{pick(W,T.mit).forEach(c=>c.type='mit');pick(W,T.apo).forEach(c=>c.type='apo')}
-  cells.forEach(c=>{if(c.type==='mit'){c.mv=Math.floor(rng()*3);c.mrot=R(-18,18)}
+  cells.forEach(c=>{if(c.type==='mit'){c.mv=Math.floor(rng()*2);c.mrot=R(-18,18)}
     if(c.type==='apo'){c.fr=[[R(-4,-1),R(-4,-1),R(3,4)],[R(1,4),R(0,3),R(2.4,3.4)],[R(-2,2),R(3,6),R(1.8,2.6)]]}});
   if(k<3){pick(W.filter(c=>c.t>0.12&&c.t<0.9),k===1?26:9).forEach(c=>c.type='goblet');pick(W,3).forEach(c=>c.dark=true)}
   else pick(W,4).forEach(c=>c.dark=true);
@@ -253,8 +253,8 @@ function sampleCellSVG(type){
   const defs=`<defs><filter id="fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter><radialGradient id="nuc"><stop offset="0" stop-color="#6d49a8"/><stop offset="1" stop-color="#47287c"/></radialGradient></defs>`;
   const wrap=b=>`<svg viewBox="0 0 120 120" width="96" height="96" role="img">${defs}<rect width="120" height="120" rx="10" fill="#f2c8dd"/>${b}</svg>`;
   if(type==='lymph')return wrap('<circle cx="60" cy="60" r="9.5" fill="#35205f" stroke="#1d1040" stroke-width="1.2"/><circle cx="30" cy="34" r="8.5" fill="#35205f" stroke="#1d1040" stroke-width="1.2"/><circle cx="92" cy="84" r="9" fill="#35205f" stroke="#1d1040" stroke-width="1.2"/>');
-  const t=type==='dark'?'norm':type;
-  const c={id:-1,x:60,y:60,ang:0,len:44,wid:30,type:t,slide:1,nuc:'round',dark:type==='dark',mv:0,mrot:0,fr:[[-3,-3,3.6],[3,1,3],[-1,5,2.2]]};
+  const t=type==='dark'?'norm':type==='mit2'?'mit':type;
+  const c={id:-1,x:60,y:60,ang:0,len:44,wid:30,type:t,slide:1,nuc:'round',dark:type==='dark',mv:type==='mit2'?1:0,mrot:0,fr:[[-3,-3,3.6],[3,1,3],[-1,5,2.2]]};
   return wrap(cellSVG(c,1.9).replace(/url\(#nuc\)/g,'#583594').replace(/<circle r="2[13]" fill="transparent"\/>/,''));
 }
 if(typeof module!=='undefined')module.exports={buildSlide,slideSVG,sampleCellSVG,TRUTH};
@@ -284,7 +284,7 @@ const P1=[
  {k:'shape',label:'Crypt shape',opts:[['a','Evenly spaced test-tube-shaped pits'],['b','Crowded, longer, wavy pits'],['c','Pits lose their shape: fused, irregular glands and clusters of cells'],['d','Short, wide pits with a smooth surface']],ans:'abc',hint:'Look at how the lining cells line up and how far apart the tubes are.'},
  {k:'nuc',label:'Nucleus (dark center of a cell)',opts:[['a','Small and round'],['b','Larger, stretched, darker'],['c','Large, irregular, very dark; sizes vary'],['d','Pale and hard to see']],ans:'abc',hint:'Zoom in on a few cells in each slide and compare the nuclei.'},
  {k:'bound',label:'Boundary',opts:[['a','Stays inside the lining, above the muscle layer'],['b','Cells push into the muscle layer'],['c','Cells have left the colon']],ans:'aab',hint:'Find the pink muscle layer. Are any lining cells down in it?'}];
-const WHERE=[['bottom','Bottom third of each pit only'],['spread','Spread up toward the surface'],['every','Everywhere, with no pattern']];
+const WHERE=[['bottom','Bottom third of each pit only'],['spread','Spreading upward'],['every','Everywhere, with no pattern']];
 const DISH1=[['stop','Stops dividing'],['slow','Keeps dividing slowly'],['fast','Keeps dividing quickly']];
 const DISH2=[['one','Stops dividing and stays in one layer'],['some','Slows down, with a few cells piling up'],['pile','Keeps dividing and piles up in layers']];
 const A2=[
@@ -428,13 +428,14 @@ const GUIDE=open=>`<details class="fg"${open?' open':''}><summary><b>🔎 Field 
   <div class="muted" style="margin:6px 0 0;font-size:.86rem">Cell types</div>
   <div class="guide">
    <figure><div data-sample="norm"></div><figcaption><b>Normal lining cell</b><br>Pink body with one smooth, round or oval nucleus (the dark center that holds DNA).</figcaption></figure>
-   <figure><div data-sample="mit"></div><figcaption><b>Dividing (mitosis)</b><br>Dark, clumped chromosomes in a band, two bars, or a ring. No smooth nucleus.</figcaption></figure>
+   <figure><div data-sample="mit"></div><figcaption><b>Dividing: metaphase</b><br>One dark squiggly line of chromosomes across the middle of the cell. No smooth nucleus.</figcaption></figure>
+   <figure><div data-sample="mit2"></div><figcaption><b>Dividing: anaphase</b><br>Two dark squiggly lines pulling apart to opposite ends of the cell.</figcaption></figure>
    <figure><div data-sample="apo"></div><figcaption><b>Dying (apoptosis)</b><br>Shrunken, bright pink cell with small dark pieces inside and a clear ring around it.</figcaption></figure></div>
   <div style="font-weight:700">Look-alikes (do <u>not</u> count these as dividing or dying):</div>
   <div class="guide">
    <figure><div data-sample="goblet"></div><figcaption><b>Mucus cell</b><br>Large clear “bubble” with a small dark nucleus squeezed to the edge.</figcaption></figure>
    <figure><div data-sample="lymph"></div><figcaption><b>Small dark dots</b><br>Tiny, round and solid. They sit <i>outside</i> the tubes or clusters.</figcaption></figure>
-   <figure><div data-sample="dark"></div><figcaption><b>Dark but smooth nucleus</b><br>Dark, but a solid smooth oval. Dividing cells show clumps, bars, or rings.</figcaption></figure></div>
+   <figure><div data-sample="dark"></div><figcaption><b>Dark but smooth nucleus</b><br>Dark, but a solid smooth oval. Dividing cells show one or two squiggly lines.</figcaption></figure></div>
   <div class="muted" style="margin:6px 0 0;font-size:.86rem">Parts of the tissue</div>
   <div class="guide">
    <figure><div data-tissue="crypt"></div><figcaption><b>Crypt (gland)</b><br>A test-tube-shaped pit lined with cells. It is how the colon lining is organized.</figcaption></figure>
