@@ -31,6 +31,7 @@ select{font:600 15px inherit;font-family:inherit;padding:8px 10px;border-radius:
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:var(--card)}
 .opt input{width:22px;height:22px;margin-top:1px;flex:none}.opt.sel{border-color:var(--acc);background:var(--soft)}
 .opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.limg{position:relative;max-width:700px;margin:8px auto}.limg img{width:100%;height:auto;display:block;border:2px solid var(--line);border-radius:10px;background:#fff}.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;color:#111;border:3px solid #c0392b;font:800 14px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .cz{line-height:2.2}.cz select{margin:0 3px}.cz select.right{border-color:var(--ok);background:var(--okbg)}.cz select.wrong{border-color:var(--bad);background:var(--badbg)}
 .cz table,.vt{border-collapse:collapse;width:100%}.cz td,.vt td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .seqi{display:flex;gap:8px;align-items:center;padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin:6px 0}.seqi span{flex:1}
@@ -53,7 +54,7 @@ select{font:600 15px inherit;font-family:inherit;padding:8px 10px;border-radius:
   <div id="topics"></div>
   <h2 style="margin-top:14px">2. Test options</h2>
   <div class="row"><label>How many questions? <select id="len"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="999">All I selected</option></select></label>
-  <label class="tp" style="padding:0"><input type="checkbox" id="voc" checked> Include vocabulary matching</label></div>
+  <label class="tp" style="padding:0"><input type="checkbox" id="voc" checked> Include vocabulary matching</label><label class="tp" style="padding:0"><input type="checkbox" id="img" checked> Include image labeling</label></div>
   <p class="note" id="avail"></p>
   <div class="row"><button class="go" id="start" type="button">Start test</button></div>
   <p class="note" id="savenote"></p>
