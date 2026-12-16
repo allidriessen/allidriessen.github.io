@@ -259,8 +259,8 @@ B.mountResetActivity=(el,k,name)=>{if(!el)return;const u=B.user();
  el.querySelector(".bvl-rsb").onclick=()=>{if(confirm("Clear ALL of your saved answers and progress for "+name+"? Your other activities will not be changed. This cannot be undone.")){B.resetActivity(k);location.reload()}}};
 /* ---- understanding self-check: 0-5 sliders, start UNSET, optional. Saved as its own record "sc:<key>" ---- */
 B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=(rec.v||[]).slice(),TS={ids:[],rows:[],v:[]};
- const tOld=rec.t||{ids:[],v:[]};
- const sv=()=>{const nt=TS.v.filter(x=>x!=null).length;B.save("sc:"+key,{title:"Understanding self-check",summary:v.filter(x=>x!=null).length+" of "+rows.length+" rated"+(TS.ids.length?"; "+nt+" of "+TS.ids.length+" learning targets rated":""),rows:rows,v:rows.map((_,i)=>v[i]==null?null:v[i]),t:TS.ids.length?{ids:TS.ids,rows:TS.rows,v:TS.v.slice()}:(rec.t||undefined)})};
+ const tOld=rec.tg||{ids:[],v:[]};
+ const sv=()=>{const nt=TS.v.filter(x=>x!=null).length;B.save("sc:"+key,{title:"Understanding self-check",summary:v.filter(x=>x!=null).length+" of "+rows.length+" rated"+(TS.ids.length?"; "+nt+" of "+TS.ids.length+" learning targets rated":""),rows:rows,v:rows.map((_,i)=>v[i]==null?null:v[i]),tg:TS.ids.length?{ids:TS.ids,rows:TS.rows,v:TS.v.slice()}:(rec.tg||undefined)})};
  const w=document.createElement("section");w.className="box bvl-sc";
  w.innerHTML=`<style>.bvl-sc table{width:100%;border-collapse:collapse}.bvl-sc td{padding:8px 6px;border-top:1px solid #d6dcee;vertical-align:middle}.bvl-sc .scl{font-weight:700}.bvl-sc input[type=range]{width:100%;min-width:150px;height:34px}.bvl-sc .scv{width:84px;text-align:center;font-weight:800}.bvl-sc .un{opacity:.55}.bvl-sc .ends{display:flex;justify-content:space-between;font-size:12px;opacity:.8}.bvl-sc .clr{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px}</style>
  <h2>How well do you understand each part?</h2><p class="note">Move each slider from <b>0</b> (I do not understand yet) to <b>5</b> (I get it!). This is for you. It is optional, and it will be printed on your PDF.</p>
@@ -281,13 +281,13 @@ B.selfCheck=(host,key,rows)=>{if(!host)return;const rec=B.load("sc:"+key)||{},v=
    const set=()=>{TS.v[i]=+r.value;sv();show()};
    r.addEventListener("input",set);r.addEventListener("pointerup",set);r.addEventListener("keyup",set);show()})})};
 B.pdfSelfCheck=(d,key,W_)=>{const rec=B.load("sc:"+key);
- if(rec&&rec.t&&(rec.t.v||[]).some(x=>x!=null)){const n=rec.t.rows.length;d.room(34+n*30);d.text("Learning targets (0 = not yet, 5 = I can do this!)",{size:11,bold:true,color:[58,86,168],gap:3});
-  rec.t.rows.forEach((r,i)=>{const val=rec.t.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)}
+ if(rec&&rec.tg&&(rec.tg.v||[]).some(x=>x!=null)){const n=rec.tg.rows.length;d.room(34+n*30);d.text("Learning targets (0 = not yet, 5 = I can do this!)",{size:11,bold:true,color:[58,86,168],gap:3});
+  rec.tg.rows.forEach((r,i)=>{const val=rec.tg.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)}
  if(!rec||!rec.rows||!(rec.v||[]).some(x=>x!=null))return;
  const n=rec.rows.length;d.room(30+n*17);d.text("Understanding self-check (0 = I do not understand yet, 5 = I get it!)",{size:11,bold:true,color:[58,86,168],gap:3});
  rec.rows.forEach((r,i)=>{const val=rec.v[i];d.text(r+":   "+(val==null?"not rated":val+" / 5"),{size:10,x:62,gap:3})});d.gap(6)};
 /* one-line text of the self-check ratings for grade reports, e.g. "4, 3, not rated, 5" (empty if none rated) */
-B.scLine=key=>{const r=B.load("sc:"+key);if(!r)return"";const tl=r.t&&(r.t.v||[]).some(x=>x!=null)?"   |   I can: "+r.t.v.map(x=>x==null?"-":x).join("  ·  "):"";if(!r.rows||!(r.v||[]).some(x=>x!=null))return tl?tl.replace(/^\s*\|\s*/,""):"";return r.rows.map((_,i)=>r.v[i]==null?"-":r.v[i]).join("  ·  ")+tl};
+B.scLine=key=>{const r=B.load("sc:"+key);if(!r)return"";const tl=r.tg&&(r.tg.v||[]).some(x=>x!=null)?"   |   I can: "+r.tg.v.map(x=>x==null?"-":x).join("  ·  "):"";if(!r.rows||!(r.v||[]).some(x=>x!=null))return tl?tl.replace(/^\s*\|\s*/,""):"";return r.rows.map((_,i)=>r.v[i]==null?"-":r.v[i]).join("  ·  ")+tl};
 /* One-page Grade Report for Schoology, built from a lab-style data object D ({mc,ans,pr,sig,order}).
    cfg: {D, title, sub, file, sc (self-check key), items?:()=>[{id,kind:"mc"|"w",part}], parts:[[label,partId]], prompt?:id=>text, honor?, simple?}
    Items default to D.order (mc excluding predictions/observations, and written answers). */
