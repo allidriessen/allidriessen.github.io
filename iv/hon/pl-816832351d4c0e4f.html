@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transfer Task 1: The Pathology Lab (pilot)</title>
+<title>Transfer Task 1: The Pathology Lab</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="shortcut icon" href="/assets/favicon.ico">
@@ -79,14 +79,15 @@ footer a,footer button{color:var(--muted);background:none;border:0;text-decorati
 </head>
 <body>
 <header>
-  <h1>Transfer Task 1: The Pathology Lab <span class="draft">DRAFT</span></h1>
-  <p>Jamie's case · Resident training with Dr. Brooks</p>
+  <h1>Transfer Task 1: The Pathology Lab </h1>
+  <p>Maren's case · Resident training with Dr. Rao</p>
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
 <div class="print-only" id="printOrder" style="max-width:1100px;margin:0 auto;padding:0 16px"></div>
-<footer><span id="teacherNote"></span> <button id="printBtn">Print or save my work</button> · <button id="teacherBtn">Teacher mode (draft only)</button><button id="fillBtn" style="display:none">Auto-fill everything (teacher)</button> · <button id="resetBtn">Start over</button></footer>
+<footer><span id="teacherNote"></span> <button id="printBtn">Print or save my work</button> · <button id="teacherBtn" style="display:none">Teacher mode</button><button id="fillBtn" style="display:none">Auto-fill everything (teacher)</button> · <button id="resetBtn">Start over</button></footer>
 <div class="toast" id="toast"></div>
+<script src="/assets/pdf.js"></script>
 <script>
 /* Procedural "microscope slides" for Jamie's colon case. Each field shows exactly 100 lining cells.
    Slide 1 normal crypts, Slide 2 crowded/wavy polyp glands, Slide 3 irregular cancer nests that reach the muscle layer. */
@@ -259,32 +260,126 @@ function sampleCellSVG(type){
 }
 if(typeof module!=='undefined')module.exports={buildSlide,slideSVG,sampleCellSVG,TRUTH};
 
+/* Maren's breast tissue slides (H&E look), procedural SVG. Needs slides.js (cellSVG, mulberry32) loaded first.
+   k: 1 normal acini, 2 hyperplasia (benign), 3 DCIS with invasion (malignant). Every slide holds exactly 100 whole epithelial cells. */
+const MTRUTH={1:{mit:2,apo:3},2:{mit:6,apo:2},3:{mit:12,apo:1}};
+let _mu=0;
+function buildMSlide(k){
+  const rng=mulberry32(4100+k*97),R=a=>a+rng()*(arguments.length>1?arguments[1]-a:0);
+  const rnd=(a,b)=>a+rng()*(b-a);
+  const S={k,cells:[],ducts:[],slits:[],fib:[],lymph:[],nests:[]};let id=0;
+  const cell=(x,y,ang,o)=>{const c=Object.assign({id:id++,x,y,ang,type:'norm',len:30,wid:21,nrx:6,nry:5.4,nrot:rnd(-40,40),dark:false,slide:k},o||{});S.cells.push(c);return c};
+  const ok=(x,y,d)=>S.cells.every(c=>Math.hypot(c.x-x,c.y-y)>=d);
+  const inSlit=(x,y,m)=>S.slits.some(s=>{const dx=x-s.x,dy=y-s.y,a=-s.rot*PI/180,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);return (u*u)/((s.rx+m)*(s.rx+m))+(v*v)/((s.ry+m)*(s.ry+m))<1});
+  // a ring of cells just inside the basement membrane, long axis radial, nucleus toward the basement membrane
+  function rim(d,n,o){const rc=d.R-(o.inset||22);for(let j=0;j<n;j++){const a=2*PI*j/n+d.ph+rnd(-.04,.04),x=d.x+Math.cos(a)*rc,y=d.y+Math.sin(a)*rc;cell(x,y,a*180/PI,Object.assign({duct:d.i,rim:1},o.cell(j)))}}
+  // dart-throw cells inside a disc, away from the slits and from each other
+  function fill(d,n,rmax,minD,o){let got=0,tries=0,md=minD;while(got<n&&tries<20000){tries++;if(tries%600===0)md-=.6;const r=Math.sqrt(rng())*rmax,a=rng()*2*PI,x=d.x+Math.cos(a)*r,y=d.y+Math.sin(a)*r;
+    if(!ok(x,y,md)||inSlit(x,y,6))continue;cell(x,y,rnd(0,360),Object.assign({duct:d.i,rim:0},o.cell(got)));got++}return got}
+  const dist=(c)=>Math.hypot(c.x-400,c.y-400);
+  if(k===1){ // five separate acini in loose stroma
+    const A=[[270,255,88,20],[520,215,80,19],[545,425,96,21],[295,520,92,20],[440,615,82,20]];
+    A.forEach((a,i)=>{const d={i,x:a[0],y:a[1],R:a[2],ph:rng()*6,n:a[3]};S.ducts.push(d);
+      rim(d,a[3],{inset:24,cell:()=>({len:32,wid:20,nrx:6.2,nry:5.6,nuc:'round'})})});
+  }else if(k===2){ // hyperplasia: same ducts but crowded, with slit-like lumens
+    const A=[[290,300,94,33],[512,322,91,33],[398,522,97,34]];
+    A.forEach((a,i)=>{const d={i,x:a[0],y:a[1],R:a[2],ph:rng()*6,n:a[3]};S.ducts.push(d);
+      const nr=Math.round(2*PI*(d.R-20)/21),ni=a[3]-nr;
+      [[rnd(0,6.28),rnd(10,30),rnd(9,13),rnd(8,11)],[rnd(0,6.28),rnd(14,40),rnd(8,11),rnd(7,10)],[rnd(0,6.28),rnd(10,40),rnd(15,22),rnd(4.5,6.5)]].forEach(s=>S.slits.push({duct:i,x:d.x+Math.cos(s[0])*s[1],y:d.y+Math.sin(s[0])*s[1],rx:s[2],ry:s[3],rot:rnd(0,180)}));
+      rim(d,nr,{inset:20,cell:()=>({len:30,wid:20,nrx:6.6,nry:6,nuc:'round',dark:rng()<.1,vac:rng()<.35})});
+      fill(d,ni,d.R-36,17.5,{cell:()=>({len:26,wid:20,nrx:6.8,nry:6.2,nuc:'round',dark:rng()<.15,vac:rng()<.3})})});
+  }else{ // DCIS: one solid duct whose wall breaks at the bottom, invasive cells streaming out of the break
+    const d={i:0,x:400,y:262,R:112,ph:rng()*6,n:50,solid:1,breach:[55,125]};S.ducts.push(d);
+    for(let s=0;s<3;s++){const an=s*2.1+.4,rr=rnd(26,40);S.slits.push({duct:0,x:d.x+Math.cos(an)*rr,y:d.y+Math.sin(an)*rr,rx:10,ry:8.5,rot:rnd(0,180)})}
+    const nr=Math.round(2*PI*(d.R-18)/24),big=()=>({len:26,wid:24,nuc:'big',nrx:rnd(8.5,11.5),nry:rnd(7.5,10),dark:true});
+    rim(d,nr,{inset:17,cell:big});fill(d,50-nr,d.R-32,19,{cell:big});
+    const add=(x,y,tag,md)=>{if(S.cells.length>=100)return;if(inSlit(x,y,5))return false;if(!ok(x,y,md||21)||Math.hypot(x-400,y-400)>335)return false;if(Math.hypot(x-d.x,y-d.y)<d.R-8&&!(Math.atan2(y-d.y,x-d.x)*180/PI>55&&Math.atan2(y-d.y,x-d.x)*180/PI<125))return false;cell(x,y,rnd(0,360),Object.assign(big(),{nest:tag}));return true};
+    // the mass pushing out through the break: crowded cells with a few gland spaces, then cords and single cells
+    [[355,440,11,10],[447,452,13,11],[402,486,9,8]].forEach(s=>S.slits.push({duct:0,x:s[0],y:s[1],rx:s[2],ry:s[3],rot:rnd(0,180)}));
+    let n=0,t=0;while(n<34&&t++<9000){const r=Math.sqrt(rng())*104,a=rng()*2*PI;if(add(400+Math.cos(a)*r,440+Math.sin(a)*r*.6,'mass',19))n++}
+    [[335,490,175,550],[470,490,640,545]].forEach((c,ci)=>{for(let q=0;q<6;q++){const f=(q+.5)/6;add(c[0]+(c[2]-c[0])*f+rnd(-9,9),c[1]+(c[3]-c[1])*f+Math.sin(f*6+ci)*14+rnd(-6,6),'cord'+ci)}});
+    t=0;while(S.cells.length<100&&t++<9000){const a=rnd(.2,.8)*PI,r=rnd(170,290);add(400+Math.cos(a)*r*1.05,400+Math.sin(a)*r,'single')}
+  }
+  // pad or trim to exactly 100
+  while(S.cells.length<100){const d=S.ducts[0];let x,y,t=0;do{const r=Math.sqrt(rng())*(d.R-36),a=rng()*2*PI;x=d.x+Math.cos(a)*r;y=d.y+Math.sin(a)*r;t++}while(!ok(x,y,17)&&t<500);cell(x,y,rnd(0,360),{duct:0,len:26,wid:23,nuc:k===3?'big':'round',nrx:k===3?9.5:6.8,nry:k===3?8.5:6.2,dark:k===3})}
+  while(S.cells.length>100)S.cells.pop();
+  // scatter fibroblasts and lymphocytes in the stroma
+  const free=(x,y,m)=>Math.hypot(x-400,y-400)<372&&S.ducts.every(d=>Math.hypot(x-d.x,y-d.y)>d.R+m)&&S.cells.every(c=>Math.hypot(c.x-x,c.y-y)>m+10);
+  for(let i=0,t=0;i<(k===3?9:12)&&t<4000;t++){const x=rnd(40,760),y=rnd(40,760);if(free(x,y,20)){S.fib.push({x,y,rot:rnd(0,180),rx:rnd(9,13)});i++}}
+  S.cap=[];for(let i=0,t=0;i<[0,1,2][k-1]&&t<4000;t++){const x=rnd(70,730),y=rnd(70,730),a=rnd(0,6.28),L=rnd(55,85),x2=x+Math.cos(a)*L,y2=y+Math.sin(a)*L,mx=(x+x2)/2+rnd(-18,18),my=(y+y2)/2+rnd(-18,18);if(free(x,y,16)&&free(x2,y2,16)&&free(mx,my,16)){S.cap.push([x,y,mx,my,x2,y2]);i++}}
+  for(let i=0,t=0;i<[0,3,6][k-1]&&t<4000;t++){const x=rnd(60,740),y=rnd(60,740);if(free(x,y,22)){S.lymph.push({x,y,r:rnd(6.5,8)});i++}}
+  // special cells: dividing and dying, whole cells only, spread through the duct cells
+  const pool=S.cells.filter(c=>dist(c)<335&&(k!==1||true));
+  const T=MTRUTH[k];let m=0,a=0;
+  const pick=rng2=>{let c,t=0;do{c=pool[Math.floor(rng()*pool.length)];t++}while((c.type!=='norm'||(k===2&&c.rim&&rng()<.7))&&t<500);return c};
+  for(let i=0;i<T.mit;i++){const c=pick();c.type='mit';c.mv=i%2;c.mrot=rnd(0,180);c.len=30;c.wid=22}
+  for(let i=0;i<T.apo;i++){const c=pick();c.type='apo';c.fr=[[-3,-3,3.6],[3,1,3],[-1,5,2.2]];c.len=26;c.wid=20}
+  S.cells.forEach(c=>c.slide=k);
+  return S;
+}
+function mcellSVG(c){
+  if(c.type==='apo'||c.type==='mit')return cellSVG(c);
+  const k=c.slide,cy=k===3?'url(#cy3)':k===2?'url(#cy2)':'url(#cy1)',nx=c.len*(c.rim?0.2:0.08),rr=mulberry32(c.id*31+k);
+  let o=`<g class="cell" data-id="${c.id}" transform="translate(${c.x.toFixed(1)},${c.y.toFixed(1)}) rotate(${c.ang.toFixed(1)})"><ellipse rx="${c.len/2}" ry="${c.wid/2}" fill="${cy}" stroke="${k===3?'#9c4c8c':'#a85b95'}" stroke-width="1.1"/>`;
+  if(c.vac){o+=`<ellipse cx="${(-c.len*.17).toFixed(1)}" cy="${(c.wid*.16).toFixed(1)}" rx="2.6" ry="2.1" fill="#fdf2f8" stroke="#e3b8d1" stroke-width=".6"/>`;if(rr()<.5)o+=`<ellipse cx="${(-c.len*.05).toFixed(1)}" cy="${(-c.wid*.2).toFixed(1)}" rx="1.9" ry="1.6" fill="#fdf2f8" stroke="#e3b8d1" stroke-width=".6"/>`}
+  if(c.nuc==='big'){const bx=Math.cos(c.nrot)*c.nrx*.5,by=Math.sin(c.nrot)*c.nry*.6;
+    o+=`<g transform="translate(${nx} 0)"><g fill="#3b1860" stroke="#25104a" stroke-width=".9"><ellipse rx="${c.nrx}" ry="${c.nry}" transform="rotate(${c.nrot})"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(c.nry*.6).toFixed(1)}"/></g><circle cx="${(-bx*.5).toFixed(1)}" cy="${(-by*.4).toFixed(1)}" r="2.3" fill="#c0408a"/><circle cx="${(rr()*8-4).toFixed(1)}" cy="${(rr()*6-3).toFixed(1)}" r="1" fill="#1e0b38"/><circle cx="${(rr()*8-4).toFixed(1)}" cy="${(rr()*6-3).toFixed(1)}" r="1" fill="#1e0b38"/></g>`}
+  else o+=`<g transform="translate(${nx} 0) rotate(${(c.nrot*.3).toFixed(0)})"><ellipse rx="${c.nrx}" ry="${c.nry}" fill="${c.dark?'#3d1b66':'url(#nucg)'}" stroke="#2f1457" stroke-width=".9"/><circle cx="${(rr()*5-2.5).toFixed(1)}" cy="${(rr()*4-2).toFixed(1)}" r=".9" fill="#251046"/><circle cx="${(rr()*5-2.5).toFixed(1)}" cy="${(rr()*4-2).toFixed(1)}" r=".8" fill="#251046"/>${k>1?`<circle cx="${(rr()*2-1).toFixed(1)}" cy="${(rr()*2-1).toFixed(1)}" r="1.4" fill="#b03a86"/>`:''}</g>`;
+  return o+`<circle r="17" fill="transparent"/></g>`}
+function mslideSVG(S){
+  const u='m'+(++_mu),k=S.k,rn=mulberry32(900+k);
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" class="slide-svg" role="img" aria-label="Microscope view of a breast tissue slide"><defs><clipPath id="${u}c"><circle cx="400" cy="400" r="395"/></clipPath><filter id="fz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".55"/></filter><radialGradient id="nuc"><stop offset="0" stop-color="#6d49a8"/><stop offset="1" stop-color="#47287c"/></radialGradient><radialGradient id="nucg"><stop offset="0" stop-color="#7d54ac"/><stop offset=".7" stop-color="#53308a"/><stop offset="1" stop-color="#3b1d6b"/></radialGradient><radialGradient id="cy1"><stop offset="0" stop-color="#f5dbec"/><stop offset="1" stop-color="#e2b0d0"/></radialGradient><radialGradient id="cy2"><stop offset="0" stop-color="#f1cfe5"/><stop offset="1" stop-color="#d89fc8"/></radialGradient><radialGradient id="cy3"><stop offset="0" stop-color="#ebbbda"/><stop offset="1" stop-color="#c88ac4"/></radialGradient></defs>`;
+  o+=`<rect width="800" height="800" fill="#0b0b0e"/><g clip-path="url(#${u}c)"><rect width="800" height="800" fill="${k===3?'#efc0d8':'#f7d6e6'}"/>`;
+  // collagen fibres: loose and wavy in normal tissue, denser and straighter around the cancer
+  const nf=k===3?300:140;for(let i=0;i<nf;i++){const x=rn()*800,y=rn()*800,a=rn()*PI,l=22+rn()*34;o+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q ${(Math.cos(a)*l/2+Math.sin(a)*5).toFixed(0)} ${(Math.sin(a)*l/2-Math.cos(a)*5).toFixed(0)} ${(Math.cos(a)*l).toFixed(0)} ${(Math.sin(a)*l).toFixed(0)}" fill="none" stroke="${k===3?'#df94ba':'#ebaccb'}" stroke-width="${k===3?1.8:1.5}" opacity=".62"/>`}
+  S.ducts.forEach(d=>{
+    const myo=Math.round(d.n*.55);
+    o+=`<circle cx="${d.x}" cy="${d.y}" r="${d.R+9}" fill="#fbe8f1" opacity=".85"/>`;
+    const br=d.breach;
+    if(br){const a0=br[0]*PI/180,a1=br[1]*PI/180,x0=d.x+Math.cos(a1)*d.R,y0=d.y+Math.sin(a1)*d.R,x1=d.x+Math.cos(a0+2*PI)*d.R,y1=d.y+Math.sin(a0+2*PI)*d.R;
+      o+=`<circle cx="${d.x}" cy="${d.y}" r="${d.R}" fill="#f1d0e4"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${d.R} ${d.R} 0 1 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#c2528a" stroke-width="3.4"/>`;
+    }else o+=`<circle cx="${d.x}" cy="${d.y}" r="${d.R}" fill="${k===1?'#f6dcec':'#f1d0e4'}" stroke="#c2528a" stroke-width="3.4"/>`;
+    if(k===1)o+=`<circle cx="${d.x}" cy="${d.y}" r="${d.R-40}" fill="#fbeef6"/><path d="M${d.x-14} ${d.y+3} q 8 -12 16 -2 q 6 10 -4 14 q -12 4 -12 -12z" fill="#f2b4d2" opacity=".85"/>`;
+    for(let j=0;j<myo;j++){const a=2*PI*j/myo+d.ph*.5,ba=br?a*180/PI%360:null;if(br&&((a*180/PI%360)>=br[0]&&(a*180/PI%360)<=br[1]))continue;
+      const x=d.x+Math.cos(a)*(d.R-4.5),y=d.y+Math.sin(a)*(d.R-4.5);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${k===3?7:9}" ry="2.5" transform="rotate(${(a*180/PI+90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#4a2a80"/>`}
+  });
+  (S.cap||[]).forEach(p=>{o+=`<path d="M${p[0]} ${p[1]} Q ${p[2]} ${p[3]} ${p[4]} ${p[5]}" fill="none" stroke="#7b4a9c" stroke-width="7" stroke-linecap="round"/><path d="M${p[0]} ${p[1]} Q ${p[2]} ${p[3]} ${p[4]} ${p[5]}" fill="none" stroke="#f6e3ef" stroke-width="3" stroke-linecap="round"/>`});
+  S.slits.forEach((s,si)=>{const q=mulberry32(si*17+k),n=16,pts=[];for(let j=0;j<n;j++){const th=2*PI*j/n,er=s.rx*s.ry/Math.hypot(s.ry*Math.cos(th),s.rx*Math.sin(th))*(1+.1*Math.sin(th*3+si)+(q()-.5)*.16),rt=s.rot*PI/180,px=er*Math.cos(th),py=er*Math.sin(th);pts.push([(s.x+px*Math.cos(rt)-py*Math.sin(rt)).toFixed(1),(s.y+px*Math.sin(rt)+py*Math.cos(rt)).toFixed(1)])}
+    o+=`<path d="M${pts.map(p=>p.join(' ')).join(' L')} Z" fill="#fdf5f9" stroke="#d49ac0" stroke-width="1.5" stroke-linejoin="round"/>`;
+    for(let j=0;j<3;j++)o+=`<circle cx="${(s.x+(q()-.5)*s.rx*1.1).toFixed(1)}" cy="${(s.y+(q()-.5)*s.ry*1.1).toFixed(1)}" r="${(1+q()*1.6).toFixed(1)}" fill="#efb6d3" opacity=".8"/>`});
+  S.fib.forEach(f=>o+=`<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${f.rx.toFixed(1)}" ry="2.5" transform="rotate(${f.rot.toFixed(0)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})" fill="#6a4a9a"/>`);
+  S.lymph.forEach(l=>o+=`<circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${l.r.toFixed(1)}" fill="#35205f" stroke="#1d1040" stroke-width=".8"/>`);
+  S.cells.forEach(c=>o+=mcellSVG(c));
+  o+=`<g class="marks"></g></g><rect x="262" y="752" width="276" height="34" rx="4" fill="#fff" opacity=".9"/><line x1="268" y1="760" x2="530" y2="760" stroke="#111" stroke-width="3"/><line x1="268" y1="754" x2="268" y2="766" stroke="#111" stroke-width="3"/><line x1="530" y1="754" x2="530" y2="766" stroke="#111" stroke-width="3"/><text x="399" y="780" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#111">100 µm</text></svg>`;
+  return o}
+if(typeof module!=='undefined')module.exports={buildMSlide,mslideSVG,MTRUTH};
+
 </script>
 <script>
 (function(){
-const KEY='u3-TT1-partA-jamie-draft';
-const TEACHER=/[?&]teacher\b/.test(location.search)||(()=>{try{return sessionStorage.getItem('pa-teacher')==='1'}catch(e){return false}})();
+const KEY='u3-TT1-partA-maren-draft';
+const TEACHER=/[?&]teacher=80f3019c77b65e8f(&|$)/.test(location.search)||(()=>{try{return sessionStorage.getItem('pa-teacher')==='80f3019c77b65e8f'}catch(e){return false}})();
 const $=(s,r)=> (r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({a1open:undefined,part:0,began:false,b:{sc:{}},c:{combos:{}},hook:'',sel:{},first:{},marks:{1:{},2:{},3:{}},checks:{1:0,2:0,3:0},passed:{},dish:{},a1:{},a3:'',a4:'',finished:false},S||{});
-/* random assignment of tissue types to slide labels: PERM[k-1] = 1 normal, 2 polyp, 3 cancer */
+/* random assignment of tissue types to slide labels: PERM[k-1] = 1 normal, 2 hyperplasia (benign), 3 DCIS with invasion */
 (function(){const m=location.search.match(/[?&]order=([123]{3})/);let p=S.perm;
   if(m&&new Set(m[1]).size===3)p=m[1].split('').map(Number);
   else if(!p||p.length!==3){const hasWork=Object.values(S.marks||{}).some(o=>Object.keys(o).length);p=[1,2,3];if(!hasWork)for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}
   S.perm=p})();
 const T=k=>S.perm[k-1];
 const KOF=t=>S.perm.indexOf(t)+1; /* slide label that holds tissue type t */
-const NAME={1:'normal colon lining',2:'a benign polyp (an adenoma)',3:'an adenocarcinoma (cancer that has begun to invade)'};
-const SL={1:buildSlide(T(1)),2:buildSlide(T(2)),3:buildSlide(T(3))};
+const NAME={1:'normal breast tissue (healthy milk-producing acini)',2:'ductal hyperplasia (a benign overgrowth of the duct lining)',3:'ductal carcinoma in situ with invasion (an invasive breast cancer)'};
+const SL={1:buildMSlide(T(1)),2:buildMSlide(T(2)),3:buildMSlide(T(3))};const TRUTH=MTRUTH;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const wc=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
 
 /* ---------- answer keys ---------- */
 const P1=[
- {k:'shape',label:'Crypt shape',opts:[['a','Evenly spaced test-tube-shaped pits'],['b','Crowded, longer, wavy pits'],['c','Pits lose their shape: fused, irregular glands and clusters of cells'],['d','Short, wide pits with a smooth surface']],ans:'abc',hint:'Look at how the lining cells line up and how far apart the tubes are.'},
- {k:'nuc',label:'Nucleus (dark center of a cell)',opts:[['a','Small and round'],['b','Larger, stretched, darker'],['c','Large, irregular, very dark; sizes vary'],['d','Pale and hard to see']],ans:'abc',hint:'Zoom in on a few cells in each slide and compare the nuclei.'},
- {k:'bound',label:'Boundary',opts:[['a','Stays inside the lining, above the muscle layer'],['b','Cells push into the muscle layer'],['c','Cells have left the colon']],ans:'aab',hint:'Find the pink muscle layer. Are any lining cells down in it?'}];
-const WHERE=[['bottom','Bottom third of each pit only'],['spread','Spreading upward'],['every','Everywhere, with no pattern']];
+ {k:'shape',label:'Structure of the ducts and acini',opts:[['a','Small, round, well-spaced acini, each with an open center'],['b','Crowded, swollen ducts with the center partly filled by cells'],['c','One duct packed solid with cells, plus clusters and cords of cells out in the surrounding tissue'],['d','Large empty spaces lined by a few flat cells']],ans:'abc',hint:'Look at the open centers and at where the cells are, inside or outside the ducts.'},
+ {k:'nuc',label:'Nucleus (dark center of a cell)',opts:[['a','Small and round'],['b','Larger and darker than normal'],['c','Large, irregular, very dark; sizes vary'],['d','Pale and hard to see']],ans:'abc',hint:'Zoom in on a few cells in each slide and compare the nuclei.'},
+ {k:'bound',label:'Boundary (basement membrane)',opts:[['a','Cells stay inside an unbroken pink line around each duct'],['b','The pink line is broken and cells have pushed out into the surrounding stroma'],['c','Cells have left the breast']],ans:'aab',hint:'Find the thin pink line (basement membrane) around each duct. Are any cells on the wrong side of it?'}];
+const WHERE=[['bottom','Only in the outer layer, next to the basement membrane'],['spread','Throughout the crowded duct, including toward the middle'],['every','Everywhere, inside the duct and in the tissue outside it']];
 const DISH1=[['stop','Stops dividing'],['slow','Keeps dividing slowly'],['fast','Keeps dividing quickly']];
 const DISH2=[['one','Stops dividing and stays in one layer'],['some','Slows down, with a few cells piling up'],['pile','Keeps dividing and piles up in layers']];
 const A2=[
@@ -295,7 +390,7 @@ const A2=[
  {label:'Invades neighboring tissue',ans:['No','No','Yes']}];
 const KEYS={},HINTS={},IDS={1:[],2:[],3:[],4:[],5:[],6:[]};
 P1.forEach(r=>[1,2,3].forEach(k=>{const id=`p1-${r.k}-${k}`;KEYS[id]=r.ans[T(k)-1];HINTS[id]=r.hint;IDS[1].push(id)}));
-[1,2,3].forEach(k=>{const id=`p2-where-${k}`;KEYS[id]=TRUTH[T(k)].where;HINTS[id]='Look at where your blue marks are on this slide.';IDS[2].push(id)});
+[1,2,3].forEach(k=>{const id=`p2-where-${k}`;KEYS[id]=TRUTH[T(k)].where;HINTS[id]='Look at where your blue marks are on this slide: next to the membrane, inside the duct, or outside it.';IDS[2].push(id)});
 [1,2,3].forEach((k,i)=>{let id=`p3-nosig-${k}`;KEYS[id]=['stop','slow','fast'][T(k)-1];HINTS[id]='Compare the cell counts at 24 hours.';IDS[3].push(id);
  id=`p3-crowd-${k}`;KEYS[id]=['one','some','pile'][T(k)-1];HINTS[id]='Watch what happens once the dish is crowded.';IDS[3].push(id)});
 A2.forEach((r,i)=>[1,2,3].forEach(k=>{const id=`p4-a2-${i}-${k}`;KEYS[id]=r.ans[T(k)-1];HINTS[id]='Use evidence from the slides, your counts, and the dish.';IDS[4].push(id)}));
@@ -339,7 +434,7 @@ function makeViewer(host,mode){
       if(V.showAns)SL[V.k].cells.forEach(c=>{if(c.type==='mit'||c.type==='apo')h+=`<circle cx="${c.x}" cy="${c.y}" r="26" fill="none" stroke="${c.type==='mit'?'#22c55e':'#facc15'}" stroke-width="2" stroke-dasharray="5 4"/>`})}
     g.innerHTML=h;
     if(mode==='count'){$('.counts',host).innerHTML=[1,2,3].map(k=>`<span class="chip"${k===V.k?' style="outline:2px solid var(--accent)"':''}>Slide ${k}: 🔵 ${countMarks(k,'mit')} dividing · 🟠 ${countMarks(k,'apo')} dying${S.passed[k]?' ✓':''}</span>`).join('')}}
-  function render(){box.innerHTML=slideSVG(SL[V.k]);$('svg',box).style.setProperty('--z',V.zoom);
+  function render(){box.innerHTML=mslideSVG(SL[V.k]);$('svg',box).style.setProperty('--z',V.zoom);
     $$('.tab',host).forEach(b=>b.classList.toggle('on',+b.dataset.k===V.k));marks();if(mode==='count')$('.chk',host).innerHTML=chkHTML()}
   function chkHTML(){const k=V.k;return `<div class="tabs" style="margin-top:8px"><button class="btn primary check">Check Slide ${k}</button><span class="chkmsg"></span></div>`}
   V.render=render;V.marks=marks;
@@ -360,7 +455,7 @@ function makeViewer(host,mode){
 function evalCount(k){const cells=SL[k].cells,r={};['mit','apo'].forEach(tp=>{const tr=cells.filter(c=>c.type===tp),mk=Object.entries(S.marks[k]).filter(e=>e[1]===tp).map(e=>+e[0]);
   const found=mk.filter(i=>cells[i].type===tp).length,fp=mk.length-found,n=tr.length;
   r[tp]={n,found,fp,enough:found>=Math.ceil(.75*n),clean:fp<=Math.max(1,Math.round(.25*n))}});return r}
-const SLIDE_HINT={1:'In a healthy crypt, new cells are made near the bottom and old cells are shed near the top.',2:'This tissue is growing, so dividing cells can show up higher in the tubes than normal.',3:'Cells in this slide are in clusters. Look in every cluster, including the ones in the muscle layer.'};
+const SLIDE_HINT={1:'In healthy acini, only a few cells divide, and the cells that die are cleared away quickly.',2:'This tissue is overgrowing, so dividing cells can show up toward the middle of the crowded ducts.',3:'Look in every cluster, including the cords and clusters out in the surrounding tissue.'};
 function checkSlide(k,host){S.checks[k]++;const r=evalCount(k),msgs=[];
   [['mit','dividing'],['apo','dying']].forEach(([tp,w])=>{const x=r[tp];
     if(!x.enough)msgs.push(`Some ${w} cells are still hiding. Check the field guide and look again.`);
@@ -412,47 +507,41 @@ const FG_PINK='#f2c8dd';
 function tissueSVG(k){
   const wrap=b=>`<svg viewBox="0 0 120 120" width="96" height="96" role="img"><rect width="120" height="120" rx="10" fill="${FG_PINK}"/>${b}</svg>`;
   const lab=(x,y,t,anc)=>`<text x="${x}" y="${y}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#1c2140" text-anchor="${anc||'middle'}" stroke="#fff" stroke-width="2.4" paint-order="stroke">${t}</text>`;
-  if(k==='crypt'){let s='<rect x="46" y="8" width="28" height="104" rx="14" fill="#fbf1f6"/>';
-    for(let i=0;i<5;i++){const y=22+i*20;[[36,'#eab9d5'],[84,'#eab9d5']].forEach(([x,c],j)=>{s+=`<ellipse cx="${x}" cy="${y+(j?8:0)}" rx="10" ry="8" fill="${c}" stroke="#b97aa2"/><circle cx="${x+(j?3:-3)}" cy="${y+(j?8:0)}" r="3.4" fill="#47287c"/>`})}
-    return wrap(s+lab(60,66,'tube','middle').replace('font-size="9.5"','font-size="9"'))}
-  if(k==='lumen'){return wrap('<rect x="40" y="6" width="40" height="108" rx="20" fill="#fbf1f6"/>'+[[28,24],[28,52],[28,80],[92,38],[92,66],[92,94]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="${x+(x<60?-3:3)}" cy="${y}" r="3.4" fill="#47287c"/>`).join('')+lab(60,64,'open')+lab(60,76,'space'))}
-  if(k==='muscle'){let s='<path d="M0 62 Q30 56 60 62 T120 60 L120 120 L0 120Z" fill="#e88fa9"/>';
-    for(let y=72;y<120;y+=9)s+=`<path d="M0 ${y} Q30 ${y-5} 60 ${y} T120 ${y-1}" fill="none" stroke="#d2698c" stroke-width="1.3"/>`;
-    [[20,84],[48,96],[78,80],[100,100],[34,108]].forEach(([x,y])=>s+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="2.6" fill="#52308a"/>`);
-    s+='<ellipse cx="30" cy="30" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="27" cy="30" r="3.4" fill="#47287c"/><ellipse cx="62" cy="28" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="59" cy="28" r="3.4" fill="#47287c"/><ellipse cx="94" cy="30" rx="11" ry="8" fill="#eab9d5" stroke="#b97aa2"/><circle cx="91" cy="30" r="3.4" fill="#47287c"/>';
-    return wrap(s+lab(60,16,'lining')+lab(60,78,'muscle layer'))}
+  const ring=(cx,cy,r,n)=>{let s='';for(let i=0;i<n;i++){const an=i/n*6.283,x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7.5" ry="5" transform="rotate(${(an*57.3).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#eab9d5" stroke="#b97aa2"/><circle cx="${(cx+Math.cos(an)*(r+1.5)).toFixed(1)}" cy="${(cy+Math.sin(an)*(r+1.5)).toFixed(1)}" r="2.6" fill="#47287c"/>`}return s};
+  if(k==='acinus')return wrap('<circle cx="60" cy="60" r="30" fill="#fbf1f6"/>'+ring(60,60,28,10)+'<circle cx="60" cy="60" r="38" fill="none" stroke="#c0407c" stroke-width="1.6"/>'+lab(60,63,'acinus'));
+  if(k==='lumen')return wrap('<circle cx="60" cy="60" r="34" fill="#fbf1f6"/>'+ring(60,60,30,10)+lab(60,58,'open')+lab(60,70,'center'));
+  if(k==='bm')return wrap('<circle cx="60" cy="60" r="30" fill="#fbf1f6"/>'+ring(60,60,28,10)+'<circle cx="60" cy="60" r="38" fill="none" stroke="#c0407c" stroke-width="2.4"/>'+lab(60,18,'thin pink line')+'<path d="M60 22 L60 31" stroke="#1c2140" stroke-width="1.5"/>');
   if(k==='stroma'){let s='';for(let i=0;i<22;i++){const x=(i*37)%110+6,y=(i*53)%100+8,an=(i*41)%180;s+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(an*Math.PI/180)*16}" y2="${y+Math.sin(an*Math.PI/180)*16}" stroke="#e9a9c7" stroke-width="1.4"/>`}
-    return wrap(s+'<rect x="0" y="0" width="22" height="120" fill="#fbf1f6" opacity=".0"/>'+'<ellipse cx="18" cy="60" rx="10" ry="46" fill="#fbf1f6"/><ellipse cx="102" cy="60" rx="10" ry="46" fill="#fbf1f6"/>'+lab(60,62,'stroma'))}
+    return wrap(s+'<ellipse cx="18" cy="60" rx="10" ry="46" fill="#fbf1f6"/><ellipse cx="102" cy="60" rx="10" ry="46" fill="#fbf1f6"/>'+lab(60,62,'stroma'))}
   return ''}
 const GUIDE=open=>`<details class="fg"${open?' open':''}><summary><b>🔎 Field guide: cell types and tissue parts</b></summary>
   <div class="muted" style="margin:6px 0 0;font-size:.86rem">Cell types</div>
   <div class="guide">
-   <figure><div data-sample="norm"></div><figcaption><b>Normal lining cell</b><br>Pink body with one smooth, round or oval nucleus (the dark center that holds DNA).</figcaption></figure>
+   <figure><div data-sample="norm"></div><figcaption><b>Normal duct cell</b><br>Pink body with one smooth, round or oval nucleus (the dark center that holds DNA).</figcaption></figure>
    <figure><div data-sample="mit"></div><figcaption><b>Dividing: metaphase</b><br>One dark squiggly line of chromosomes across the middle of the cell. No smooth nucleus.</figcaption></figure>
    <figure><div data-sample="mit2"></div><figcaption><b>Dividing: anaphase</b><br>Two dark squiggly lines pulling apart to opposite ends of the cell.</figcaption></figure>
    <figure><div data-sample="apo"></div><figcaption><b>Dying (apoptosis)</b><br>Shrunken, bright pink cell with small dark pieces inside and a clear ring around it.</figcaption></figure></div>
   <div style="font-weight:700">Look-alikes (do <u>not</u> count these as dividing or dying):</div>
   <div class="guide">
-   <figure><div data-sample="goblet"></div><figcaption><b>Mucus cell</b><br>Large clear “bubble” with a small dark nucleus squeezed to the edge.</figcaption></figure>
-   <figure><div data-sample="lymph"></div><figcaption><b>Small dark dots</b><br>Tiny, round and solid. They sit <i>outside</i> the tubes or clusters.</figcaption></figure>
+   <figure><div data-sample="lymph"></div><figcaption><b>Small dark dots</b><br>Tiny, round and solid immune cells. They sit <i>outside</i> the ducts or clusters.</figcaption></figure>
    <figure><div data-sample="dark"></div><figcaption><b>Dark but smooth nucleus</b><br>Dark, but a solid smooth oval. Dividing cells show one or two squiggly lines.</figcaption></figure></div>
   <div class="muted" style="margin:6px 0 0;font-size:.86rem">Parts of the tissue</div>
   <div class="guide">
-   <figure><div data-tissue="crypt"></div><figcaption><b>Crypt (gland)</b><br>A test-tube-shaped pit lined with cells. It is how the colon lining is organized.</figcaption></figure>
-   <figure><div data-tissue="lumen"></div><figcaption><b>Lumen</b><br>The open space in the middle of a crypt, surrounded by lining cells.</figcaption></figure>
-   <figure><div data-tissue="stroma"></div><figcaption><b>Stroma</b><br>The supporting tissue packed between crypts. The small dark dots in it are immune cells.</figcaption></figure>
-   <figure><div data-tissue="muscle"></div><figcaption><b>Muscle layer</b><br>The deep pink band with stripes and flat nuclei. The lining sits above it.</figcaption></figure></div>
-  <div class="muted" style="font-size:.84rem">Scale: the bar at the bottom of each slide is 100 µm, one tenth of a millimeter. Each view contains exactly 100 <i>whole</i> lining cells. Cells cut off by the edge of the circle are not part of the 100 and are never dividing or dying. Tissue continues past the edge of every view.</div></details>`;
+   <figure><div data-tissue="acinus"></div><figcaption><b>Acinus (plural: acini)</b><br>A tiny round sac of milk-making cells. Acini cluster at the ends of the milk ducts.</figcaption></figure>
+   <figure><div data-tissue="lumen"></div><figcaption><b>Lumen</b><br>The open space in the center of a duct or acinus, surrounded by lining cells.</figcaption></figure>
+   <figure><div data-tissue="bm"></div><figcaption><b>Basement membrane</b><br>A thin pink line around each duct or acinus. It is the wall that keeps the lining cells inside.</figcaption></figure>
+   <figure><div data-tissue="stroma"></div><figcaption><b>Stroma</b><br>The supporting tissue between ducts. The small dark dots in it are immune cells.</figcaption></figure></div>
+  <div class="muted" style="font-size:.84rem">Scale: the bar at the bottom of each slide is 100 µm, one tenth of a millimeter. Each view contains exactly 100 <i>whole</i> duct and acinus cells. Cells cut off by the edge of the circle are not part of the 100 and are never dividing or dying. Tissue continues past the edge of every view.</div></details>`;
 
 /* ---------- build the page ---------- */
 const main=$('#main');
 const T_PART=['Intro','A: Compare','A: Count','A: Dish','A: Interpret','B: Balance','C: Checkpoint'];
 main.innerHTML=`
 <section class="part" data-p="0">
- <div class="card brooks"><div class="av">DB</div><div><b>Dr. Brooks, attending pathologist:</b> Welcome to the Pathology Lab, resident. I'm glad you're on my team this week.</div></div>
- <div class="card"><h2>Jamie's case</h2>
-  <p>Jamie, the patient from Riley's story, had a colonoscopy. The gastroenterologist took tissue samples from three places in Jamie's colon and sent them to us. Our job is to work out what is happening in those tissues, and a diagnosis can change a family's life. You will work under Dr. Brooks's supervision, and your findings go into Jamie's chart.</p>
-  <p>The three samples are on glass slides labeled <b>1</b>, <b>2</b> and <b>3</b>. Dr. Brooks has not told you which is which. You will:</p>
+ <div class="card brooks"><div class="av">DR</div><div><b>Dr. Rao, the pathologist:</b> Welcome to the Pathology Lab, resident. I'm glad you're on my team this week.</div></div>
+ <div class="card"><h2>Maren's case</h2>
+  <p>Maren, the patient from Eli's story, found a hard, painless lump in her breast. Her doctors took a needle biopsy, and the tissue is now with us. We also have a normal reference sample and a sample from the duct next to the lump. Our job is to work out what is happening in those tissues, and a diagnosis can change a family's life. You will work under Dr. Rao's supervision, and your findings go into Maren's chart.</p>
+  <p>The three samples are on glass slides labeled <b>1</b>, <b>2</b> and <b>3</b>. Dr. Rao has not told you which is which. You will:</p>
   <table class="t"><tbody>
    <tr><th style="width:26%">Part A</th><td>Examine the three slides, count dividing and dying cells, watch cells grow in a dish, and interpret the evidence.</td><td style="width:90px">about 25 min</td></tr>
    <tr><th>Part B</th><td>Use a tissue simulator to find out how a tissue ends up growing.</td><td>about 8 min</td></tr>
@@ -463,7 +552,7 @@ main.innerHTML=`
 
 <section class="part" data-p="1">
  <div class="card"><h2>Part A, step 1: Compare the slides</h2>
-  <p>Pathologists compare tissue under the microscope. These three slides come from Jamie's colon. Dr. Brooks labeled them 1, 2 and 3 and is not telling you which is which. Look closely at all three, using <b>+</b> to zoom in. Then fill in the table. You can use the scale bar: <b>100 µm</b> is a tenth of a millimeter.</p>
+  <p>Pathologists compare tissue under the microscope. These three slides are breast tissue. Dr. Rao labeled them 1, 2 and 3 and is not telling you which is which. Look closely at all three, using <b>+</b> to zoom in. Then fill in the table. You can use the scale bar: <b>100 µm</b> is a tenth of a millimeter.</p>
   ${GUIDE(false)}
   <div id="v1"></div></div>
  <div class="card"><table class="t"><thead><tr><th>Feature</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
@@ -474,7 +563,7 @@ main.innerHTML=`
 
 <section class="part" data-p="2">
  <div class="card"><h2>Part A, step 2: Count dividing and dying cells</h2>
-  <p>Each view contains exactly <b>100 whole lining cells</b> (cells cut off by the edge of the circle are not counted, and none of them are dividing or dying). Your job is to find the cells that are <b>dividing</b> and the cells that are <b>dying</b>. Choose a tool, then tap the cells you find. Press <b>Check</b> when you are done with a slide.</p>
+  <p>Each view contains exactly <b>100 whole duct and acinus cells</b> (cells cut off by the edge of the circle are not counted, and none of them are dividing or dying). Your job is to find the cells that are <b>dividing</b> and the cells that are <b>dying</b>. Choose a tool, then tap the cells you find. Press <b>Check</b> when you are done with a slide.</p>
   ${GUIDE(true)}
   <div id="v2"></div></div>
  <div class="card"><table class="t"><thead><tr><th>Your counts</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
@@ -487,7 +576,7 @@ main.innerHTML=`
 
 <section class="part" data-p="3">
  <div class="card"><h2>Part A, step 3: Cells in a dish</h2>
-  <p>Scientists can grow cells in a dish with a liquid food supply. Normal cells need <b>growth signals</b> to divide, and they stop when the dish is full. Each dish below holds 20 cells from one of your slides. First watch what happens with <b>no growth signals</b>. Then add growth signals and watch what happens as the dish fills up.</p>
+  <p>Scientists can grow cells in a dish with a liquid food supply. Normal cells need <b>growth signals</b> to divide, and they stop when the dish is full. Each dish below holds 20 duct cells from one of your slides. First watch what happens with <b>no growth signals</b>. Then add growth signals and watch what happens as the dish fills up.</p>
   ${GUIDE(false)}
   <div id="dishhost"></div></div>
  <div class="card"><table class="t"><thead><tr><th>What you saw</th><th>Dish 1<br><span class="muted">(Slide 1 cells)</span></th><th>Dish 2<br><span class="muted">(Slide 2 cells)</span></th><th>Dish 3<br><span class="muted">(Slide 3 cells)</span></th></tr></thead><tbody>
@@ -515,20 +604,20 @@ main.innerHTML=`
    ${A2.map((r,i)=>`<tr><th>${r.label}</th>${[1,2,3].map(k=>`<td>${selHTML(`p4-a2-${i}-${k}`,[['Yes','Yes'],['Partly','Partly'],['No','No']],r.label+' Slide '+k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="q"><b>A3.</b> <i>Claim–Evidence–Reasoning.</i> Which slide shows an invasive cancer? Which slide shows abnormal cells that have <i>not yet</i> invaded? Write 4–5 sentences using at least three pieces of evidence from your counts, the slides, and the dishes.
    <textarea data-ta="a3" aria-label="A3 answer"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="a3">0</span> words</div></div>
-  <div class="q"><b>A4.</b> Doctors remove polyps like the abnormal slide that had <i>not</i> yet invaded, even though they have not spread. Use your evidence from that slide to explain why.
+  <div class="q"><b>A4.</b> Doctors keep a close eye on overgrown tissue like the abnormal slide that had <i>not</i> yet invaded, and sometimes treat it, even though it has not spread. Use your evidence from that slide to explain why.
    <textarea data-ta="a4" aria-label="A4 answer"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="a4">0</span> words</div></div>
  </div>
- <div class="card brooks" id="reveal" style="display:none"><div class="av">DB</div><div><b>Dr. Brooks:</b> Good work, resident. I read the slides the same way. <span id="revealtxt"></span> I'll sign out the report. Jamie's care team has a different question for us now: how does a tissue end up like this?</div></div>
+ <div class="card brooks" id="reveal" style="display:none"><div class="av">DR</div><div><b>Dr. Rao:</b> Good work, resident. I read the slides the same way. <span id="revealtxt"></span> I'll sign out the report. Maren's care team has a different question for us now: how does a tissue end up like this?</div></div>
  <div class="nextbar"><span class="note" data-note="4"></span><button class="btn primary" data-next="5">Next: Part B →</button></div>
 </section>
 
 <section class="part" data-p="5">
- <div class="card brooks"><div class="av">DB</div><div><b>Dr. Brooks:</b> Jamie's oncologist asked me a question I can't answer from slides alone: <i>how does a tissue grow out of control?</i> Our lab has a tissue simulator. Each day, every cell has a small chance of dividing and a small chance of being lost (it dies or is shed). You control both dials. Time is sped up; real polyps take years.</div></div>
+ <div class="card brooks"><div class="av">DR</div><div><b>Dr. Rao:</b> Maren's oncologist asked me a question I can't answer from slides alone: <i>how does a tissue grow out of control?</i> Our lab has a tissue simulator. Each day, every cell has a small chance of dividing (signals such as the hormone estrogen help tell cells when) and a small chance of being lost (it dies and is cleared away). You control both dials. Time is sped up; real tumors take years.</div></div>
  <div class="card"><h2>Part B: The balance of a tissue</h2>
   <div class="simwrap"><div class="dials">
    <label>Division <output id="od">1×</output><input type="range" id="dDiv" min="0" max="6" step="0.25" value="1"></label>
    <label>Cell removal <output id="orm">1×</output><input type="range" id="dRem" min="0" max="6" step="0.25" value="1"></label>
-   <div class="muted" style="font-size:.8rem">1× is normal for healthy colon lining. The tissue starts with 200 cells.</div>
+   <div class="muted" style="font-size:.8rem">1× is normal for healthy duct lining. The tissue starts with 200 cells.</div>
    <div class="tabs" style="margin-top:6px"><button class="btn primary" id="simRun">▶ Run 20 days</button><button class="btn" id="simClear">Clear lines</button></div></div>
    <div class="chartbox"><canvas id="simCanvas" width="640" height="280" aria-label="Cell count over 20 days"></canvas><div id="simLegend" class="note" style="margin:2px 0 0"></div></div></div>
   <p class="muted" style="font-size:.85rem;margin:4px 0 0">Chance plays a part, so two runs with the same dials will not match exactly.</p>
@@ -539,16 +628,16 @@ main.innerHTML=`
    </tbody></table></div>
   <div class="q"><b>B3.</b> Which statement about tissue growth fits all three scenarios?
    ${selHTML('b-sum',[['a','A tissue grows whenever cells divide more than normal, no matter what else is happening.'],['b','A tissue grows whenever cells are made faster than they are lost, either from more division, less cell loss, or both.'],['c','A tissue grows only when cells die less than normal.']],'B3')}</div>
-  <div class="q"><b>B4.</b> Now test Jamie's polyp. This button uses <i>your</i> counts from Part A to set the dials, comparing the <b>polyp slide</b> (<span class="kP"></span>) to the <b>normal slide</b> (<span class="kN"></span>).
-   <div class="tabs" style="margin-top:4px"><button class="btn primary" id="loadPolyp">Load my polyp-slide counts and run</button><span id="polypTxt" class="muted"></span></div>
-   Which statement fits the polyp's numbers?
+  <div class="q"><b>B4.</b> Now test the overgrown duct tissue. This button uses <i>your</i> counts from Part A to set the dials, comparing the <b>benign overgrowth slide</b> (<span class="kP"></span>) to the <b>normal slide</b> (<span class="kN"></span>).
+   <div class="tabs" style="margin-top:4px"><button class="btn primary" id="loadPolyp">Load my overgrowth-slide counts and run</button><span id="polypTxt" class="muted"></span></div>
+   Which statement fits the overgrowth slide's numbers?
    ${selHTML('b-load',[['a','Only division has changed from normal.'],['b','Only cell removal has changed from normal.'],['c','Both have changed, and both changes push toward growth.']],'B4')}</div>
  </div>
  <div class="nextbar"><span class="note" data-note="5"></span><button class="btn primary" data-next="6">Next: Part C →</button></div>
 </section>
 
 <section class="part" data-p="6">
- <div class="card brooks"><div class="av">DB</div><div><b>Dr. Brooks:</b> One last thing before I sign this out. We know Jamie's cells divide too much. I'd like to know <i>where the decision to divide is made</i> and what has gone wrong with it. First, a snapshot from the cell-cycle lab, then a look inside the cell.</div></div>
+ <div class="card brooks"><div class="av">DR</div><div><b>Dr. Rao:</b> One last thing before I sign this out. We know Maren's tumor cells divide too much. I'd like to know <i>where the decision to divide is made</i> and what has gone wrong with it. First, a snapshot from the cell-cycle lab, then a look inside the cell.</div></div>
  <div class="card"><h2>Part C: The checkpoint</h2>
   <p>The lab measured what share of cells were in each phase of the cell cycle. G1 is the gap phase where a cell grows and waits for the go-ahead. S is when DNA is copied. G2 is the second gap phase. Cells in mitosis (which you counted in Part A) are left out, so each group adds up to a bit under 100%.</p>
   <div id="cycchart" class="cycchart"></div>
@@ -557,20 +646,20 @@ main.innerHTML=`
    ${selHTML('c-g2',[['a','Mass cells spend less time waiting in G1 before going on to copy their DNA.'],['b','Mass cells get stuck in G1 and cannot copy their DNA.'],['c','Mass cells skip S phase and go straight to mitosis.']],'C2')}</div>
  </div>
  <div class="card"><h3 style="margin-top:0">Inside the cell: the G1 checkpoint</h3>
-  <p>At the end of G1 there is a <b>gate</b>. A normal cell's gate opens only when the <b>GO protein</b> is switched on by a growth signal <i>and</i> the <b>STOP protein</b> is not blocking it (it blocks when the neighborhood is crowded). Two mystery cells have a problem with one of these proteins. Flip the two switches, try all four combinations, and watch the gates.</p>
-  <div class="tabs"><button class="btn" id="swG" aria-pressed="false">Growth signal: OFF</button><button class="btn" id="swC" aria-pressed="false">Crowded (stop signal): OFF</button><span class="chip" id="comboChip">Settings tried: 0 of 4</span></div>
+  <p>At the end of G1 there is a <b>gate</b>. A normal cell's gate opens only when the <b>GO protein</b> is switched on by a growth signal (such as estrogen) <i>and</i> the <b>STOP protein</b> is not blocking it (it blocks when the neighborhood is crowded). Two mystery cells have a problem with one of these proteins. Flip the two switches, try all four combinations, and watch the gates.</p>
+  <div class="tabs"><button class="btn" id="swG" aria-pressed="false">Growth signal (like estrogen): OFF</button><button class="btn" id="swC" aria-pressed="false">Crowded (stop signal): OFF</button><span class="chip" id="comboChip">Settings tried: 0 of 4</span></div>
   <div class="gates" id="gates"></div>
   <div class="q"><b>C3.</b> Decide what is wrong with each mystery cell.
    <table class="t" style="margin-top:6px"><tbody>
    <tr><th>Mystery cell 1</th><td>${selHTML('c-x',[['go','The GO protein is stuck switched on.'],['stop','The STOP protein is missing or broken.'],['rec','The cell has no receptor for the growth signal.']],'Mystery cell 1')}</td></tr>
    <tr><th>Mystery cell 2</th><td>${selHTML('c-y',[['go','The GO protein is stuck switched on.'],['stop','The STOP protein is missing or broken.'],['rec','The cell has no receptor for the growth signal.']],'Mystery cell 2')}</td></tr></tbody></table></div>
-  <div class="q"><b>C4.</b> In the dishes, Jamie's cancer cells divided with <i>no</i> growth signals and kept piling up when crowded. What does this suggest about the proteins in the cancer cells?
+  <div class="q"><b>C4.</b> In the dishes, Maren's cancer cells divided with <i>no</i> growth signals and kept piling up when crowded. What does this suggest about the proteins in the cancer cells?
    ${selHTML('c-tumor',[['go','Only the GO protein is affected.'],['stop','Only the STOP protein is affected.'],['both','Both are affected: the GO side is always on and the STOP side is not working.']],'C4')}</div>
-  <div class="q"><b>C5.</b> Dr. Brooks's last question: <i>what could make a protein stop working properly?</i> Make one guess. There is no wrong answer here, and we will come back to it. <textarea data-ta="hook" aria-label="Your guess" style="min-height:70px"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="hook">0</span> words</div></div>
+  <div class="q"><b>C5.</b> Dr. Rao's last question: <i>what could make a protein stop working properly?</i> Make one guess. There is no wrong answer here, and we will come back to it. <textarea data-ta="hook" aria-label="Your guess" style="min-height:70px"></textarea><div class="muted" style="font-size:.8rem"><span data-wc="hook">0</span> words</div></div>
  </div>
  <div class="nextbar"><span class="note" data-note="6"></span><button class="btn primary" id="finish6">Finish ✓</button></div>
  <div class="card" id="summary" style="display:none"><h2>Case file complete</h2><p id="sumtext"></p>
-  <div class="brooks" style="display:flex;gap:10px"><div class="av">DB</div><div><b>Dr. Brooks:</b> Thank you, resident. You found a tissue where division outran cell loss, and cells whose checkpoint proteins no longer follow the rules. That tells us what is going wrong, not yet why. Jamie's family will have more questions, and so do I. Keep your guess from C5.</div></div>
+  <div class="brooks" style="display:flex;gap:10px"><div class="av">DR</div><div><b>Dr. Rao:</b> Thank you, resident. You found a tissue where division outran cell loss, and cells whose checkpoint proteins no longer follow the rules. That tells us what is going wrong, not yet why. Maren's family will have more questions, and so do I. Keep your guess from C5.</div></div>
   <div id="lt" style="margin-top:12px"></div>
   <p style="margin-top:10px"><button class="btn" onclick="window.print()">Print or save as PDF</button></p></div>
 </section>`;
@@ -581,7 +670,7 @@ nav.innerHTML=T_PART.map((t,i)=>`<button data-p="${i}">${t}</button>`).join('');
 const unlocked=p=>TEACHER||p===0||done(p-1);
 function done(p){switch(p){case 0:return !!S.began;case 5:return !!S.b.base&&SCEN.every(s=>S.b.sc[s.n]!==undefined)&&!!S.b.load&&allSel(IDS[5]);case 6:return Object.keys(S.c.combos).length>=4&&allSel(IDS[6])&&wc(S.hook)>=8;case 1:return allSel(IDS[1]);case 2:return [1,2,3].every(k=>S.passed[k])&&allSel(IDS[2]);case 3:return dishesDone()&&allSel(IDS[3]);case 4:return a1ok()&&allSel(IDS[4])&&wc(S.a3)>=15&&wc(S.a4)>=10}return false}
 function need(p){const n=[];
-  if(p===5){if(!S.b.base)n.push('run the simulator at 1× and 1×');const t=SCEN.filter(s=>S.b.sc[s.n]===undefined).length;if(t)n.push(`test ${t} scenario${t>1?'s':''}`);if(!S.b.load)n.push('load your polyp-slide counts and run');const l=IDS[5].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''} still need the right answer`)}
+  if(p===5){if(!S.b.base)n.push('run the simulator at 1× and 1×');const t=SCEN.filter(s=>S.b.sc[s.n]===undefined).length;if(t)n.push(`test ${t} scenario${t>1?'s':''}`);if(!S.b.load)n.push('load your overgrowth-slide counts and run');const l=IDS[5].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''} still need the right answer`)}
   if(p===6){const c=4-Object.keys(S.c.combos).length;if(c>0)n.push(`try all 4 switch settings (${c} to go)`);const l=IDS[6].filter(i=>!sel(i)).length;if(l)n.push(`${l} choice${l>1?'s':''}`);if(wc(S.hook)<8)n.push('your guess (at least 8 words)')}
   if(p===1){const left=IDS[1].filter(i=>!sel(i)).length;if(left)n.push(`${left} table choice${left>1?'s':''} still need the right answer`)}
   if(p===2){const left=[1,2,3].filter(k=>!S.passed[k]);if(left.length)n.push('press Check and get a ✓ on Slide '+left.join(', '));const w=IDS[2].filter(i=>!sel(i)).length;if(w)n.push(`${w} “where” choice${w>1?'s':''}`)}
@@ -622,7 +711,7 @@ function refresh(){
   if(S.dish.r24)S.dish.r24.forEach((v,i)=>$(`[data-d24="${i}"]`).textContent=v);
   if(S.dish.r72)S.dish.r72.forEach((v,i)=>$(`[data-d72="${i}"]`).textContent=v);
   [1,2,3].forEach(k=>{const v=parseFloat(S.a1[k]),fb=$(`[data-a1fb="${k}"]`);fb.textContent=S.a1[k]===undefined||S.a1[k]===''?'':(!isNaN(v)&&Math.abs(v-countMarks(k,'mit'))<0.01?'✓':'✗ Divide your dividing cells by 100, then multiply by 100.');fb.className='fb '+(fb.textContent==='✓'?'ok':'bad')});
-  $('#teacherNote').textContent=TEACHER?`Teacher mode: all parts unlocked. Slide order: ${[1,2,3].map(k=>'Slide '+k+' = '+['normal','polyp','cancer'][T(k)-1]).join(', ')}.`:'';$('#printOrder').textContent='Slide order for grading: '+[1,2,3].map(k=>k+' = '+['normal','polyp','cancer'][T(k)-1]).join(', ');
+  $('#teacherNote').textContent=TEACHER?`Teacher mode: all parts unlocked. Slide order: ${[1,2,3].map(k=>'Slide '+k+' = '+['normal','hyperplasia (benign)','DCIS + invasion'] [T(k)-1]).join(', ')}.`:'';$('#printOrder').textContent='Slide order for grading: '+[1,2,3].map(k=>k+' = '+['normal','hyperplasia (benign)','DCIS + invasion'] [T(k)-1]).join(', ');
 }
 
 /* wire up inputs */
@@ -633,15 +722,15 @@ document.addEventListener('input',e=>{const a=e.target.closest('[data-a1]');if(a
 $('#finish6').onclick=()=>{S.finished=true;save();const ids=Object.keys(S.first),good=ids.filter(i=>S.first[i]).length;
   $('#summary').style.display='block';$('#sumtext').textContent=`You got ${good} of ${ids.length} table choices right on your first try. Nice work, pathologist.`;$('#summary').scrollIntoView({behavior:'smooth'})};
 $('#printBtn').onclick=()=>window.print();
-$('#teacherBtn').onclick=()=>{try{sessionStorage.setItem('pa-teacher','1')}catch(e){}location.reload()};
+$('#teacherBtn').onclick=()=>{try{sessionStorage.setItem('pa-teacher','80f3019c77b65e8f')}catch(e){}location.reload()};
 if(TEACHER){$('#teacherBtn').style.display='none';const fb=$('#fillBtn');fb.style.display='inline';fb.onclick=()=>{
   [1,2,3].forEach(k=>SL[k].cells.forEach(c=>{if(c.type==='mit'||c.type==='apo')S.marks[k][c.id]=c.type;}));
   [1,2,3].forEach(k=>{S.passed[k]=true;S.a1[k]=String(countMarks(k,'mit'))});
   Object.keys(KEYS).forEach(i=>{S.sel[i]=KEYS[i];S.first[i]=true});
   S.dish={r24:[1,2,3].map(k=>[20,40,165][T(k)-1]),r72:[1,2,3].map(k=>[248,340,700][T(k)-1]),p1:true,p2:true};
   S.b={base:true,load:true,sc:{1:3.3,2:1.8,3:1}};S.c={combos:{'00':1,'01':1,'10':1,'11':1}};S.hook='Maybe a mistake while the cell copies its DNA could change the protein.';S.began=true;
-  S.a3='Slide '+KOF(3)+' shows an invasive cancer because its cells have large dark irregular nuclei, reach the muscle layer, and divide in every cluster. Slide '+KOF(2)+' is abnormal but has not invaded.';
-  S.a4='The polyp divides more than normal tissue and dies less, so it can grow and could turn into cancer later.';
+  S.a3='Slide '+KOF(3)+' shows an invasive cancer because its cells have large dark irregular nuclei, have broken through the basement membrane, and divide in every cluster. Slide '+KOF(2)+' is abnormal but has not invaded.';
+  S.a4='The overgrown duct divides more than normal tissue and its cells die less, so it can keep growing and could turn into cancer later.';
   save();location.reload()}}
 $('#resetBtn').onclick=()=>{if(confirm('Erase all of your work on this page?')){localStorage.removeItem(KEY);location.reload()}};
 
@@ -695,11 +784,11 @@ function renderB(){
   $$('.sctest').forEach(b=>{b.disabled=simBusy||!S.sel['b-sc'+b.dataset.n]});
   SCEN.forEach(s=>{const r=S.b.sc[s.n],c=$(`.scres[data-n="${s.n}"]`);c.textContent=r===undefined?'–':`${Math.round(r*START)} cells (${r.toFixed(1)}× the start)`});
   const kN=KOF(1),kP=KOF(2),m1=countMarks(kN,'mit'),a1=countMarks(kN,'apo'),m2=countMarks(kP,'mit'),a2=countMarks(kP,'apo');$$('.kP').forEach(e=>e.textContent='Slide '+kP);$$('.kN').forEach(e=>e.textContent='Slide '+kN);
-  $('#polypTxt').textContent=S.b.load&&S.b.polyp?`Your counts: the normal slide (Slide ${kN}) had ${m1} dividing and ${a1} dying; the polyp slide (Slide ${kP}) had ${m2} and ${a2}. So division = ${fx(S.b.polyp.dv)} normal, removal = ${fx(S.b.polyp.rm)} normal.`:'';
+  $('#polypTxt').textContent=S.b.load&&S.b.polyp?`Your counts: the normal slide (Slide ${kN}) had ${m1} dividing and ${a1} dying; the overgrowth slide (Slide ${kP}) had ${m2} and ${a2}. So division = ${fx(S.b.polyp.dv)} normal, removal = ${fx(S.b.polyp.rm)} normal.`:'';
   $('#loadPolyp').disabled=simBusy||!countMarks(1,'mit')&&!countMarks(2,'mit')&&!TEACHER&&false;}
 
 /* ---------- Part C: cycle chart + gates ---------- */
-(function(){const data=[['G1',89,52],['S',6,24],['G2',4.25,11.75]];const W=520,H=230,L=44,B=34,T=18,ph=H-T-B,bw=46;
+(function(){const data=[['G1',90,55],['S',5.5,23],['G2',2.5,10]];const W=520,H=230,L=44,B=34,T=18,ph=H-T-B,bw=46;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percent of cells in G1, S and G2 for normal tissue and the mass" style="width:100%;max-width:560px"><g font-family="system-ui,sans-serif" font-size="12" fill="var(--muted)">`;
   [0,25,50,75,100].forEach(v=>{const y=T+ph*(1-v/100);s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}</text>`});
   s+=`<text transform="translate(12 ${T+ph/2}) rotate(-90)" text-anchor="middle">% of cells</text>`;
@@ -725,7 +814,7 @@ function gateSVG(k,known){const g=GS.g,c=GS.c,open=gateOpen(k,g,c);
    </g></svg>`}
 function renderGates(){const host=$('#gates');if(!host)return;
   host.innerHTML=GCELLS.map(x=>{const o=gateOpen(x.k,GS.g,GS.c);return `<div class="gcell"><b>${x.t}</b>${gateSVG(x.k,x.known)}<div class="gstat ${o?'go':'no'}">${o?'Gate OPEN: cell divides':'Gate closed: cell waits in G1'}</div></div>`}).join('');
-  $('#swG').textContent='Growth signal: '+(GS.g?'ON':'OFF');$('#swC').textContent='Crowded (stop signal): '+(GS.c?'ON':'OFF');$('#swG').classList.toggle('primary',GS.g);$('#swC').classList.toggle('primary',GS.c);
+  $('#swG').textContent='Growth signal (like estrogen): '+(GS.g?'ON':'OFF');$('#swC').textContent='Crowded (stop signal): '+(GS.c?'ON':'OFF');$('#swG').classList.toggle('primary',GS.g);$('#swC').classList.toggle('primary',GS.c);
   $('#comboChip').textContent=`Settings tried: ${Object.keys(S.c.combos).length} of 4`}
 function gtog(which){GS[which]=!GS[which];S.c.combos[(GS.g?1:0)+''+(GS.c?1:0)]=1;save();refresh()}
 $('#swG').onclick=()=>gtog('g');$('#swC').onclick=()=>gtog('c');
@@ -753,10 +842,64 @@ window.__PA={S,SL,KEYS,IDS,TRUTH,done,refresh,setPart,dishes:()=>dishes,V2,count
 
 /* learning targets (Minnesota standards) shown only here, at the end: self-rating 0-5, saved with the rest of the work and printed */
 (function(){const host=$('#lt');if(!host)return;const ID='iv/hon/pathology-lab';
-  const go=()=>{if(!window.BVL_STD)return;BVL_STD.load(m=>{const T=BVL_STD.forPage(m,ID);if(!T.length)return;S.lt=S.lt||{};
+  const go=()=>{if(!window.BVL_STD)return;BVL_STD.load(m=>{const T=BVL_STD.forPage(m,ID);if(!T.length)return;S.lt=S.lt||{};window.__LTT=Object.fromEntries(T.map(x=>[x.id,x.text]));
     host.innerHTML='<h3 style="margin:0 0 4px">Learning targets</h3><p class="muted" style="margin:0 0 6px">How sure are you about each one? Move the slider from 0 (not yet) to 5 (I can do this!). Optional.</p><table class="t" style="width:100%"><tbody>'+T.map(x=>'<tr><td>'+x.text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</td><td style="min-width:150px"><input type="range" min="0" max="5" step="1" value="'+(S.lt[x.id]==null?0:S.lt[x.id])+'" data-lt="'+x.id+'" style="width:100%" aria-label="Rate yourself 0 to 5"><span class="muted" data-ltv="'+x.id+'" style="font-size:.8rem">'+(S.lt[x.id]==null?'not rated':S.lt[x.id]+' / 5')+'</span></td></tr>').join('')+'</tbody></table><p class="muted" style="font-size:.78rem;margin:6px 0 0">Minnesota State Standards: '+[...new Set(T.map(x=>x.std+' '+x.stdName))].join('; ')+'</p>';
     host.oninput=e=>{const r=e.target.closest('[data-lt]');if(!r)return;S.lt[r.dataset.lt]=+r.value;save();host.querySelector('[data-ltv="'+r.dataset.lt+'"]').textContent=r.value+' / 5'}})};
   if(window.BVL_STD)return go();const s=document.createElement('script');s.src='/assets/standards.js';s.onload=go;s.onerror=()=>{};document.head.appendChild(s)})();
+
+/* ---------- hand-in: summary PDF for Schoology (score on first tries, out of 4 points) ---------- */
+(function(){
+const CASE={title:'Transfer Task 1: The Pathology Lab',who:'Maren',dr:'Rao',file:'Pathology-Lab-Maren',tissue:['Normal breast tissue','Ductal hyperplasia (benign)','DCIS with invasion']};
+const EXCL=id=>/^p2-count/.test(id);   /* counting marks and the mitotic-index math are never scored; they are not in the first-try record */
+const PARTS=[['Part A, step 1: Compare the slides',/^p1-/],['Part A, step 2: Where the dividing cells are',/^p2-where/],['Part A, step 3: Cells in a dish',/^p3-/],['Part A, step 4: Interpret (cancer characteristics table)',/^p4-/],['Part B: Balance of a tissue',/^b-/],['Part C: The checkpoint',/^c-/]];
+function scoreData(){const ids=Object.keys(KEYS).filter(i=>!EXCL(i));const rows=PARTS.map(([lab,re])=>{const m=ids.filter(i=>re.test(i));return{lab,n:m.length,ok:m.filter(i=>S.first[i]===true).length,ans:m.filter(i=>i in S.first).length}}).filter(r=>r.n);
+  const n=rows.reduce((a,r)=>a+r.n,0),ok=rows.reduce((a,r)=>a+r.ok,0),pct=n?ok/n:0,pts=Math.round(pct*4*10)/10;return{rows,n,ok,pct,pts}}
+const host=document.createElement('div');host.id='handin';host.className='card';host.style.cssText='margin-top:12px';
+host.innerHTML='<h3 style="margin:0 0 6px">Turn it in</h3><p class="muted" style="margin:0 0 8px;font-size:.9rem">Type your name, then download your summary and upload it to Schoology.</p><div class="tabs"><label style="font-size:.9rem">Your name <input id="hiName" type="text" autocomplete="name" style="font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:220px"></label></div><div class="tabs"><button class="btn" id="hiPdf" style="background:#1a73e8;color:#fff;border:2px solid #1a73e8;font-weight:700">Download PDF to turn in to Schoology</button><span id="hiMsg" class="muted" style="font-size:.88rem"></span></div>';
+const sum=$('#summary');sum.appendChild(host);
+const nm=$('#hiName');try{nm.value=localStorage.getItem('pa-name')||''}catch(e){}
+function upd(){const ok=(nm.value.trim().length>1||TEACHER);$('#hiPdf').disabled=!ok;$('#hiPdf').style.opacity=ok?1:.5;$('#hiMsg').textContent=ok?'':'Type your name to turn on the button.'}
+nm.oninput=()=>{try{localStorage.setItem('pa-name',nm.value)}catch(e){}upd()};upd();
+$('#hiPdf').onclick=()=>{try{makePdf();$('#hiMsg').style.color='var(--ok)';$('#hiMsg').textContent='Saved. Check your Downloads or Files app, then upload it to Schoology.'}catch(e){$('#hiMsg').style.color='var(--bad)';$('#hiMsg').textContent='Sorry, the PDF could not be made ('+e.message+').'}};
+function makePdf(){const d=new PDFDoc(),now=new Date(),W_=504,BL=[58,86,168],GR=[90,90,110],K=[20,20,30];
+  const name=nm.value.trim()||'Teacher Preview',sc=scoreData();
+  const sid=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
+  const chk='V-'+(()=>{let h=2166136261;const t=[name,sc.ok,sc.n,sid,now.toISOString().slice(0,10)].join('|');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).toUpperCase().padStart(8,'0')})();
+  const fin=S.finished||TEACHER;
+  d.text(CASE.title+': Summary',{size:16,bold:true,color:BL,gap:0});
+  d.text(CASE.who+"'s case",{size:9,color:GR,gap:2});d.rule([190,198,225]);
+  d.text('Name: '+name,{size:10.5,bold:true,color:K,gap:0});
+  d.text('Date: '+now.toLocaleString()+'     Submission ID: '+sid+'     Verification code: '+chk,{size:8.5,color:GR,gap:5});
+  /* score box at the top */
+  const col=sc.pts>=3?{f:[226,244,236],s:[47,143,80]}:sc.pts>=2?{f:[255,243,214],s:[200,140,20]}:{f:[253,236,232],s:[192,57,43]};
+  d.room(84);const y0=d.y;d.box(54,y0,W_,76,col.f,col.s);d.box(54,y0,8,76,col.s,col.s);
+  d.y=y0+8;d.text('SCORE ON FIRST TRIES',{size:8.5,bold:true,color:GR,x:72,gap:0});
+  d.text(sc.pts.toFixed(1)+' out of 4 points',{size:24,bold:true,color:col.s,x:72,gap:0});
+  d.text(sc.ok+' of '+sc.n+' correct on the first try  =  '+Math.round(sc.pct*100)+'%',{size:11,bold:true,color:K,x:72,gap:0});
+  d.y=y0+86;
+  d.text(fin?'Status: finished the task.':'Status: NOT finished yet. Some parts were not completed.',{size:9,bold:true,color:fin?[30,110,60]:[170,60,60],gap:2});
+  d.text('Scoring: each multiple-choice or table answer earns credit only if it was correct the first time it was chosen. Counting cells on the slides and calculating the mitotic index are not part of the score.',{size:8,color:GR,gap:5});
+  /* score by part */
+  d.text('Score by part',{size:10.5,bold:true,color:BL,gap:3});
+  const cw=[330,86,88];const row=(c,b,f)=>{d.room(15);const yy=d.y;let x=54;c.forEach((t,i)=>{d.box(x,yy,cw[i],14,f||null,[190,198,225]);x+=cw[i]});x=54;c.forEach((t,i)=>{const sv=d.y;d.y=yy+3;d.text(t,{size:8.5,bold:b,color:K,x:x+4,w:cw[i]-8,gap:0});x+=cw[i];d.y=sv});d.y=yy+14};
+  row(['Part','Answered','First-try correct'],true,[238,242,255]);
+  sc.rows.forEach(r=>row([r.lab,r.ans+' of '+r.n,r.ok+' of '+r.n]));row(['Total',sc.rows.reduce((a,r)=>a+r.ans,0)+' of '+sc.n,sc.ok+' of '+sc.n],true,[238,242,255]);d.gap(8);
+  /* slides and counts (information only) */
+  d.room(90);d.text('What the student found on the slides (not scored)',{size:10.5,bold:true,color:BL,gap:3});
+  const cw2=[48,170,62,62,62,100];const row2=(c,b,f)=>{d.room(15);const yy=d.y;let x=54;c.forEach((t,i)=>{d.box(x,yy,cw2[i],14,f||null,[190,198,225]);x+=cw2[i]});x=54;c.forEach((t,i)=>{const sv=d.y;d.y=yy+3;d.text(String(t),{size:8,bold:b,color:K,x:x+3,w:cw2[i]-6,gap:0});x+=cw2[i];d.y=sv});d.y=yy+14};
+  row2(['Slide','Tissue type','Dividing','Dying','Actual (div/dy)','Mitotic index typed'],true,[238,242,255]);
+  [1,2,3].forEach(k=>{const t=T(k),a=S.a1[k];row2(['Slide '+k,CASE.tissue[t-1],countMarks(k,'mit'),countMarks(k,'apo'),TRUTH[t].mit+' / '+TRUTH[t].apo,(a===undefined||a==='')?'-':a+'%'])});d.gap(8);
+  /* written responses */
+  d.room(40);d.text('Written responses',{size:10.5,bold:true,color:BL,gap:3});
+  [['A3. Claim, evidence, reasoning',S.a3],['A4. Why treat tissue that has not invaded yet?',S.a4],['C5. Dr. '+CASE.dr+"'s question: what could make a protein stop working?",S.hook]].forEach(([q,a])=>{d.room(46);d.text(q,{size:8.5,bold:true,color:K,gap:1});d.text((a||'').trim()||'(not answered)',{size:8.5,color:(a||'').trim()?K:[170,60,60],gap:5})});
+  /* learning targets */
+  const lt=S.lt||{},ks=Object.keys(lt),tx=window.__LTT||{};
+  d.room(40);d.text('Self-rating on learning targets (0 to 5, 5 = I can do this!)',{size:10.5,bold:true,color:BL,gap:3});
+  if(ks.length)ks.forEach(k=>d.text(lt[k]+' / 5   '+(tx[k]||k),{size:8.5,color:K,gap:2}));else d.text('not rated',{size:8.5,color:GR,gap:2});
+  d.gap(4);d.text('Honor statement: I completed this work myself, in my own words.     Student: '+name,{size:8.5,bold:true,color:K,gap:0});
+  d.save(CASE.file+'-Summary-'+name.replace(/[^A-Za-z0-9]+/g,'-')+'.pdf',(i,n)=>name+'  ·  '+CASE.title+'  ·  page '+i+' of '+n);
+}
+})();
 })();
 
 </script>
