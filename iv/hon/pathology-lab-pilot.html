@@ -67,7 +67,7 @@ input.num{width:90px;font:inherit;padding:4px 6px;border:1px solid var(--line);b
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:.9rem;display:none;z-index:9}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;font-size:.82rem;color:var(--muted)}
 footer a,footer button{color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit}
-.calc{margin:6px 0 10px}.calcbox{width:210px;margin-top:6px}.cdisp{width:100%;font:700 1.3rem ui-monospace,Menlo,Consolas,monospace;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.ck{font:inherit;font-size:1.05rem;padding:8px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}.ck.op{background:var(--accent-s)}.ck.eq{background:var(--accent);color:#fff;grid-row:span 2}.ck.zero{grid-column:span 1}.brooks{display:flex;gap:12px;align-items:flex-start;border-left:5px solid var(--accent)}.av{flex:0 0 38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.a1box{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.a1box>summary{cursor:pointer}.calc{margin:6px 0 10px}.calcbox{width:210px;margin-top:6px}.cdisp{width:100%;font:700 1.3rem ui-monospace,Menlo,Consolas,monospace;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.ck{font:inherit;font-size:1.05rem;padding:8px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}.ck.op{background:var(--accent-s)}.ck.eq{background:var(--accent);color:#fff;grid-row:span 2}.ck.zero{grid-column:span 1}.brooks{display:flex;gap:12px;align-items:flex-start;border-left:5px solid var(--accent)}.av{flex:0 0 38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
 .simwrap{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}.dials label{display:block;font-weight:600;margin-bottom:8px;font-size:.92rem}.dials output{float:right;color:var(--accent)}.dials input[type=range]{width:100%}
 .chartbox canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .gates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}.gcell{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:var(--card)}.gstat{font-weight:700;font-size:.88rem;margin-top:2px}.gstat.go{color:var(--ok)}.gstat.no{color:var(--bad)}
@@ -266,7 +266,7 @@ const KEY='u3-TT1-partA-jamie-draft';
 const TEACHER=/[?&]teacher\b/.test(location.search)||(()=>{try{return sessionStorage.getItem('pa-teacher')==='1'}catch(e){return false}})();
 const $=(s,r)=> (r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({part:0,began:false,b:{sc:{}},c:{combos:{}},hook:'',sel:{},first:{},marks:{1:{},2:{},3:{}},checks:{1:0,2:0,3:0},passed:{},dish:{},a1:{},a3:'',a4:'',finished:false},S||{});
+S=Object.assign({a1open:undefined,part:0,began:false,b:{sc:{}},c:{combos:{}},hook:'',sel:{},first:{},marks:{1:{},2:{},3:{}},checks:{1:0,2:0,3:0},passed:{},dish:{},a1:{},a3:'',a4:'',finished:false},S||{});
 /* random assignment of tissue types to slide labels: PERM[k-1] = 1 normal, 2 polyp, 3 cancer */
 (function(){const m=location.search.match(/[?&]order=([123]{3})/);let p=S.perm;
   if(m&&new Set(m[1]).size===3)p=m[1].split('').map(Number);
@@ -502,12 +502,14 @@ main.innerHTML=`
  <div class="card"><h2>Your data</h2><p class="muted" style="margin:0 0 6px">Everything you found in steps 1–3, collected in one place to use as evidence. It fills in from your own work.</p><div id="datatable"></div></div>
  <div class="card"><h2>Part A, step 4: Make sense of it</h2>
   ${GUIDE(false)}
+  <details id="a1box" class="a1box" open><summary id="a1sum"><b>A1. Mitotic index</b></summary>
   <details class="calc" open><summary><b>🧮 Calculator</b></summary>
   <div class="calcbox"><input id="cdisp" class="cdisp" readonly value="0" aria-label="Calculator display">
   <div class="ckeys">${['C','⌫','÷','×','7','8','9','−','4','5','6','+','1','2','3','=','0','.'].map(k=>`<button type="button" class="ck${'÷×−+='.includes(k)?' op':''}${k==='='?' eq':''}${k==='0'?' zero':''}" data-ck="${k}">${k}</button>`).join('')}</div></div></details>
   
   <div class="q"><b>A1.</b> Calculate the <b>mitotic index</b> for each slide: (dividing cells ÷ 100 cells) × 100. Use the counts you found in Part 2.
    <div style="margin-top:6px">${[1,2,3].map(k=>`Slide ${k}: <input class="num" inputmode="decimal" data-a1="${k}" aria-label="Mitotic index slide ${k}"> % <span class="fb" data-a1fb="${k}"></span> &nbsp; `).join('')}</div></div>
+  </details>
   <div class="q"><b>A2.</b> Use everything you observed (the slides, your counts, and the dishes) to decide whether each slide shows each characteristic of cancer cells.
    <table class="t" style="margin-top:6px"><thead><tr><th>Characteristic</th><th>Slide 1</th><th>Slide 2</th><th>Slide 3</th></tr></thead><tbody>
    ${A2.map((r,i)=>`<tr><th>${r.label}</th>${[1,2,3].map(k=>`<td>${selHTML(`p4-a2-${i}-${k}`,[['Yes','Yes'],['Partly','Partly'],['No','No']],r.label+' Slide '+k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -610,6 +612,9 @@ function refresh(){
     const nb=$(`section[data-p="${p}"] [data-next]`);if(nb)nb.disabled=!ok&&!TEACHER});
   $('#finish6').disabled=!!need(6).length&&!TEACHER;
   $('#revealtxt').innerHTML=[1,2,3].map(t=>`<b>Slide ${KOF(t)}</b> is ${NAME[t]}`).join(', ')+'.';
+  {const sm=$('#a1sum'),ok=a1ok(),box=$('#a1box');
+    if(ok&&S.a1open===undefined){S.a1open=false;box.open=false;save()}
+    sm.innerHTML=ok?`<b>A1. Mitotic index</b> ✓ ${[1,2,3].map(k=>parseFloat(S.a1[k])+'%').join(', ')} <span class="muted">(tap to ${box.open?'hide':'reopen'})</span>`:'<b>A1. Mitotic index</b>'}
   $('#reveal').style.display=(done(4)||TEACHER)?'flex':'none';
   renderB();renderGates();
   [1,2,3].forEach(k=>{$(`[data-cnt="mit-${k}"]`).textContent=countMarks(k,'mit');$(`[data-cnt="apo-${k}"]`).textContent=countMarks(k,'apo')});
@@ -726,6 +731,8 @@ $('#swG').onclick=()=>gtog('g');$('#swC').onclick=()=>gtog('c');
 S.c.combos['00']=S.c.combos['00']||0;if(!S.c.combos['00'])delete S.c.combos['00'];
 $('#finish6').dataset.ready='1';
 
+$('#a1sum').addEventListener('click',()=>setTimeout(()=>{S.a1open=$('#a1box').open;save();refresh()},0));
+addEventListener('beforeprint',()=>$$('details').forEach(d=>d.open=true));
 /* viewers, guide, dishes, restore */
 const V1=makeViewer($('#v1'),'look');
 const V2=makeViewer($('#v2'),'count');
@@ -739,7 +746,8 @@ $$('[data-a1]').forEach(i=>i.value=S.a1[i.dataset.a1]||'');
 $$('[data-ta]').forEach(t=>{t.value=S[t.dataset.ta]||'';$(`[data-wc="${t.dataset.ta}"]`).textContent=wc(t.value)});
 if(S.finished)$('#finish6').onclick();
 if(!unlocked(S.part))S.part=0;
-S.c.combos['00']=1;drawSim();V2.marks();refresh();
+S.c.combos['00']=1;drawSim();if(S.a1open===false)$('#a1box').open=false;
+V2.marks();refresh();
 window.__PA={S,SL,KEYS,IDS,TRUTH,done,refresh,setPart,dishes:()=>dishes,V2,countMarks};
 })();
 
