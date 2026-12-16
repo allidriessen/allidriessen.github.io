@@ -7,10 +7,12 @@
 .simonly table.rd{font-size:12px}.simonly table.rd th,.simonly table.rd td{padding:2px 5px}.simonly table.rd img{width:18px;height:18px}
 .simonly #srd .info{font-size:12px;padding:5px 8px;margin:4px 0}.simonly #snote{font-size:11.5px;margin:0}
 @media(max-width:559px){.sobody{flex-direction:column;overflow-y:auto}.sol{flex:none}.sor{overflow:visible}}
-.simonly #shell{position:fixed;inset:44px 0 0 0}
-.trbar{position:fixed;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--card,#fff);border-bottom:2px solid var(--line,#d6dcee);z-index:30;font-family:'Open Sans',system-ui,sans-serif}
+:root{--bt:45px}
+.simonly #shell{position:fixed;inset:calc(var(--bt) + 44px) 0 0 0}
+#shell .bench{height:100%}
+.trbar{position:fixed;inset:var(--bt) 0 auto 0;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--card,#fff);border-bottom:2px solid var(--line,#d6dcee);z-index:30;font-family:'Open Sans',system-ui,sans-serif}
 .trbar a{color:var(--mut,#4a527a);font-weight:700;text-decoration:none;font-size:14px}.trbar b{font-size:15px}.trbar .pbtn{margin-left:auto}
-#zov{position:fixed;inset:44px 0 0 0;z-index:20;background:#eaf3ff;transition:opacity .6s}#zov.gone{opacity:0;pointer-events:none}
+#zov{position:fixed;inset:calc(var(--bt) + 44px) 0 0 0;z-index:20;background:#eaf3ff;transition:opacity .6s}#zov.gone{opacity:0;pointer-events:none}
 #zov canvas{position:absolute;inset:0;width:100%;height:100%}
 #zov .zc{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;font-family:'Open Sans',system-ui,sans-serif}
 #zov .zc p{margin:0 0 10px;font-size:clamp(15px,2.2vw,20px);font-weight:700;color:#1c2140;text-shadow:0 1px 0 #fff}
@@ -19,7 +21,7 @@
 .trbar .tmode{display:flex;margin-left:auto}.trbar .tmode button{font:700 13px 'Open Sans',system-ui,sans-serif;padding:6px 12px;border:2px solid var(--line,#d6dcee);background:var(--card,#fff);color:var(--ink,#1c2140);cursor:pointer}
 .trbar .tmode button:first-child{border-radius:10px 0 0 10px}.trbar .tmode button:last-child{border-radius:0 10px 10px 0;border-left:0}.trbar .tmode button.on{background:#3a56a8;border-color:#3a56a8;color:#fff}
 .trbar #zout{margin-left:0}
-#prac{position:fixed;inset:44px 0 0 0;z-index:40;overflow:auto;background:#f1f4fc;color:#1c2140;font:16px/1.4 'Open Sans',system-ui,sans-serif}
+#prac{position:fixed;inset:calc(var(--bt) + 44px) 0 0 0;z-index:40;overflow:auto;background:#f1f4fc;color:#1c2140;font:16px/1.4 'Open Sans',system-ui,sans-serif}
 @media (prefers-color-scheme:dark){#prac{background:#14172b;color:#eef0fb}}
 #prac .pw{max-width:960px;margin:0 auto;padding:12px}#prac h2{margin:2px 0 8px;font-size:20px}
 #prac button{font:700 14px 'Open Sans',system-ui,sans-serif;border-radius:10px;border:2px solid #d6dcee;background:#fff;color:#1c2140;padding:8px 12px;cursor:pointer}
@@ -39,3 +41,4 @@
 #prac #pqz .q{font-size:17px;font-weight:700;margin:4px 0 12px}#prac .opts{display:flex;flex-direction:column;gap:8px}#prac .opts button{text-align:left;font-weight:600}
 #prac .opts button.ok{background:#2f8f83;border-color:#2f8f83;color:#fff}#prac .opts button.bad{background:#f7c9c9;border-color:#c0392b;color:#5a0e0e}#prac .fb{margin-top:10px;font-size:15px}
 @media (max-width:640px){#prac #pmB,#prac #pDone{grid-template-columns:1fr}}
+.trbar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.trbar .tmode button,.trbar #zout{white-space:nowrap}
