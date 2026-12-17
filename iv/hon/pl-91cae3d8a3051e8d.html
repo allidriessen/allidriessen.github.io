@@ -267,7 +267,10 @@ const KEY='u3-TT1-partA-jamie-draft';
 const TEACHER=/[?&]teacher=80f3019c77b65e8f(&|$)/.test(location.search)||(()=>{try{return sessionStorage.getItem('pa-teacher')==='80f3019c77b65e8f'}catch(e){return false}})();
 const $=(s,r)=> (r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const __fresh=!S||!Object.keys(S).length;
 S=Object.assign({a1open:undefined,part:0,began:false,b:{sc:{}},c:{combos:{}},hook:'',sel:{},first:{},marks:{1:{},2:{},3:{}},checks:{1:0,2:0,3:0},passed:{},dish:{},a1:{},a3:'',a4:'',finished:false},S||{});
+if(S.started===undefined)S.started=__fresh?Date.now():0; /* 0 = began before start times were recorded */
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 /* random assignment of tissue types to slide labels: PERM[k-1] = 1 normal, 2 polyp, 3 cancer */
 (function(){const m=location.search.match(/[?&]order=([123]{3})/);let p=S.perm;
   if(m&&new Set(m[1]).size===3)p=m[1].split('').map(Number);
@@ -631,7 +634,7 @@ const hidePred=id=>/^b-sc\d$/.test(id)&&S.b.sc[id.slice(4)]===undefined;
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-id]');if(!s)return;const id=s.dataset.id,v=s.value;S.sel[id]=v;if(v&&!(id in S.first))S.first[id]=(v===KEYS[id]);if(hidePred(id)){s.classList.remove('ok','bad');if(s.nextElementSibling)s.nextElementSibling.textContent=''}else paintSel(s);save();refresh()});
 document.addEventListener('input',e=>{const a=e.target.closest('[data-a1]');if(a){S.a1[a.dataset.a1]=a.value;save();refresh();return}
   const t=e.target.closest('[data-ta]');if(t){S[t.dataset.ta]=t.value;$(`[data-wc="${t.dataset.ta}"]`).textContent=wc(t.value);save();refresh()}});
-$('#finish6').onclick=()=>{S.finished=true;save();const ids=Object.keys(S.first),good=ids.filter(i=>S.first[i]).length;
+$('#finish6').onclick=()=>{S.finished=true;if(!S.finishedAt)S.finishedAt=Date.now();save();const ids=Object.keys(S.first),good=ids.filter(i=>S.first[i]).length;
   $('#summary').style.display='block';$('#sumtext').textContent=`You got ${good} of ${ids.length} table choices right on your first try. Nice work, pathologist.`;$('#summary').scrollIntoView({behavior:'smooth'})};
 $('#printBtn').onclick=()=>window.print();
 $('#teacherBtn').onclick=()=>{try{sessionStorage.setItem('pa-teacher','80f3019c77b65e8f')}catch(e){}location.reload()};
@@ -781,7 +784,11 @@ function makePdf(){const d=new PDFDoc(),now=new Date(),W_=504,BL=[58,86,168],GR=
   d.text(CASE.title+': Summary',{size:16,bold:true,color:BL,gap:0});
   d.text(CASE.who+"'s case",{size:9,color:GR,gap:2});d.rule([190,198,225]);
   d.text('Name: '+name,{size:10.5,bold:true,color:K,gap:0});
-  d.text('Date: '+now.toLocaleString()+'     Submission ID: '+sid+'     Verification code: '+chk,{size:8.5,color:GR,gap:5});
+  d.text('Date: '+now.toLocaleString()+'     Submission ID: '+sid+'     Verification code: '+chk,{size:8.5,color:GR,gap:0});
+  const fmt=t=>t?new Date(t).toLocaleString([],{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'not recorded';
+  const mins=(S.started&&S.finishedAt)?Math.max(1,Math.round((S.finishedAt-S.started)/60000)):0;
+  const el=mins?(mins>=60?Math.floor(mins/60)+' hr '+(mins%60)+' min':mins+' min'):'not recorded';
+  d.text('Started: '+fmt(S.started)+'     Finished: '+fmt(S.finishedAt)+'     Time on task: '+el,{size:9,bold:true,color:K,gap:5});
   /* score box at the top */
   const col=sc.pts>=3?{f:[226,244,236],s:[47,143,80]}:sc.pts>=2?{f:[255,243,214],s:[200,140,20]}:{f:[253,236,232],s:[192,57,43]};
   d.room(84);const y0=d.y;d.box(54,y0,W_,76,col.f,col.s);d.box(54,y0,8,76,col.s,col.s);
