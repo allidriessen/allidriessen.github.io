@@ -262,7 +262,7 @@ if(typeof module!=='undefined')module.exports={buildSlide,slideSVG,sampleCellSVG
 
 /* Maren's breast tissue slides (H&E look), procedural SVG. Needs slides.js (cellSVG, mulberry32) loaded first.
    k: 1 normal acini, 2 hyperplasia (benign), 3 DCIS with invasion (malignant). Every slide holds exactly 100 whole epithelial cells. */
-const MTRUTH={1:{mit:2,apo:3},2:{mit:6,apo:2},3:{mit:12,apo:1}};
+const MTRUTH={1:{mit:2,apo:3,where:'bottom'},2:{mit:6,apo:2,where:'spread'},3:{mit:12,apo:1,where:'every'}};
 let _mu=0;
 function buildMSlide(k){
   const rng=mulberry32(4100+k*97),R=a=>a+rng()*(arguments.length>1?arguments[1]-a:0);
