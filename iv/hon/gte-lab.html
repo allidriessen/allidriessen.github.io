@@ -101,14 +101,14 @@ select,textarea,input[type=text]{font:15px/1.4 Inter,sans-serif;color:var(--ink)
 <rect x="2" y="181" width="146" height="12" fill="#d9c48f"></rect>
 <g opacity="{{c.aliveOp}}"><g transform="translate(62 170)">
 <path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path>
-<ellipse class="breathe" cx="0" cy="0" rx="22" ry="13" fill="#e9e4da"></ellipse>
-<ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#eee9df"></ellipse>
+<ellipse class="breathe" cx="0" cy="0" rx="22" ry="13" fill="#7d6f63" stroke="#4f443b" stroke-width="1.2"></ellipse>
+<ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#8a7c70" stroke="#4f443b" stroke-width="1.2"></ellipse>
 <circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle>
 </g></g>
 <g opacity="{{c.deadOp}}"><g transform="translate(70 180)">
 <path d="M-24 -2q-14 2 -26 -4" stroke="#c9a3a3" stroke-width="2" fill="none"></path>
-<ellipse cx="0" cy="-2" rx="23" ry="8" fill="#bdb8ae"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#c4bfb5"></ellipse>
-<path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#5a5048" stroke-width="1.4"></path>
+<ellipse cx="0" cy="-2" rx="23" ry="8" fill="#5e5a55"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#67635d"></ellipse>
+<path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#e8e2d6" stroke-width="1.4"></path>
 </g></g>
 <path d="M10 114V192M20 114V192M30 114V192M40 114V192M50 114V192M60 114V192M70 114V192M80 114V192M90 114V192M100 114V192M110 114V192M120 114V192M130 114V192M140 114V192" stroke="#7d7a72" stroke-width="1.2"></path>
 <rect x="0" y="192" width="150" height="13" fill="#5b4a3a"></rect>
@@ -426,16 +426,16 @@ select,textarea,input[type=text]{font:15px/1.4 Inter,sans-serif;color:var(--ink)
 <path d="M128 48Q182 100 120 168" stroke="{{ft.color}}" stroke-width="7" fill="none" stroke-linecap="round" marker-end="url(#ahi)"></path>
 <g transform="translate(168 176) rotate(-50)"><path d="M-46 0H-34" stroke="#888" stroke-width="1.5"></path><rect x="-34" y="-5" width="40" height="10" rx="2" fill="#eef4f6" stroke="#7d949b"></rect><rect x="-32" y="-3" width="22" height="6" fill="{{ft.color}}"></rect><rect x="6" y="-2" width="16" height="4" fill="#bbb"></rect><rect x="22" y="-7" width="3" height="14" fill="#888"></rect></g>
 <ellipse cx="88" cy="214" rx="46" ry="6" fill="#d9d3c7"></ellipse>
-<g transform="translate(86 196) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#e9e4da" stroke="#b9b2a4"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#eee9df" stroke="#b9b2a4"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g>
+<g transform="translate(86 196) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#7d6f63" stroke="#4f443b"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#8a7c70" stroke="#4f443b"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g>
 </svg></div>
 <div aria-hidden="true" style="text-align: center; font-size: 22px; line-height: 1; color: #8a857a">▼</div>
 <div style="font-size: 13px; color: var(--mute)">After 24 hours</div>
 <div style="display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap"><span>Mouse</span><select value="{{ft.a.v}}" onChange="{{ft.a.set}}" aria-label="{{ft.a.aria}}" style="border-color: {{ft.a.b}}; border-width: {{ft.a.bw}}; font-size: 14px; max-width: 100%"><option value="">Choose…</option><sc-for list="{{ft.a.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
 <div style="background: #f6f2e8; border-radius: 12px; padding: 4px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 74" style="display: block; width: 100%; max-width: 200px; margin: 0 auto" aria-hidden="true">
 <ellipse cx="100" cy="64" rx="50" ry="6" fill="#d9d3c7"></ellipse>
-<g opacity="{{ft.aliveOp}}"><g transform="translate(98 46) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#e9e4da" stroke="#b9b2a4"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#eee9df" stroke="#b9b2a4"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g></g>
-<g opacity="{{ft.deadOp}}"><g transform="translate(104 58) scale(1.5)"><path d="M-24 -2q-14 2 -26 -4" stroke="#c9a3a3" stroke-width="2" fill="none"></path><ellipse cx="0" cy="-2" rx="23" ry="8" fill="#bdb8ae" stroke="#9a9488"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#c4bfb5" stroke="#9a9488"></ellipse><path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#5a5048" stroke-width="1.4"></path></g></g>
-<g opacity="{{ft.qOp}}"><ellipse cx="100" cy="44" rx="40" ry="18" fill="none" stroke="#9a9488" stroke-width="2" stroke-dasharray="5 4"></ellipse><text x="100" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#7a7468">?</text></g>
+<g opacity="{{ft.aliveOp}}"><g transform="translate(98 46) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#7d6f63" stroke="#4f443b"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#8a7c70" stroke="#4f443b"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g></g>
+<g opacity="{{ft.deadOp}}"><g transform="translate(104 58) scale(1.5)"><path d="M-24 -2q-14 2 -26 -4" stroke="#c9a3a3" stroke-width="2" fill="none"></path><ellipse cx="0" cy="-2" rx="23" ry="8" fill="#5e5a55" stroke="#3e3a36"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#67635d" stroke="#3e3a36"></ellipse><path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#e8e2d6" stroke-width="1.4"></path></g></g>
+<g opacity="{{ft.qOp}}"><ellipse cx="100" cy="44" rx="40" ry="18" fill="none" stroke="#3e3a36" stroke-width="2" stroke-dasharray="5 4"></ellipse><text x="100" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#7a7468">?</text></g>
 </svg></div>
 <div aria-hidden="true" style="text-align: center; font-size: 22px; line-height: 1; color: #8a857a">▼</div>
 <div style="font-size: 13px; color: var(--mute)">Bacteria grown from its blood</div>
@@ -543,14 +543,14 @@ select,textarea,input[type=text]{font:15px/1.4 Inter,sans-serif;color:var(--ink)
 <path d="M128 48Q182 100 120 168" stroke="{{pt.color}}" stroke-width="7" fill="none" stroke-linecap="round" marker-end="url(#ahp)"></path>
 <g transform="translate(168 176) rotate(-50)"><path d="M-46 0H-34" stroke="#888" stroke-width="1.5"></path><rect x="-34" y="-5" width="40" height="10" rx="2" fill="#eef4f6" stroke="#7d949b"></rect><rect x="-32" y="-3" width="22" height="6" fill="{{pt.color}}"></rect><rect x="6" y="-2" width="16" height="4" fill="#bbb"></rect><rect x="22" y="-7" width="3" height="14" fill="#888"></rect></g>
 <ellipse cx="88" cy="214" rx="46" ry="6" fill="#d9d3c7"></ellipse>
-<g transform="translate(86 196) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#e9e4da" stroke="#b9b2a4"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#eee9df" stroke="#b9b2a4"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g>
+<g transform="translate(86 196) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#7d6f63" stroke="#4f443b"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#8a7c70" stroke="#4f443b"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g>
 </svg>
 <div>{{pt.aLine}}</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 74" style="display: block; width: 100%; max-width: 200px; margin: 0 auto" aria-hidden="true">
 <ellipse cx="100" cy="64" rx="50" ry="6" fill="#d9d3c7"></ellipse>
-<g opacity="{{pt.aliveOp}}"><g transform="translate(98 46) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#e9e4da" stroke="#b9b2a4"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#eee9df" stroke="#b9b2a4"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g></g>
-<g opacity="{{pt.deadOp}}"><g transform="translate(104 58) scale(1.5)"><path d="M-24 -2q-14 2 -26 -4" stroke="#c9a3a3" stroke-width="2" fill="none"></path><ellipse cx="0" cy="-2" rx="23" ry="8" fill="#bdb8ae" stroke="#9a9488"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#c4bfb5" stroke="#9a9488"></ellipse><path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#5a5048" stroke-width="1.4"></path></g></g>
-<g opacity="{{pt.qOp}}"><ellipse cx="100" cy="44" rx="40" ry="18" fill="none" stroke="#9a9488" stroke-width="2" stroke-dasharray="5 4"></ellipse><text x="100" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#7a7468">?</text></g>
+<g opacity="{{pt.aliveOp}}"><g transform="translate(98 46) scale(1.5)"><path d="M-22 4q-16 9 -30 -3" stroke="#e5a3a3" stroke-width="2.2" fill="none"></path><ellipse cx="0" cy="0" rx="22" ry="13" fill="#7d6f63" stroke="#4f443b"></ellipse><ellipse cx="21" cy="-3" rx="12" ry="8.5" fill="#8a7c70" stroke="#4f443b"></ellipse><circle cx="15" cy="-11" r="5.5" fill="#f0b8b8"></circle><circle cx="27" cy="-5" r="1.7" fill="#2a1f1f"></circle><circle cx="33" cy="-2" r="1.6" fill="#e08a8a"></circle></g></g>
+<g opacity="{{pt.deadOp}}"><g transform="translate(104 58) scale(1.5)"><path d="M-24 -2q-14 2 -26 -4" stroke="#c9a3a3" stroke-width="2" fill="none"></path><ellipse cx="0" cy="-2" rx="23" ry="8" fill="#5e5a55" stroke="#3e3a36"></ellipse><ellipse cx="22" cy="-3" rx="11" ry="6.5" fill="#67635d" stroke="#3e3a36"></ellipse><path d="M25 -6l4 3M29 -6l-4 3M-8 -10l-3 -6M4 -10l2 -6" stroke="#e8e2d6" stroke-width="1.4"></path></g></g>
+<g opacity="{{pt.qOp}}"><ellipse cx="100" cy="44" rx="40" ry="18" fill="none" stroke="#3e3a36" stroke-width="2" stroke-dasharray="5 4"></ellipse><text x="100" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#7a7468">?</text></g>
 </svg>
 <div>{{pt.bLine}}</div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 70" style="display: block; width: 100%; max-width: 180px; margin: 0 auto" aria-hidden="true">
