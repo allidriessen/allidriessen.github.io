@@ -78,7 +78,8 @@ window.BVL_UNITS_BIO=[
  {n:3,short:"Cellular Dynamics",title:"Cellular Dynamics: The Life and Death of a Cell",theme:"cells",release:"2026-10-26",activities:[
   {key:"bio-life",group:"lab",id:"iv/bio/life-exp",title:"A Day in the Life of a Cell",desc:"Observe a living cell eat, react, clean up and divide.",url:"/iv/bio/life-exp.html",release:"2026-11-30"},
   {key:"bio-ch",group:"lab",id:"iv/bio/ch-exp",title:"Cellular Homeostasis",desc:"How does a cell control what goes in and out?",url:"/iv/bio/ch-exp.html",release:"2026-11-30"},
-  {key:"bio-cc",group:"lab",id:"iv/bio/cc-exp",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/iv/bio/cc-exp.html",release:"2026-12-08"}   /* released Dec 8, 2026 (the Google Sheet row iv/bio/cc-exp can override this) */
+  {key:"bio-cc",group:"lab",id:"iv/bio/cc-exp",title:"The Cell Cycle",desc:"Follow one of Jamie's colon cells as it grows, divides and dies.",url:"/iv/bio/cc-exp.html",release:"2026-12-08"},   /* released Dec 8, 2026 (the Google Sheet row iv/bio/cc-exp can override this) */
+  {key:"bio-egg",group:"sim",id:"iv/bio/egg-sim",title:"Egg Osmosis Lab",desc:"Soak a shell-less egg in corn syrup and in distilled water, predict, weigh, and watch what happens to water over 48 hours.",url:"/iv/bio/egg-sim.html",release:"2099-01-01"}   /* in development: set the real date (or the Google Sheet row iv/bio/egg-sim) when ready */
  ]},
  {n:4,short:"Life's Molecular Code",title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
  ]},
