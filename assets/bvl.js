@@ -378,7 +378,7 @@ function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x
    Columns: id, title, description, type, level, topic, also, then pub_/hon_/bio_/con_ release, close, override, order. */
 function ingest3(rows){const h=rows[0].map(nh),col=n=>h.indexOf(n),o={};
  rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
-  ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order"),unit:g(k+"unit")}});
+  ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order"),unit:g(k+"unit"),type:g(k+"type").toLowerCase()}});
   o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),blk}});return o}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
  {const h0=rows[0].map(nh);if(h0.indexOf("id")>=0&&h0.indexOf("honrelease")>=0&&h0.indexOf("pubrelease")>=0)return ingest3(rows)}
@@ -398,7 +398,7 @@ B.loadSchedule=cb=>{if(B.schedLoaded){cb&&cb();return}if(cb)SQ.push(cb);if(SL)re
  go(0)})};
 /* which block applies: visitors who are not signed in use Public; signed-in students use Honors, or Biology for ids that start with bio/ */
 B.row=(id,fk)=>{if(!id)return null;id=String(id).toLowerCase();const e=B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()]);if(e&&e.v3){const sg=id.split("/"),lv=/^(hon|bio|con)$/.test(sg[1])?sg[1]:"hon",pr=B.user&&B.user()&&B.profile&&B.profile(),k0=!(B.user&&B.user())?"pub":((pr&&pr.course)||lv),k=fk||(k0==="open"?"pub":k0),b=e.blk[k]||{};
-  return{title:e.title,desc:e.desc,type:e.type,topic:e.topic,also:e.also,v3:1,aud:k,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord||b.unit),unit:b.unit||"",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
+  return{title:e.title,desc:e.desc,type:b.type||e.type,topic:e.topic,also:e.also,v3:1,aud:k,pub:k==="pub",listed:!!(b.rel||b.ov||b.ord||b.unit),unit:b.unit||"",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}}
  if(!e||!e.v2)return e||null;
  const k=!(B.user&&B.user())?"pub":id.indexOf("bio/")===0?"bio":"hon",b=e.blk[k]||e.blk.hon||{};
  return{title:e.title,desc:e.desc,type:e.type,v2:1,pub:k==="pub",ord:b.ord||"",rel:b.rel||"",close:b.close||"",ov:b.ov||""}};
@@ -504,7 +504,7 @@ B.browserKind=()=>{const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(
  if(ios&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua))return"app";
  return"browser"};
 /* Which section / icon an activity gets: the Publish tab's "type" column wins (Lab, Exploration, Simulation, Data); otherwise the activity's group in units.js; otherwise def. */
-B.kindOf=(a,def)=>{const id=String(a.id||"").toLowerCase(),e=B.sched&&(B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()])),s=String((e&&e.type)||"").toLowerCase();
+B.kindOf=(a,def)=>{const id=String(a.id||"").toLowerCase(),e=B.sched&&(B.sched[id]||(window.BVL_ALIAS&&B.sched[String(BVL_ALIAS[id]||"").toLowerCase()])),m=/\/rhs\/(hon|bio|con)\//.exec(location.pathname),ab=e&&e.v3&&e.blk&&e.blk[m?m[1]:/^(hon|bio|con)$/.test(B.course&&B.course()||"")?B.course():"pub"],s=String((ab&&ab.type)||(e&&e.type)||"").toLowerCase();
  if(/^rev/.test(s))return"review";if(/^(data|ref)/.test(s))return"data";if(/^sim/.test(s))return"sim";if(/^(lab|expl)/.test(s))return"lab";
  const g=a.group;if(g==="data"||g==="sim"||g==="lab"||g==="review")return g;return def||"lab"};
 B.markBackup=()=>{set("lastbackup",{t:Date.now()})};
