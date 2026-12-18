@@ -29,6 +29,13 @@ p{margin:6px 0 10px}a{color:var(--acc)}
 .box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 .btn{font:700 16px/1.2 inherit;font-family:inherit;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer}
 .btn.pri{background:var(--acc);color:var(--onacc)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.calc{max-width:260px;margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.calc summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.calc output{display:block;background:#10241a;color:#7dffb0;font:700 24px/1.6 ui-monospace,Menlo,monospace;text-align:right;padding:0 10px;border-radius:8px;min-height:42px;overflow:hidden}
+.calc .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.calc .kp button{min-height:44px;font:700 18px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg,#f3f6f8);color:var(--ink);cursor:pointer}
+.calc .kp button.op{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.calc .kp button:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
 .btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.egg:focus-visible,.tgt:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
 .note{font-size:14.5px;color:var(--mut);margin:6px 0 0}.note.go{color:var(--ok);font-weight:700}
 select,input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--ansbg);border:1.5px solid var(--ansline);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
@@ -94,10 +101,10 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px
     <circle class="S" cx="-52" cy="-44" r="7"/><circle class="S" cx="52" cy="-30" r="7"/><circle class="S" cx="-70" cy="20" r="7"/><circle class="S" cx="50" cy="40" r="7"/></g>
    </g>
    <g font-size="15" font-weight="700" fill="var(--ink)">
-    <line x1="240" y1="60" x2="203" y2="88" stroke="var(--ink)" stroke-width="2"/><text x="244" y="58">Membrane</text>
+    <line x1="240" y1="60" x2="230" y2="86" stroke="var(--ink)" stroke-width="2"/><circle cx="230" cy="86" r="4" fill="var(--ink)"/><text x="244" y="58">Membrane</text>
     <text x="244" y="76" font-weight="400" font-size="13" fill="var(--mut)">acts like a cell membrane</text>
     <line x1="160" y1="160" x2="238" y2="150" stroke="var(--ink)" stroke-width="2"/><text x="244" y="150">Yolk</text>
-    <line x1="228" y1="215" x2="238" y2="236" stroke="var(--ink)" stroke-width="2"/><text x="244" y="246">Egg white</text>
+    <line x1="206" y1="222" x2="238" y2="238" stroke="var(--ink)" stroke-width="2"/><circle cx="206" cy="222" r="4" fill="var(--ink)"/><text x="244" y="246">Egg white</text>
     <text x="244" y="264" font-weight="400" font-size="13" fill="var(--mut)">water with dissolved solutes</text>
    </g>
   </svg>
@@ -173,6 +180,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px
 <div class="tw"><table><thead><tr><th>Egg</th><th>Solution</th><th><span class="qt">Q5 · Data</span>Start mass (g)</th><th><span class="qt">Q6 · Data</span>End mass (g)</th><th><span class="qt">Q7 · Calculate</span>Change in mass (g)<br><span style="text-transform:none;letter-spacing:0">end − start</span></th><th>Change (%)</th></tr></thead>
 <tbody><tr><td><b>Egg 1</b></td><td id="sol1">—</td><td><span class="qn">Q5a</span><span data-q="q5a"></span></td><td><span class="qn">Q6a</span><span data-q="q6a"></span></td><td><span class="qn">Q7a</span><span data-q="q7a"></span></td><td id="pc1">—</td></tr>
 <tr><td><b>Egg 2</b></td><td id="sol2">—</td><td><span class="qn">Q5b</span><span data-q="q5b"></span></td><td><span class="qn">Q6b</span><span data-q="q6b"></span></td><td><span class="qn">Q7b</span><span data-q="q7b"></span></td><td id="pc2">—</td></tr></tbody></table></div>
+<details class="calc" id="calc"><summary>🧮 Calculator</summary><output id="cd" aria-live="polite">0</output><div class="kp" id="kp"></div></details>
 <div class="hint" id="h4"></div>
 <p class="note">Percent change = change ÷ start mass × 100. It fills in once your change in mass is right. Use a minus sign (−) if the mass went down.</p>
 </section>
@@ -219,7 +227,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px
 <script src="/assets/bvl.js"></script>
 <script src="/assets/vocab-data.js"></script>
 <script src="/assets/vocab.js"></script>
-<script>if(window.BVL)BVL.guard("iv/bio/egg-sim","2099-01-01")</script>
+<script>if(window.BVL)BVL.guard("iv/bio/egg-lab","2099-01-01")</script>
 <script src="/assets/pdf.js"></script>
 <script>
 (function(){
@@ -499,8 +507,27 @@ function boot(){const rec=load();if(rec&&rec.A){S=Object.assign(fresh(),rec);if(
  mountHand();tbar();
  document.addEventListener("input",()=>{if(S.sub)sentHint()});document.addEventListener("change",()=>{if(S.sub)sentHint()});
  const orig=refresh;window.__egg={S:()=>S,fillAll,submit,M,right,AN:()=>AN,T,startTimer};
- if(window.VOC)try{VOC.mount({act:"iv/bio/egg-sim",root:document.querySelector(".wrap"),host:$("#vh"),level:"bio"})}catch(e){}}
+ if(window.VOC)try{VOC.mount({act:"iv/bio/egg-lab",root:document.querySelector(".wrap"),host:$("#vh"),level:"bio"})}catch(e){}}
 try{boot()}catch(e){document.body.insertAdjacentHTML("afterbegin",'<p style="padding:20px;font:16px sans-serif">Sorry, this lab could not start ('+esc(e.message)+"). Please reload the page.</p>");throw e}
+})();
+(function(){var k=document.getElementById("kp"),d=document.getElementById("cd");if(!k)return;
+var cur="0",acc=null,op=null,fresh=true;
+var keys=["C","⌫","÷","×","7","8","9","−","4","5","6","+","1","2","3","=","0",".","±"];
+function fmt(n){return String(Math.round(n*1e8)/1e8)}
+function calc(a,o,b){return o=="+"?a+b:o=="−"?a-b:o=="×"?a*b:o=="÷"?(b?a/b:NaN):b}
+function show(){d.textContent=cur}
+function press(x){
+ if(/^[0-9]$/.test(x)){cur=(fresh||cur=="0")?x:cur+x;fresh=false}
+ else if(x=="."){if(fresh){cur="0.";fresh=false}else if(cur.indexOf(".")<0)cur+="."}
+ else if(x=="±"){if(cur!="0")cur=cur[0]=="-"?cur.slice(1):"-"+cur}
+ else if(x=="⌫"){if(!fresh){cur=cur.length>1?cur.slice(0,-1):"0";if(cur=="-")cur="0"}}
+ else if(x=="C"){cur="0";acc=null;op=null;fresh=true}
+ else{var v=parseFloat(cur);if(op!==null&&!fresh)v=calc(acc,op,v);else if(op!==null&&x!="=")v=acc;
+  if(isNaN(v)){cur="Error";acc=null;op=null;fresh=true;show();return}
+  cur=fmt(v);acc=v;op=(x=="=")?null:x;fresh=true}
+ show()}
+keys.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x;b.setAttribute("aria-label",{"÷":"divide","×":"times","−":"minus","+":"plus","=":"equals","⌫":"backspace","C":"clear","±":"plus or minus"}[x]||x);
+ if("÷×−+=".indexOf(x)>=0)b.className="op";b.onclick=function(){press(x)};k.appendChild(b)});
 })();
 </script>
 </body></html>
