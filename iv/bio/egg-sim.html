@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Egg Osmosis Lab · Exploratory Biology</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<style>
+:root{--bg:#eef4f7;--card:#fff;--ink:#17212b;--mut:#475766;--line:#cfdae3;--acc:#1b6aa5;--onacc:#fff;--soft:#e8f1f7;--warn:#a3202e;--ok:#23703a;--okbg:#e5f4ea;--badbg:#fdeaec;
+ --ansbg:#eef5fc;--ansline:#8aa9c6;--wat:#2f86d6;--sol:#e07b00;--syrup:#d98a1c;--dw:#9fd2f4;--glass:#7b8c99;--egg:#fbf3dc;--eggln:#cdb98a;--yolk:#f2b01e}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#1a232b;--ink:#e9eff4;--mut:#aebccb;--line:#34444f;--acc:#7fc0ee;--onacc:#0d1d2a;--soft:#22303b;--warn:#f39aa2;--ok:#8fd19e;--okbg:#1b3324;--badbg:#3a1f24;
+ --ansbg:#1d2833;--ansline:#5d7c99;--wat:#6db6ff;--sol:#ffb347;--syrup:#c9791a;--dw:#3e6f94;--glass:#8fa2b1;--egg:#efe3c0;--eggln:#b8a46f;--yolk:#f0b020}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 14px 70px}
+h1{font-size:30px;line-height:1.2;margin:10px 0 2px}h2{font-size:23px;line-height:1.25;margin:0 0 8px}h3{font-size:18px;margin:14px 0 6px}
+p{margin:6px 0 10px}a{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 10px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;padding:0;list-style:none}
+.steps li{font-size:14px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.steps li.now{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.steps li.done{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px;scroll-margin-top:12px}
+.card[hidden]{display:none}
+.sn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--onacc);font-weight:800;margin-right:8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.row>*{flex:1 1 280px;min-width:0}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.btn{font:700 16px/1.2 inherit;font-family:inherit;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--onacc)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.egg:focus-visible,.tgt:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
+.note{font-size:14.5px;color:var(--mut);margin:6px 0 0}.note.go{color:var(--ok);font-weight:700}
+select,input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--ansbg);border:1.5px solid var(--ansline);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical}
+input[type=text]{width:100px}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important}.bad{border:2.5px solid var(--warn)!important}
+.q{margin:12px 0}.qn{display:inline-block;font-weight:800;color:var(--onacc);background:var(--acc);border-radius:8px;padding:1px 8px;font-size:14px;margin-right:6px}
+.qt{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin-right:6px}
+.hint{font-size:14px;color:var(--warn);font-weight:600;margin:3px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.tw{overflow-x:auto}
+/* particles */
+.W{fill:var(--wat)}.S{fill:var(--sol);stroke:#8a4b00;stroke-width:1}
+.pic.onlyw .S{opacity:.12}.pic.onlys .W{opacity:.12}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer}.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.pbox{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px}.pbox h4{margin:2px 4px 4px;font-size:16px}
+.bar{height:16px;border-radius:8px;background:var(--soft);border:1px solid var(--line);overflow:hidden;display:flex;margin:3px 0}.bar i{display:block;height:100%}.bar .bw{background:var(--wat)}.bar .bs{background:var(--sol)}
+.lg{font-size:14px;color:var(--mut)}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+/* bench */
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.zone{border:2px dashed var(--line);border-radius:14px;padding:8px;background:var(--card);text-align:center;min-height:210px}
+.zone.tgt{cursor:pointer}.zone.hot{border-color:#e0a526;background:rgba(224,165,38,.10)}
+.zone h4{margin:0 0 4px;font-size:16px}
+.egg{display:inline-block;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:4px 8px;cursor:pointer;margin:2px;color:var(--ink);font:700 14px inherit;font-family:inherit}.egg.held{border-color:#e0a526;box-shadow:0 0 0 3px rgba(224,165,38,.45)}
+.egg svg{display:block;margin:0 auto}
+.disp{font:800 30px/1 ui-monospace,Menlo,Consolas,monospace;background:#12251c;color:#7dffb0;border-radius:8px;padding:8px 12px;display:inline-block;min-width:140px;margin:6px 0}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-weight:700;font-size:14px}
+.chip.on{background:#fff3cd;color:#5a4300;border-color:#e0a526}
+.tasks{list-style:none;padding:0;margin:8px 0}.tasks li{padding:5px 0 5px 30px;position:relative}.tasks li:before{content:"☐";position:absolute;left:4px;font-size:19px;color:var(--mut)}.tasks li.d:before{content:"☑";color:var(--ok)}.tasks li.d{color:var(--mut)}
+.clock{width:130px;height:130px}
+.msg{min-height:24px;font-weight:600;color:var(--acc);margin:6px 0}
+/* confirmation */
+.res{list-style:none;margin:6px 0;padding:0}.res li{padding:6px 10px;border-radius:10px;margin:4px 0;border:1px solid var(--line)}.res li.g{background:var(--okbg);border-color:var(--ok)}.res li.r{background:var(--badbg);border-color:var(--warn)}
+.anim{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ap{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.ap canvas{width:100%;height:230px;display:block;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.ctl input[type=range]{flex:1 1 200px;min-height:30px}
+.tally{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}.tally span{background:var(--soft);border-radius:8px;padding:2px 10px}
+.sent{line-height:2.4}.sent select{margin:0 3px}
+.vocab summary{cursor:pointer;font-weight:700}
+.tbar{background:#2f2519;color:#f3ead2;border-radius:10px;padding:8px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.tbar button,.tbar select{min-height:36px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.tbar,.btn{display:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Egg Osmosis Lab</h1>
+<p class="sub">Predict what happens to an egg without its shell when it soaks in two different liquids, then collect data and see what is really happening.</p>
+<div id="vh"></div>
+<div id="tbar"></div>
+<ol class="steps" id="steps" aria-label="Lab steps"></ol>
+
+<!-- 1 -->
+<section class="card" id="s1">
+<h2><span class="sn">1</span>Meet the egg</h2>
+<div class="row">
+ <div>
+  <svg viewBox="0 0 420 330" role="img" aria-label="An egg with its shell removed. Labels point to the membrane, the egg white and the yolk." style="width:100%;max-width:440px">
+   <g transform="translate(150,165)">
+    <path d="M0,-135 C62,-135 98,-52 98,8 C98,76 56,135 0,135 C-56,135 -98,76 -98,8 C-98,-52 -62,-135 0,-135 Z" fill="var(--egg)" fill-opacity=".92" stroke="var(--eggln)" stroke-width="7"/>
+    <path d="M0,-135 C62,-135 98,-52 98,8 C98,76 56,135 0,135 C-56,135 -98,76 -98,8 C-98,-52 -62,-135 0,-135 Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 7"/>
+    <circle cx="0" cy="14" r="44" fill="var(--yolk)" stroke="#c98a00" stroke-width="2"/>
+    <g class="pic"><circle class="W" cx="-62" cy="-20" r="4"/><circle class="W" cx="-40" cy="-60" r="4"/><circle class="W" cx="46" cy="-58" r="4"/><circle class="W" cx="66" cy="-10" r="4"/><circle class="W" cx="-66" cy="50" r="4"/><circle class="W" cx="60" cy="62" r="4"/><circle class="W" cx="0" cy="-86" r="4"/><circle class="W" cx="-20" cy="92" r="4"/><circle class="W" cx="26" cy="96" r="4"/>
+    <circle class="S" cx="-52" cy="-44" r="7"/><circle class="S" cx="52" cy="-30" r="7"/><circle class="S" cx="-70" cy="20" r="7"/><circle class="S" cx="50" cy="40" r="7"/></g>
+   </g>
+   <g font-size="15" font-weight="700" fill="var(--ink)">
+    <line x1="240" y1="60" x2="203" y2="88" stroke="var(--ink)" stroke-width="2"/><text x="244" y="58">Membrane</text>
+    <text x="244" y="76" font-weight="400" font-size="13" fill="var(--mut)">acts like a cell membrane</text>
+    <line x1="160" y1="160" x2="238" y2="150" stroke="var(--ink)" stroke-width="2"/><text x="244" y="150">Yolk</text>
+    <line x1="228" y1="215" x2="238" y2="236" stroke="var(--ink)" stroke-width="2"/><text x="244" y="246">Egg white</text>
+    <text x="244" y="264" font-weight="400" font-size="13" fill="var(--mut)">water with dissolved solutes</text>
+   </g>
+  </svg>
+  <p class="lg"><span class="dot" style="background:var(--wat)"></span>water &nbsp; <span class="dot" style="background:var(--sol)"></span>solutes (dissolved particles)</p>
+ </div>
+ <div>
+  <p>This is a normal-sized egg. Its hard shell was dissolved away in vinegar, so the only thing between the inside of the egg and the outside world is a thin <b>membrane</b>. It works a lot like the cell membrane around your own cells.</p>
+  <div class="box"><b>Osmosis</b> is the movement of <b>water</b> across a membrane.
+   <ul style="margin:6px 0 0 18px;padding:0">
+    <li>The membrane lets <b>water</b> pass through, but it blocks big <b>solutes</b> (like sugar and proteins).</li>
+    <li>Water moves from where there is <b>more water</b> (fewer solutes) to where there is <b>less water</b> (more solutes).</li>
+    <li>Nobody pushes it. Water particles are always moving, and more of them end up on the side with more solutes.</li>
+   </ul></div>
+  <details class="box vocab"><summary>Extra words you may hear (not on any quiz)</summary>
+   <p style="margin:6px 0 0">Scientists compare a solution with the inside of a cell:</p>
+   <ul style="margin:4px 0 0 18px;padding:0">
+    <li><b>Hypotonic</b> solution: <i>less</i> solute than the cell, so water moves <i>into</i> the cell.</li>
+    <li><b>Hypertonic</b> solution: <i>more</i> solute than the cell, so water moves <i>out of</i> the cell.</li>
+    <li><b>Isotonic</b> solution: the <i>same</i> amount of solute, so water moves in and out equally.</li>
+   </ul></details>
+ </div>
+</div>
+<p style="margin-top:12px"><b>Your lab:</b> you will soak one egg in <b>corn syrup</b> and another in <b>distilled water</b> for 48 hours and see how the mass of each egg changes.</p>
+<button class="btn pri" id="n1">I'm ready: see the two solutions →</button>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2" hidden>
+<h2><span class="sn">2</span>Compare the solutions with the inside of the egg</h2>
+<p><b>Corn syrup</b> is mostly sugar dissolved in a little water. <b>Distilled water</b> is pure water with nothing dissolved in it. Look at the particles in the same-sized box for each. Use the buttons to see only the water or only the solutes.</p>
+<div class="seg" id="seg"><button data-m="both" class="on">Water and solutes</button><button data-m="w">Water only</button><button data-m="s">Solutes only</button></div>
+<div class="row" id="cmp"></div>
+<p class="lg"><span class="dot" style="background:var(--wat)"></span>water &nbsp; <span class="dot" style="background:var(--sol)"></span>solutes. The bars show roughly how much of each liquid is water and how much is solute (simplified numbers).</p>
+<h3>Check what you see</h3>
+<div class="tw"><table><thead><tr><th></th><th><span class="qt">Q1 · Compare</span><br>Solutes, compared with the inside of the egg</th><th>Water, compared with the inside of the egg</th></tr></thead>
+<tbody><tr><td><b>Corn syrup</b></td><td><span class="qn">Q1a</span><span data-q="q1a"></span></td><td><span class="qn">Q1b</span><span data-q="q1b"></span></td></tr>
+<tr><td><b>Distilled water</b></td><td><span class="qn">Q1c</span><span data-q="q1c"></span></td><td><span class="qn">Q1d</span><span data-q="q1d"></span></td></tr></tbody></table></div>
+<div class="hint" id="h1"></div>
+<p class="note" id="nt2"></p>
+<button class="btn pri" id="n2" disabled>Make my predictions →</button>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3" hidden>
+<h2><span class="sn">3</span>Make your predictions</h2>
+<p>You will weigh two eggs, then soak one in each liquid for 48 hours. <b>Before you start, predict</b> what will happen to each egg. There is no penalty for a wrong prediction. Scientists learn from them.</p>
+<div class="tw"><table><thead><tr><th></th><th><span class="qt">Q2 · Predict</span><br>Water will move…</th><th><span class="qt">Q3 · Predict</span><br>The egg's mass will…</th></tr></thead>
+<tbody><tr><td><b>Egg in corn syrup</b></td><td><span class="qn">Q2a</span><span data-q="q2a"></span></td><td><span class="qn">Q3a</span><span data-q="q3a"></span></td></tr>
+<tr><td><b>Egg in distilled water</b></td><td><span class="qn">Q2b</span><span data-q="q2b"></span></td><td><span class="qn">Q3b</span><span data-q="q3b"></span></td></tr></tbody></table></div>
+<div class="q"><span class="qn">Q4</span><span class="qt">Explain</span> Explain your prediction for <b>one</b> of the eggs. Use the words <b>water</b>, <b>solute</b> and <b>concentration</b>.<br><span data-q="q4"></span></div>
+<p class="note" id="nt3"></p>
+<button class="btn pri" id="n3" disabled>Go to the lab bench →</button>
+</section>
+
+<!-- 4 -->
+<section class="card" id="s4" hidden>
+<h2><span class="sn">4</span>Run the lab</h2>
+<ul class="tasks" id="tasks"></ul>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<p><span class="chip" id="hand">In hand: nothing</span> <button class="btn" id="drop" hidden style="min-height:36px;padding:0 12px">Put it back</button></p>
+<div class="bench" id="bench">
+ <div class="zone tgt" id="z-tray" tabindex="0" role="button" aria-label="Egg tray"><h4>Egg tray</h4><div id="tray"></div></div>
+ <div class="zone tgt" id="z-scale" tabindex="0" role="button" aria-label="Digital scale"><h4>Digital scale</h4><div class="disp" id="disp">0.0 g</div><div id="onscale" style="min-height:70px"></div><div class="lg">Tap an egg, then tap the scale.</div></div>
+ <div class="zone tgt" id="z-syrup" tabindex="0" role="button" aria-label="Beaker of corn syrup"><h4>Corn syrup</h4><div id="bk-syrup"></div></div>
+ <div class="zone tgt" id="z-water" tabindex="0" role="button" aria-label="Beaker of distilled water"><h4>Distilled water</h4><div id="bk-water"></div></div>
+</div>
+<div class="row" style="margin-top:12px;align-items:center">
+ <div style="text-align:center"><svg class="clock" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="58" fill="var(--card)" stroke="var(--glass)" stroke-width="5"/><g stroke="var(--mut)" stroke-width="3" id="tick"></g><line id="hand1" x1="65" y1="65" x2="65" y2="24" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/><circle cx="65" cy="65" r="5" fill="var(--ink)"/></svg>
+  <div style="font-weight:800;font-size:20px" id="hrs">0 hours</div></div>
+ <div><button class="btn pri" id="go48" disabled>⏱ Start the 48-hour timer</button><p class="note" id="nt4"></p></div>
+</div>
+<h3>Data table</h3>
+<div class="tw"><table><thead><tr><th>Egg</th><th>Solution</th><th><span class="qt">Q5 · Data</span>Start mass (g)</th><th><span class="qt">Q6 · Data</span>End mass (g)</th><th><span class="qt">Q7 · Calculate</span>Change in mass (g)<br><span style="text-transform:none;letter-spacing:0">end − start</span></th><th>Change (%)</th></tr></thead>
+<tbody><tr><td><b>Egg 1</b></td><td id="sol1">—</td><td><span class="qn">Q5a</span><span data-q="q5a"></span></td><td><span class="qn">Q6a</span><span data-q="q6a"></span></td><td><span class="qn">Q7a</span><span data-q="q7a"></span></td><td id="pc1">—</td></tr>
+<tr><td><b>Egg 2</b></td><td id="sol2">—</td><td><span class="qn">Q5b</span><span data-q="q5b"></span></td><td><span class="qn">Q6b</span><span data-q="q6b"></span></td><td><span class="qn">Q7b</span><span data-q="q7b"></span></td><td id="pc2">—</td></tr></tbody></table></div>
+<div class="hint" id="h4"></div>
+<p class="note">Percent change = change ÷ start mass × 100. It fills in once your change in mass is right. Use a minus sign (−) if the mass went down.</p>
+</section>
+
+<!-- 5 -->
+<section class="card" id="s5" hidden>
+<h2><span class="sn">5</span>Analyze your data</h2>
+<div class="q"><span class="qn">Q8</span><span class="qt">Analyze</span> Which egg <b>gained</b> mass? <span data-q="q8"></span></div>
+<div class="q"><span class="qn">Q9</span><span class="qt">Analyze</span> Which way did <b>water</b> move (net movement)?
+ <div style="margin:6px 0">Egg in corn syrup: <span class="qn">Q9a</span><span data-q="q9a"></span></div>
+ <div style="margin:6px 0">Egg in distilled water: <span class="qn">Q9b</span><span data-q="q9b"></span></div></div>
+<div class="q"><span class="qn">Q10</span><span class="qt">Evaluate</span> Compare your data with your predictions.
+ <div style="margin:6px 0"><span id="p3a"></span> <span class="qn">Q10a</span><span data-q="q10a"></span></div>
+ <div style="margin:6px 0"><span id="p3b"></span> <span class="qn">Q10b</span><span data-q="q10b"></span></div></div>
+<div class="q"><span class="qn">Q11</span><span class="qt">Explain</span> Use your data to explain why the two eggs changed in <b>different ways</b>. Use the words <b>water</b>, <b>solute</b> and <b>concentration</b>.<br><span data-q="q11"></span></div>
+<p class="note" id="nt5"></p>
+<button class="btn pri" id="sub" disabled>Submit and check my answers</button>
+</section>
+
+<!-- 6 -->
+<section class="card" id="s6" hidden>
+<h2><span class="sn">6</span>Your results and what was really happening</h2>
+<div id="resbox"></div>
+<h3>The 48 hours, up close</h3>
+<p>Press play to watch the same 48 hours for both eggs. The big picture shows the egg's mass. The close-up shows the membrane. The egg sizes are exaggerated so you can see them. <span class="lg">(Your masses come from your own data.)</span></p>
+<div class="ctl"><button class="btn pri" id="play" style="min-width:110px">▶ Play</button><button class="btn" id="rep">↻ Replay</button><label for="scrub" class="lg" style="font-weight:700">Time:</label><input type="range" id="scrub" min="0" max="48" step="0.1" value="0" aria-label="Hours since the eggs went in"><b id="scl" style="min-width:90px">Hour 0</b></div>
+<div class="anim" id="anim"></div>
+<div class="box"><b>Extra words (not tested):</b> the distilled water is <b>hypotonic</b> to the egg (less solute than the egg, so water moves in). The corn syrup is <b>hypertonic</b> to the egg (more solute than the egg, so water moves out). If a solution had the same amount of solute as the egg, it would be <b>isotonic</b> and the egg would stay about the same.</div>
+<h3>Compare and contrast the two eggs</h3>
+<p><span class="qn">Q12</span><span class="qt">Compare and contrast</span> Finish each sentence.</p>
+<div class="sent" id="sent"></div>
+<div class="hint" id="h6"></div>
+</section>
+
+<section class="card" id="s7" hidden>
+<h2>How did it go?</h2>
+<div id="scx"></div>
+<h2 style="margin-top:14px">Hand in your work</h2>
+<div id="hand7"></div>
+<details style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px"><summary style="cursor:pointer;font-weight:700">Save my progress</summary><div id="svp"></div></details>
+</section>
+</div>
+
+<script src="/assets/bvl.js"></script>
+<script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>if(window.BVL)BVL.guard("iv/bio/egg-sim","2099-01-01")</script>
+<script src="/assets/pdf.js"></script>
+<script>
+(function(){
+"use strict";
+const BV=window.BVL&&BVL.user?BVL:null,ME=BV&&BV.user()?BV.profile():null;
+const KEY="egg",TITLE="Egg Osmosis Lab",SUB="Biology · Unit 3: Cellular Dynamics";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TEACH=()=>!!(BV&&BV.preview)||location.hash==="#dev";
+const REDUCE=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const r1=x=>Math.round(x*10)/10;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- questions ---------- */
+const MORE=["more","less","about the same"];
+const MV=["Into the egg","Out of the egg","Not at all (no net movement)"];
+const MS=["Increase","Decrease","Stay about the same"];
+const Q={
+ q1a:{t:"sel",o:MORE,a:"more",tag:"Compare",g:1,h:"Corn syrup is mostly sugar, so it has more solute than the inside of the egg."},
+ q1b:{t:"sel",o:MORE,a:"less",tag:"Compare",g:1,h:"Corn syrup has more solute, so less of it is water."},
+ q1c:{t:"sel",o:MORE,a:"less",tag:"Compare",g:1,h:"Distilled water has no solutes at all."},
+ q1d:{t:"sel",o:MORE,a:"more",tag:"Compare",g:1,h:"Distilled water is all water, so it has more water than the egg."},
+ q2a:{t:"sel",o:MV,tag:"Predict",pred:1},q2b:{t:"sel",o:MV,tag:"Predict",pred:1},
+ q3a:{t:"sel",o:MS,tag:"Predict",pred:1},q3b:{t:"sel",o:MS,tag:"Predict",pred:1},
+ q4:{t:"txt",min:20,tag:"Explain",p:"Q4. Explain your prediction (use water, solute and concentration)"},
+ q5a:{t:"num",tag:"Data",g:1},q5b:{t:"num",tag:"Data",g:1},q6a:{t:"num",tag:"Data",g:1},q6b:{t:"num",tag:"Data",g:1},q7a:{t:"num",tag:"Calculate",g:1},q7b:{t:"num",tag:"Calculate",g:1},
+ q8:{t:"sel",o:["The egg in corn syrup","The egg in distilled water","Both eggs","Neither egg"],a:"The egg in distilled water",g:1,late:1},
+ q9a:{t:"sel",o:["Into the egg","Out of the egg"],a:"Out of the egg",g:1,late:1},q9b:{t:"sel",o:["Into the egg","Out of the egg"],a:"Into the egg",g:1,late:1},
+ q10a:{t:"sel",o:["My prediction matched","My prediction did not match"],g:1,late:1},q10b:{t:"sel",o:["My prediction matched","My prediction did not match"],g:1,late:1},
+ q11:{t:"txt",min:25,tag:"Explain",p:"Q11. Why the two eggs changed in different ways"},
+ q12a:{t:"sel",o:["more","less"],a:"less",g:1},q12b:{t:"sel",o:["into","out of"],a:"into",g:1},q12c:{t:"sel",o:["increased","decreased"],a:"increased",g:1},
+ q12d:{t:"sel",o:["more","less"],a:"more",g:1},q12e:{t:"sel",o:["into","out of"],a:"out of",g:1},q12f:{t:"sel",o:["increased","decreased"],a:"decreased",g:1},
+ q12g:{t:"sel",o:["osmosis","evaporation","digestion"],a:"osmosis",g:1},q12h:{t:"sel",o:["membrane","shell","yolk"],a:"membrane",g:1},
+ q12i:{t:"sel",o:["more","less"],a:"less",g:1},q12j:{t:"sel",o:["more","less"],a:"more",g:1},
+ q12k:{t:"sel",o:["corn syrup","distilled water"],a:"distilled water",g:1},q12l:{t:"sel",o:["corn syrup","distilled water"],a:"corn syrup",g:1}
+};
+const IDS=Object.keys(Q);
+const PROMPT={q1a:"Q1a. Corn syrup: solutes compared with inside the egg",q1b:"Q1b. Corn syrup: water compared with inside the egg",q1c:"Q1c. Distilled water: solutes compared with inside the egg",q1d:"Q1d. Distilled water: water compared with inside the egg",
+ q2a:"Q2a. Predict: water movement, egg in corn syrup",q2b:"Q2b. Predict: water movement, egg in distilled water",q3a:"Q3a. Predict: mass, egg in corn syrup",q3b:"Q3b. Predict: mass, egg in distilled water",
+ q5a:"Q5a. Start mass, Egg 1",q5b:"Q5b. Start mass, Egg 2",q6a:"Q6a. End mass, Egg 1",q6b:"Q6b. End mass, Egg 2",q7a:"Q7a. Change in mass, Egg 1",q7b:"Q7b. Change in mass, Egg 2",
+ q8:"Q8. Which egg gained mass",q9a:"Q9a. Water movement, egg in corn syrup",q9b:"Q9b. Water movement, egg in distilled water",q10a:"Q10a. Prediction for the corn syrup egg",q10b:"Q10b. Prediction for the distilled water egg"};
+const SENT=[
+ ["The distilled water had ","q12a"," solute than the inside of the egg, so water moved ","q12b"," the egg and the egg's mass ","q12c","."],
+ ["The corn syrup had ","q12d"," solute than the inside of the egg, so water moved ","q12e"," the egg and the egg's mass ","q12f","."],
+ ["<b>Alike:</b> in both eggs, water moved by ","q12g"," through the ","q12h",", and the solutes stayed where they were."],
+ ["<b>Alike:</b> water always moves from a place with ","q12i"," solute to a place with ","q12j"," solute."],
+ ["<b>Different:</b> the egg in ","q12k"," gained mass, while the egg in ","q12l"," lost mass."]];
+
+/* ---------- state ---------- */
+let S=fresh();
+function fresh(){return{seed:Math.floor(Math.random()*2e9)+1,step:0,A:{},first:{},loc:{1:"tray",2:"tray"},wB:{1:0,2:0},wA:{1:0,2:0},timer:0,sol:null,sub:0,seg:"both"}}
+let held=null;
+function M(){const r=rng(S.seed),a=60+r()*8,b=60+r()*8,ps=.17+r()*.08,pw=.08+r()*.06;const st={1:r1(a),2:r1(b)};
+ const en={};[1,2].forEach(k=>{const sol=S.sol?S.sol[k]:(S.loc[k]==="syrup"||S.loc[k]==="water"?S.loc[k]:null);en[k]=sol?r1(st[k]*(1+(sol==="syrup"?-ps:pw))):null});return{st,en}}
+const num=v=>{v=String(v==null?"":v).trim().replace(/[−–]/g,"-").replace(/\s/g,"").replace(/g$/i,"");return/^[+-]?\d+(\.\d+)?$/.test(v)?parseFloat(v):NaN};
+function ans(id){return S.A[id]}
+function answered(id){const q=Q[id],v=S.A[id];if(q.t==="txt")return String(v||"").trim().length>=q.min;if(q.t==="num")return!isNaN(num(v));return v!=null&&v!==""}
+function right(id){/* true, false, or null (no answer) */
+ const q=Q[id],v=S.A[id];if(!answered(id)&&q.t!=="txt")return null;
+ if(q.t==="txt")return answered(id)?true:null;
+ if(q.t==="sel"){if(id==="q10a")return v===(S.A.q3a==="Decrease"?"My prediction matched":"My prediction did not match");
+  if(id==="q10b")return v===(S.A.q3b==="Increase"?"My prediction matched":"My prediction did not match");
+  if(q.a==null)return true;return v===q.a}
+ if(q.t==="num"){const m=M(),x=num(v);const k=/a$/.test(id)?1:2;
+  if(/^q5/.test(id))return Math.abs(x-m.st[k])<.051;
+  if(/^q6/.test(id))return m.en[k]!=null&&S.timer===2&&Math.abs(x-m.en[k])<.051;
+  if(/^q7/.test(id))return m.en[k]!=null&&S.timer===2&&Math.abs(x-r1(m.en[k]-m.st[k]))<.151}
+ return null}
+function allRight(ids){return ids.every(i=>right(i)===true)}
+function allAns(ids){return ids.every(i=>answered(i))}
+
+/* ---------- saving ---------- */
+function load(){try{if(ME){const r=BV.load(KEY);return r&&r.s||null}return JSON.parse(localStorage.getItem("egg-guest")||"null")}catch(e){return null}}
+function save(){const n=IDS.filter(answered).length,rec=Object.assign({},S);try{if(ME)BV.save(KEY,{title:TITLE,summary:n+" of "+IDS.length+" questions answered",s:rec});else localStorage.setItem("egg-guest",JSON.stringify(rec))}catch(e){}}
+let st=0;const saveSoon=()=>{clearTimeout(st);st=setTimeout(save,400)};
+addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
+
+/* ---------- static pictures ---------- */
+const EGGP="M0,-1 C.46,-1 .73,-.38 .73,.06 C.73,.56 .41,1 0,1 C-.41,1 -.73,.56 -.73,.06 C-.73,-.38 -.46,-1 0,-1 Z";
+function eggSVG(w,h,extra){return`<svg viewBox="-60 -80 120 160" width="${w}" height="${h}" aria-hidden="true"><g transform="scale(60,78)"><path d="${EGGP}" fill="var(--egg)" stroke="var(--eggln)" stroke-width=".07"/></g><circle cx="0" cy="8" r="22" fill="var(--yolk)"/>${extra||""}</svg>`}
+function dots(nW,nS,seed,w,h){const r=rng(seed),pts=[],out=[];const put=(rad,cls)=>{for(let t=0;t<60;t++){const x=rad+3+r()*(w-2*rad-6),y=rad+3+r()*(h-2*rad-6);if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+rad+1.5)){pts.push([x,y,rad]);out.push(`<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}"/>`);return}}};
+ for(let i=0;i<nS;i++)put(6.5,"S");for(let i=0;i<nW;i++)put(3.2,"W");return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;border-radius:8px;background:var(--soft)" aria-hidden="true">${out.join("")}</svg>`}
+const COMPARE=[["Inside the egg",60,16,75,25,11],["Corn syrup",26,44,25,75,22],["Distilled water",100,0,100,0,33]];
+function buildCompare(){$("#cmp").innerHTML=COMPARE.map(c=>`<div class="pbox"><h4>${c[0]}</h4><div class="pic ${S.seg==="w"?"onlyw":S.seg==="s"?"onlys":""}">${dots(c[1],c[2],c[5],220,150)}</div>
+ <div class="lg" style="margin-top:4px">Water: <b>${c[3]}%</b> · Solutes: <b>${c[4]}%</b></div><div class="bar" aria-hidden="true"><i class="bw" style="width:${c[3]}%"></i><i class="bs" style="width:${c[4]}%"></i></div></div>`).join("")}
+
+/* ---------- inputs ---------- */
+function mkInputs(){$$("[data-q]").forEach(el=>{const id=el.dataset.q,q=Q[id];let h="";
+ if(q.t==="sel")h=`<select id="i-${id}" aria-label="${esc(PROMPT[id]||id)}"><option value="">Choose…</option>${q.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+ else if(q.t==="num")h=`<input type="text" inputmode="decimal" autocomplete="off" id="i-${id}" aria-label="${esc(PROMPT[id]||id)}">`;
+ else h=`<textarea id="i-${id}" aria-label="${esc(q.p)}" placeholder="Write your answer here…"></textarea>`;
+ el.innerHTML=h;const inp=el.firstChild;
+ const on=()=>{S.A[id]=inp.value;if(Q[id].g&&S.first[id]===undefined&&(q.t==="sel"?inp.value!=="":!isNaN(num(inp.value)))&&(q.t!=="num"))S.first[id]=right(id)===true?1:0;refresh();saveSoon()};
+ if(q.t==="sel")inp.onchange=on;else if(q.t==="num"){inp.oninput=()=>{S.A[id]=inp.value;refresh();saveSoon()};inp.onchange=()=>{if(S.first[id]===undefined&&!isNaN(num(inp.value)))S.first[id]=right(id)===true?1:0;S.A[id]=inp.value;refresh();saveSoon()}}else inp.oninput=on})}
+function setVals(){IDS.forEach(id=>{const inp=$("#i-"+id);if(inp&&inp!==document.activeElement&&inp.value!==(S.A[id]||""))inp.value=S.A[id]||""})}
+function markUp(){IDS.forEach(id=>{const inp=$("#i-"+id),q=Q[id];if(!inp)return;inp.classList.remove("ok","bad");if(q.pred||q.t==="txt")return;
+ const live=!q.late||S.sub;if(!live)return;const r=right(id);if(r===true)inp.classList.add("ok");else if(r===false)inp.classList.add("bad")})}
+
+/* ---------- bench ---------- */
+function eggBtn(k){const m=M(),sc=S.loc[k]==="scale",on=held===k;return`<button class="egg ${on?"held":""}" data-egg="${k}" aria-pressed="${on}" aria-label="Egg ${k}${on?" (in hand)":""}">${eggSVG(46,60)}Egg ${k}</button>`}
+function renderBench(){const here={tray:[],scale:[],syrup:[],water:[]};[1,2].forEach(k=>{if(held!==k)here[S.loc[k]].push(k)});
+ $("#tray").innerHTML=here.tray.map(eggBtn).join("")||'<span class="lg">(empty)</span>';
+ $("#onscale").innerHTML=here.scale.map(eggBtn).join("");
+ const bk=(sol,col)=>`<svg viewBox="0 0 160 150" width="160" height="150" aria-hidden="true"><path d="M20,12 L20,128 Q20,138 30,138 L130,138 Q140,138 140,128 L140,12" fill="none" stroke="var(--glass)" stroke-width="5"/><rect x="22" y="42" width="116" height="94" rx="6" fill="${col}" fill-opacity=".7"/></svg>`;
+ [["syrup","var(--syrup)"],["water","var(--dw)"]].forEach(([s,c])=>{const e=here[s][0];$("#bk-"+s).innerHTML=`<div style="position:relative;width:160px;height:150px;margin:0 auto">${bk(s,c)}<div style="position:absolute;left:0;right:0;top:56px;text-align:center">${e?eggBtn(e):""}</div></div>`});
+ const sc=[1,2].find(k=>S.loc[k]==="scale"&&held!==k),m=M();$("#disp").textContent=sc?((S.timer===2&&m.en[sc]!=null?m.en[sc]:m.st[sc]).toFixed(1)+" g"):"0.0 g";
+ $$("[data-egg]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();pick(+b.dataset.egg)});
+ ["tray","scale","syrup","water"].forEach(z=>{const el=$("#z-"+z);el.classList.toggle("hot",held!=null)});
+ $("#hand").textContent=held?"In hand: Egg "+held+" (tap the scale, a beaker or the tray)":"In hand: nothing";$("#hand").classList.toggle("on",!!held);$("#drop").hidden=!held}
+function say(t){$("#msg").textContent=t||""}
+function pick(k){if(held===k){held=null;renderBench();return}if(held){place(S.loc[k]);return}held=k;say("");renderBench()}
+function place(z){if(!held){return}const k=held,other=k===1?2:1;
+ if(z==="scale"){const o=[1,2].find(e=>e!==k&&S.loc[e]==="scale");if(o){say("The scale only holds one egg. Move Egg "+o+" first.");return}
+  S.loc[k]="scale";if(S.timer===2){if(!S.wA[k]){S.wA[k]=1}}else S.wB[k]=1;held=null;say("Egg "+k+" is on the scale. Read the mass and write it in the data table.")}
+ else if(z==="tray"){S.loc[k]="tray";held=null;say("")}
+ else{if(S.timer>=1){say("The eggs are already soaking. Take them out and weigh them instead.");return}
+  if(!S.wB[k]){say("Weigh Egg "+k+" first so you know its starting mass.");return}
+  const o=[1,2].find(e=>e!==k&&S.loc[e]===z);if(o){say("That beaker already has Egg "+o+". Put one egg in each beaker.");return}
+  S.loc[k]=z;held=null;say("Egg "+k+" is in the "+(z==="syrup"?"corn syrup":"distilled water")+".")}
+ renderBench();refresh();saveSoon()}
+["tray","scale","syrup","water"].forEach(z=>{});
+function wireZones(){["tray","scale","syrup","water"].forEach(z=>{const el=$("#z-"+z);el.onclick=()=>place(z);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();place(z)}}});$("#drop").onclick=()=>{held=null;renderBench()}}
+
+/* 48-hour timer */
+let tmr=0;
+function startTimer(){if(S.timer)return;const m=S.loc;S.sol={};[1,2].forEach(k=>S.sol[k]=m[k]);S.timer=1;refresh();say("");
+ const t0=performance.now(),D=REDUCE?1:4200;cancelAnimationFrame(tmr);const f=n=>{const p=Math.min(1,(n-t0)/D);clock(p*48);if(p<1)tmr=requestAnimationFrame(f);else{S.timer=2;[1,2].forEach(k=>{S.loc[k]=S.sol[k]});held=null;say("48 hours have passed! Take each egg out, weigh it, and record the end mass.");renderBench();refresh();saveSoon()}};tmr=requestAnimationFrame(f)}
+function clock(h){$("#hrs").textContent=Math.round(h)+" hours";$("#hand1").setAttribute("transform","rotate("+(h/48*720)+" 65 65)")}
+
+/* ---------- refresh ---------- */
+const NAMES=["Meet the egg","Compare","Predict","Run the lab","Analyze","Results"];
+function sol1(){return S.sol?S.sol[1]:S.loc[1]}
+function refresh(){
+ const m=M(),q1=allRight(["q1a","q1b","q1c","q1d"]),q23=allAns(["q2a","q2b","q3a","q3b","q4"]);
+ /* unlock */
+ const s2=S.step>=1,s3=S.step>=2,s4=S.step>=3;
+ const benchDone=S.timer===2&&allRight(["q5a","q5b","q6a","q6b","q7a","q7b"]);
+ if(s4&&benchDone&&S.step<4)S.step=4;const s5=S.step>=4;
+ $("#s2").hidden=!s2;$("#s3").hidden=!s3;$("#s4").hidden=!s4;$("#s5").hidden=!s5;$("#s6").hidden=!S.sub;$("#s7").hidden=!S.sub;
+ $("#n1").hidden=s2;
+ $("#n2").disabled=!q1;$("#n2").hidden=s3;$("#nt2").textContent=q1?"✅ You can go on.":"Next unlocks when all four answers are right.";$("#nt2").className="note"+(q1?" go":"");
+ $("#n3").disabled=!q23;$("#n3").hidden=s4;$("#nt3").textContent=q23?"✅ You can go on.":"Next unlocks when you have answered Q2, Q3 and Q4 (Q4 needs at least a sentence).";$("#nt3").className="note"+(q23?" go":"");
+ $("#h1").textContent=["q1a","q1b","q1c","q1d"].map(i=>right(i)===false?Q[i].h:"").filter(Boolean)[0]||"";
+ /* bench tasks */
+ const placed=[1,2].every(k=>S.loc[k]==="syrup"||S.loc[k]==="water")&&S.loc[1]!==S.loc[2]||S.timer>=1;
+ const t=[["Weigh Egg 1 and write its mass in the data table (Q5a).",S.wB[1]&&right("q5a")===true],["Weigh Egg 2 and write its mass (Q5b).",S.wB[2]&&right("q5b")===true],["Put one egg in the corn syrup and one in the distilled water.",placed],["Start the 48-hour timer.",S.timer===2],["Take each egg out, weigh it, and write the end mass (Q6a, Q6b).",right("q6a")===true&&right("q6b")===true],["Calculate the change in mass for each egg (Q7a, Q7b).",right("q7a")===true&&right("q7b")===true]];
+ $("#tasks").innerHTML=t.map(x=>`<li class="${x[1]?"d":""}">${x[0]}</li>`).join("");
+ const ok5=right("q5a")===true&&right("q5b")===true;
+ $("#go48").disabled=!(placed&&S.timer===0&&ok5);$("#go48").textContent=S.timer===2?"✓ 48 hours have passed":S.timer===1?"⏱ Time is passing…":"⏱ Start the 48-hour timer";
+ $("#nt4").textContent=S.timer>0?"":!ok5?"Weigh both eggs and write both starting masses first.":!placed?"Put one egg in each beaker.":"✅ Ready. Start the timer.";
+ [1,2].forEach(k=>{const so=S.sol?S.sol[k]:(S.loc[k]==="syrup"||S.loc[k]==="water"?S.loc[k]:null);$("#sol"+k).textContent=so?(so==="syrup"?"Corn syrup":"Distilled water"):"—";
+  const n=k===1?"a":"b";$("#i-q5"+n).disabled=!S.wB[k];$("#i-q6"+n).disabled=!(S.timer===2&&S.wA[k]);$("#i-q7"+n).disabled=!(right("q5"+n)===true&&right("q6"+n)===true);
+  $("#pc"+k).textContent=right("q7"+n)===true?((num(S.A["q7"+n])/m.st[k]*100)>0?"+":"")+r1(num(S.A["q7"+n])/m.st[k]*100)+" %":"—"});
+ const bad=["q5a","q5b","q6a","q6b","q7a","q7b"].find(i=>right(i)===false);
+ $("#h4").textContent=bad?(/^q7/.test(bad)?"Check your subtraction: end mass − start mass. A loss is negative.":"Check the scale reading. Put the egg on the scale and read the number again."):"";
+ /* analysis */
+ const sy=[1,2].find(k=>S.sol&&S.sol[k]==="syrup"),wa=[1,2].find(k=>S.sol&&S.sol[k]==="water");
+ $("#p3a").innerHTML="You predicted the corn syrup egg's mass would <b>"+esc((S.A.q3a||"…").toLowerCase())+"</b>.";$("#p3b").innerHTML="You predicted the distilled water egg's mass would <b>"+esc((S.A.q3b||"…").toLowerCase())+"</b>.";
+ const need=["q8","q9a","q9b","q10a","q10b","q11"],okS=allAns(need);
+ $("#sub").disabled=!okS;$("#sub").textContent=S.sub?"Check my answers again":"Submit and check my answers";$("#nt5").textContent=okS?"✅ Ready to submit.":"Answer Q8 to Q11 to submit.";$("#nt5").className="note"+(okS?" go":"");
+ /* steps bar */
+ const cur=S.sub?5:Math.min(S.step,4);$("#steps").innerHTML=NAMES.map((n,i)=>`<li class="${i===cur?"now":i<cur?"done":""}">${i<cur?"✓ ":""}${i+1}. ${n}</li>`).join("");
+ setVals();markUp();if(S.sub)renderResults();updHand();
+}
+function renderResults(){
+ const gr=["q8","q9a","q9b","q10a","q10b"],li=gr.map(id=>{const r=right(id),a=Q[id].a||(id==="q10a"?(S.A.q3a==="Decrease"?"My prediction matched":"My prediction did not match"):(S.A.q3b==="Increase"?"My prediction matched":"My prediction did not match"));
+  return`<li class="${r?"g":"r"}">${r?"✓":"✗"} <b>${PROMPT[id].replace(/^Q\d+[a-z]?\. /,"")}</b>: you chose “${esc(S.A[id])}”${r?"":". Correct answer: <b>"+esc(a)+"</b>"}</li>`}).join("");
+ const m=M(),sy=[1,2].find(k=>S.sol[k]==="syrup"),wa=[1,2].find(k=>S.sol[k]==="water");
+ const pm=(id,expect,txt)=>`<li>${esc(txt)} <b>${S.A[id]===expect?"✓ matches your data":"✗ did not match your data"}</b></li>`;
+ const n=gr.filter(i=>right(i)===true).length;
+ $("#resbox").innerHTML=`<p><b>${n} of ${gr.length}</b> analysis answers are right${n<gr.length?". Fix the ones marked ✗ above, then press “Check my answers again.”":". Nice work."}</p><ul class="res">${li}</ul>
+ <h3>Your predictions and what happened</h3><ul class="res">
+ <li>Corn syrup egg: you predicted water would move <b>${esc((S.A.q2a||"").toLowerCase())}</b> and the mass would <b>${esc((S.A.q3a||"").toLowerCase())}</b>. Real result: water moved <b>out</b> and the mass <b>decreased</b> (${m.st[sy]} g → ${m.en[sy]} g).</li>
+ <li>Distilled water egg: you predicted water would move <b>${esc((S.A.q2b||"").toLowerCase())}</b> and the mass would <b>${esc((S.A.q3b||"").toLowerCase())}</b>. Real result: water moved <b>in</b> and the mass <b>increased</b> (${m.st[wa]} g → ${m.en[wa]} g).</li></ul>
+ <p class="note">A prediction that did not match is not a mistake. It tells you what to rethink. Watch the animation to see why.</p>`}
+
+/* ---------- sentences ---------- */
+function buildSent(){$("#sent").innerHTML=SENT.map(s=>"<p style='margin:2px 0'>"+s.map(x=>/^q12/.test(x)?`<span data-q="${x}"></span>`:x).join("")+"</p>").join("");mkInputs2()}
+function mkInputs2(){/* only newly added sentence inputs */$$("#sent [data-q]").forEach(el=>{if(el.firstChild)return;const id=el.dataset.q,q=Q[id];el.innerHTML=`<select id="i-${id}" aria-label="${esc(id)}"><option value="">…</option>${q.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+ el.firstChild.onchange=e=>{S.A[id]=e.target.value;if(S.first[id]===undefined&&e.target.value!=="")S.first[id]=right(id)===true?1:0;refresh();saveSoon()}})}
+function sentHint(){const w=IDS.filter(i=>/^q12/.test(i)&&right(i)===false);$("#h6").textContent=w.length?"Some are not right yet. Look at the animation again and think about which side has more solute.":(allRight(IDS.filter(i=>/^q12/.test(i)))?"✅ All twelve blanks are right.":"")}
+
+/* ---------- animation ---------- */
+const SIM={syrup:{oW:24,oS:56,iW:70,iS:18,name:"Corn syrup"},water:{oW:140,oS:0,iW:70,iS:18,name:"Distilled water"}};
+function Osmo(cv,c){const dpr=Math.min(2,devicePixelRatio||1),w=Math.max(280,Math.round(cv.getBoundingClientRect().width||cv.parentNode.clientWidth||520)),h=230;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);const mid=w/2,P=[],R=Math.random;
+ const add=(n,t,l,rt)=>{for(let i=0;i<n;i++)P.push({x:l+R()*(rt-l),y:12+R()*(h-24),a:R()*6.283,t,s:t==="w"?70:30,r:t==="w"?3.2:6.5})};
+ add(c.oW,"w",8,mid-8);add(c.oS,"s",10,mid-10);add(c.iW,"w",mid+8,w-8);add(c.iS,"s",mid+10,w-10);
+ const o={cin:0,cout:0,step(dt){dt=Math.min(dt,.05);for(const p of P){p.a+=(R()-.5)*5*dt*3;const px=p.x;p.x+=Math.cos(p.a)*p.s*dt;p.y+=Math.sin(p.a)*p.s*dt;
+   if(p.y<p.r){p.y=p.r;p.a=-p.a}if(p.y>h-p.r){p.y=h-p.r;p.a=-p.a}if(p.x<p.r){p.x=p.r;p.a=Math.PI-p.a}if(p.x>w-p.r){p.x=w-p.r;p.a=Math.PI-p.a}
+   if((px<mid)!==(p.x<mid)){if(p.t==="s"||R()>.30){p.x=px;p.a=Math.PI-p.a}else if(p.x>=mid)o.cin++;else o.cout++}}},
+  draw(){x.clearRect(0,0,w,h);x.fillStyle=cs("--card");x.globalAlpha=.55;x.fillRect(mid,0,mid,h);x.globalAlpha=1;
+   x.strokeStyle=cs("--eggln");x.lineWidth=5;x.setLineDash([16,6]);x.beginPath();x.moveTo(mid,0);x.lineTo(mid,h);x.stroke();x.setLineDash([]);
+   for(const p of P){x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fillStyle=cs(p.t==="w"?"--wat":"--sol");x.fill();if(p.t==="s"){x.strokeStyle="#8a4b00";x.lineWidth=1;x.stroke()}}
+   x.globalAlpha=.82;x.fillStyle=cs("--card");x.fillRect(0,0,w,21);x.fillRect(mid+2,h-20,66,20);x.globalAlpha=1;
+   x.fillStyle=cs("--ink");x.font="700 12px system-ui,sans-serif";x.fillText("OUTSIDE: "+c.name.toLowerCase(),8,15);x.textAlign="right";x.fillText("INSIDE THE EGG",w-8,15);x.textAlign="left";x.fillText("membrane",mid+6,h-6)},
+  count(){let a=0,b=0,c1=0,d=0;for(const p of P){if(p.t==="w"){if(p.x<mid)a++;else b++}}return{ow:a,iw:b}}};
+ return o}
+const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||"#888";
+let AN=null,T={p:0,playing:false,last:0,raf:0};
+function buildAnim(){if(AN)return;const m=M(),host=$("#anim");host.innerHTML="";AN={};
+ ["syrup","water"].forEach(s=>{const k=[1,2].find(e=>S.sol[e]===s),st=m.st[k],en=m.en[k],pct=en/st-1,box=document.createElement("div");box.className="ap";
+  box.innerHTML=`<h3 style="margin:0 0 4px">${SIM[s].name} <span class="lg">(Egg ${k})</span></h3>
+  <svg viewBox="0 0 240 170" style="width:100%;max-height:190px" role="img" aria-label="${SIM[s].name} beaker with the egg"><path d="M30,10 L30,150 Q30,160 40,160 L200,160 Q210,160 210,150 L210,10" fill="none" stroke="var(--glass)" stroke-width="5"/><rect x="33" y="40" width="174" height="118" rx="6" fill="${s==="syrup"?"var(--syrup)":"var(--dw)"}" fill-opacity=".7"/>
+  <g id="eg-${s}" transform="translate(120,100)"><g id="es-${s}"><g transform="scale(30,40)"><path d="${EGGP}" fill="var(--egg)" stroke="var(--eggln)" stroke-width=".08"/></g><circle cx="0" cy="4" r="11" fill="var(--yolk)"/><path id="wr-${s}" d="M-14,-18 q6,5 0,10 M12,-22 q-6,6 0,12 M-20,10 q7,4 0,9 M16,14 q-6,5 0,10" fill="none" stroke="#8a7440" stroke-width="1.6" opacity="0"/></g></g></svg>
+  <div style="font-size:18px;font-weight:800;margin:2px 0" id="ms-${s}" aria-live="off">${st.toFixed(1)} g</div>
+  <canvas id="cv-${s}" aria-label="Close-up of the membrane with water and solute particles"></canvas>
+  <div class="tally" style="margin-top:8px"><span style="color:var(--wat)">Water in: <b id="ci-${s}">0</b></span><span style="color:var(--wat)">Water out: <b id="co-${s}">0</b></span><span>Net: <b id="nt-${s}">0</b></span></div>
+  <div class="tally" style="margin-top:6px"><span>Water outside: <b id="ow-${s}">0</b></span><span>Water inside: <b id="iw-${s}">0</b></span></div>
+  <p style="margin:8px 0 0">${s==="water"?"There is <b>more solute inside</b> the egg than outside, so there is <b>less water inside</b>. Water particles move into the egg, so the egg <b>gains mass</b>. The solutes are too big to leave.":"There is <b>more solute outside</b> the egg than inside, so there is <b>less water outside</b>. Water particles move out of the egg, so the egg <b>loses mass</b>. The solutes are too big to cross."}</p>`;
+  host.appendChild(box);AN[s]={st,en,pct,k}});Object.keys(AN).forEach(s=>{AN[s].sim=Osmo($("#cv-"+s),SIM[s])});
+ draw(0)}
+function draw(p){const e=1-Math.pow(1-p,2);Object.keys(AN).forEach(s=>{const a=AN[s],sc=1+a.pct*1.6*e;$("#es-"+s).setAttribute("transform","scale("+sc.toFixed(3)+")");$("#wr-"+s).setAttribute("opacity",a.pct<0?Math.min(1,e*1.2):0);
+  $("#ms-"+s).textContent=(a.st+(a.en-a.st)*e).toFixed(1)+" g"+(p>=1?"  (final)":"");const c=a.sim.count();$("#ci-"+s).textContent=a.sim.cin;$("#co-"+s).textContent=a.sim.cout;{const n=a.sim.cin-a.sim.cout;$("#nt-"+s).textContent=(n>0?"+":"")+n+(n>0?" into egg":n<0?" out of egg":"")}$("#ow-"+s).textContent=c.ow;$("#iw-"+s).textContent=c.iw;a.sim.draw()});
+ $("#scrub").value=p*48;$("#scl").textContent="Hour "+Math.round(p*48)}
+function loop(n){if(!T.playing)return;const dt=(n-T.last)/1000;T.last=n;T.p=Math.min(1,T.p+dt/16);Object.keys(AN).forEach(s=>AN[s].sim.step(dt));draw(T.p);if(T.p>=1){T.playing=false;$("#play").textContent="▶ Play again"}else T.raf=requestAnimationFrame(loop)}
+function play(){if(!AN)return;if(T.p>=1)T.p=0;T.playing=true;T.last=performance.now();$("#play").textContent="⏸ Pause";cancelAnimationFrame(T.raf);T.raf=requestAnimationFrame(loop)}
+function pause(){T.playing=false;$("#play").textContent="▶ Play"}
+function wireAnim(){$("#play").onclick=()=>T.playing?pause():play();$("#rep").onclick=()=>{if(!AN)return;pause();const old=AN;AN=null;buildAnimReset();T.p=0;draw(0);play()};
+ $("#scrub").oninput=e=>{pause();T.p=e.target.value/48;if(AN){Object.keys(AN).forEach(s=>AN[s].sim.step(.016));draw(T.p)}}}
+function buildAnimReset(){buildAnim()}
+
+/* ---------- submit ---------- */
+function submit(){S.sub++;refresh();buildAnim();buildSent();sentHint();refresh();saveSoon();$("#s6").scrollIntoView({behavior:REDUCE?"auto":"smooth",block:"start"});if(!REDUCE&&S.sub===1)setTimeout(play,500)}
+
+/* ---------- hand-in ---------- */
+const subId=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
+const sigData=()=>{try{return ME&&(BV.load("img:"+KEY+"-sig")||{}).d||""}catch(e){return""}};
+let SIG=null;
+function missing(){const n=[];if(!S.sub)n.push("Submit your answers (step 5) first.");const w=IDS.filter(i=>/^q12/.test(i)&&right(i)!==true);if(S.sub&&w.length)n.push("Finish the compare and contrast sentences (Q12).");return n}
+function updHand(){const bf=$("#bfull"),br=$("#brep"),m=$("#hm");if(!bf||!ME)return;const need=[];if(!ME.teacher||!ME.period)need.push("Choose your teacher and period in Profile settings on the home page.");if(!TEACH())need.push(...missing());if(!need.length&&SIG&&SIG.empty())need.push("Please sign above to turn on the downloads.");const ok=!need.length;bf.disabled=br.disabled=!ok;m.textContent=need[0]||"";m.style.display=need.length?"":"none"}
+function mountHand(){const h=$("#hand7");if(!ME){h.innerHTML='<p style="margin:0"><b>Sign in to get your PDFs.</b> Go to the <a href="/rhs/">home page</a>, sign in with your name and PIN, and come back. Your work is not saved to your account until you sign in.</p>';return}
+ h.innerHTML='<p style="margin:0 0 6px"><b>Honor statement:</b> I completed this lab myself, and these answers are my own work.</p><div id="sigw"></div><p id="hm" style="margin:8px 0;color:var(--warn);font-weight:700;font-size:14.5px"></p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="bfull" style="background:#1f5fae;border-color:#1f5fae;color:#fff">Download my PDF</button><button class="btn" id="brep" style="background:#2d7a3e;border-color:#2d7a3e;color:#fff">Download my Grade Report</button></div><p class="note">The PDF has every answer and your data table. The Grade Report is one page for Schoology.</p>';
+ SIG=BV.sigPad($("#sigw"),(BV.load("img:"+KEY+"-sig")||{}).d,()=>{BV.save("img:"+KEY+"-sig",{d:SIG.data()});updHand()});
+ const run=(b,f)=>b.onclick=async()=>{b.disabled=true;save();try{await f()}catch(e){$("#hm").style.display="";$("#hm").textContent="Sorry, the file could not be made ("+e.message+")."}finally{setTimeout(updHand,600)}};run($("#bfull"),buildPDF);run($("#brep"),async()=>buildReport());updHand()}
+function sentText(){return SENT.map(s=>s.map(x=>/^q12/.test(x)?(S.A[x]||"____"):x.replace(/<[^>]+>/g,"")).join("")).join("\n")}
+function buildPDF(){const d=new PDFDoc(),P=ME||{name:"(name)",teacher:"",period:"",id:""},BL=[27,106,165],GR=[90,90,110],INK=[25,25,35],sg=sigData(),m=M();
+ const banner=t=>{d.gap(5);d.room(70);const y=d.y;d.box(54,y,504,18,BL);d.y=y+4;d.text(t,{size:10.5,bold:true,color:[255,255,255],x:62,gap:0});d.y=y+24};
+ const qa=(l,a)=>{d.text(l,{size:8.5,bold:true,color:[90,96,130],gap:0});d.text(a&&String(a).trim()?a:"(no answer)",{size:10,x:64,w:494,gap:5})};
+ d.text(TITLE+" · Lab notebook",{size:15,bold:true,color:BL,gap:1});d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`,{size:10,bold:true,gap:1});
+ d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}`,{size:9,color:GR,gap:2});
+ d.text("Honor statement: I completed this lab myself, and these answers are my own work.",{size:9,gap:1});if(sg)d.image(sg,1040,300,120,54);d.text(`Signed by ${P.name} on ${new Date().toLocaleString()}`,{size:8.5,color:GR,gap:2});d.rule([190,198,225]);
+ banner("Part 1 · Compare the solutions with the inside of the egg");["q1a","q1b","q1c","q1d"].forEach(i=>qa(PROMPT[i],S.A[i]));
+ banner("Part 2 · Predictions");["q2a","q2b","q3a","q3b"].forEach(i=>qa(PROMPT[i],S.A[i]));qa("Q4. Explain your prediction",S.A.q4);
+ banner("Part 3 · Data table");const cw=[56,100,84,84,100,80],hd=["Egg","Solution","Start (g)","End (g)","Change (g)","Change (%)"];
+ const line=(cells,bold)=>{d.room(18);const y=d.y;let x=54;cells.forEach((t,i)=>{d.box(x,y,cw[i],16,bold?[232,240,250]:null,[190,198,225]);d.y=y+3;d.text(String(t),{size:8.5,bold,x:x+4,w:cw[i]-8,gap:0});x+=cw[i]});d.y=y+16};
+ line(hd,true);[1,2].forEach(k=>{const so=S.sol&&S.sol[k];line(["Egg "+k,so==="syrup"?"Corn syrup":so==="water"?"Distilled water":"—",S.A["q5"+(k===1?"a":"b")]||"",S.A["q6"+(k===1?"a":"b")]||"",S.A["q7"+(k===1?"a":"b")]||"",right("q7"+(k===1?"a":"b"))===true?r1(num(S.A["q7"+(k===1?"a":"b")])/m.st[k]*100)+" %":""])});d.gap(8);
+ banner("Part 4 · Analysis");["q8","q9a","q9b","q10a","q10b"].forEach(i=>qa(PROMPT[i],S.A[i]));qa("Q11. Why the two eggs changed in different ways",S.A.q11);
+ banner("Part 5 · Compare and contrast (Q12)");d.text(sentText(),{size:10,x:64,w:494,gap:5});
+ if(BV&&BV.pdfSelfCheck)BV.pdfSelfCheck(d,KEY,504);const nm=P.name||"Student";d.save("Egg-Osmosis-Lab-"+nm.replace(/[^A-Za-z0-9]+/g,"-")+".pdf",(i,N)=>`${nm}  ·  ${TITLE}  ·  page ${i} of ${N}`)}
+function buildReport(){const D={mc:{},ans:{},sig:sigData(),pr:{}},items=[];
+ IDS.forEach(id=>{const q=Q[id];if(q.t==="txt"){D.ans[id]=S.A[id]||"";D.pr[id]=q.p;items.push({id,kind:"w"});return}
+  const f=S.first[id],a=answered(id);D.mc[id]={d:a?1:0,w:a&&f===0?1:0,pred:q.pred?1:0};D.pr[id]=PROMPT[id]||id;items.push({id,kind:"mc",part:/^q12/.test(id)?"sum":"main"})});
+ return BV.gradeReport({D,title:TITLE,sub:SUB,file:"Egg-Osmosis-Lab",sc:KEY,parts:[["Q12 · Compare and contrast","sum"]],items:()=>items,prompt:id=>D.pr[id]||id,honor:"Honor statement: I completed this lab myself, and these answers are my own work."})}
+
+/* ---------- teacher tools ---------- */
+function fillAll(upto){const m0=rng(S.seed);S.step=5;S.timer=2;S.sol={1:"syrup",2:"water"};S.loc={1:"syrup",2:"water"};S.wB={1:1,2:1};S.wA={1:1,2:1};const m=M();
+ const set=(id,v)=>{S.A[id]=v;if(S.first[id]===undefined)S.first[id]=1};
+ IDS.forEach(id=>{const q=Q[id];if(q.t==="sel"&&q.a)set(id,q.a)});set("q2a","Out of the egg");set("q2b","Into the egg");set("q3a","Decrease");set("q3b","Increase");set("q4","The corn syrup has more solute so water leaves the egg by concentration.");
+ set("q5a",m.st[1].toFixed(1));set("q5b",m.st[2].toFixed(1));set("q6a",m.en[1].toFixed(1));set("q6b",m.en[2].toFixed(1));set("q7a",r1(m.en[1]-m.st[1]).toFixed(1));set("q7b",r1(m.en[2]-m.st[2]).toFixed(1));
+ set("q10a","My prediction matched");set("q10b","My prediction matched");set("q11","The egg in distilled water gained water because it had more solute inside; the syrup egg lost water.");clock(48);renderBench();refresh()}
+function tbar(){if(!TEACH())return;$("#tbar").innerHTML='<div class="tbar"><b>Teacher</b><button class="btn" id="tfill">Fill in everything (correct)</button><button class="btn" id="tsub">…and submit</button><button class="btn" id="trst">Restart lab</button></div>';
+ $("#tfill").onclick=()=>fillAll();$("#tsub").onclick=()=>{fillAll();submit()};$("#trst").onclick=()=>{if(confirm("Restart this lab? This clears your saved work for it.")){S=fresh();AN=null;held=null;save();location.reload()}}}
+
+/* ---------- boot ---------- */
+function boot(){const rec=load();if(rec&&rec.A){S=Object.assign(fresh(),rec);if(S.timer===1)S.timer=2}
+ buildCompare();mkInputs();wireZones();wireAnim();
+ $("#tick").innerHTML=[...Array(12).keys()].map(i=>{const a=i*30*Math.PI/180;return`<line x1="${65+Math.sin(a)*50}" y1="${65-Math.cos(a)*50}" x2="${65+Math.sin(a)*56}" y2="${65-Math.cos(a)*56}"/>`}).join("");
+ $$("#seg button").forEach(b=>b.onclick=()=>{S.seg=b.dataset.m;$$("#seg button").forEach(x=>x.classList.toggle("on",x===b));buildCompare()});
+ $("#n1").onclick=()=>{S.step=Math.max(S.step,1);refresh();$("#s2").scrollIntoView({behavior:REDUCE?"auto":"smooth"});saveSoon()};
+ $("#n2").onclick=()=>{S.step=Math.max(S.step,2);refresh();$("#s3").scrollIntoView({behavior:REDUCE?"auto":"smooth"});saveSoon()};
+ $("#n3").onclick=()=>{S.step=Math.max(S.step,3);refresh();$("#s4").scrollIntoView({behavior:REDUCE?"auto":"smooth"});saveSoon()};
+ $("#go48").onclick=startTimer;$("#sub").onclick=submit;
+ renderBench();if(S.timer===2)clock(48);refresh();
+ if(S.sub){buildAnim();buildSent();sentHint()}
+ const sv=$("#svp");if(BV&&BV.mountSavePanel&&ME)BV.mountSavePanel(sv);else sv.innerHTML='<p style="margin:6px 0;font-size:14.5px">Sign in on the <a href="/rhs/">home page</a> to save your work and get a resume code.</p>';
+ if(ME&&BV.selfCheck)BV.selfCheck($("#scx"),KEY,["Predicting with water, solutes and concentration","Collecting and calculating data (mass change)","Explaining osmosis across a membrane","Comparing the two eggs"]);
+ mountHand();tbar();
+ document.addEventListener("input",()=>{if(S.sub)sentHint()});document.addEventListener("change",()=>{if(S.sub)sentHint()});
+ const orig=refresh;window.__egg={S:()=>S,fillAll,submit,M,right,AN:()=>AN,T,startTimer};
+ if(window.VOC)try{VOC.mount({act:"iv/bio/egg-sim",root:document.querySelector(".wrap"),host:$("#vh"),level:"bio"})}catch(e){}}
+try{boot()}catch(e){document.body.insertAdjacentHTML("afterbegin",'<p style="padding:20px;font:16px sans-serif">Sorry, this lab could not start ('+esc(e.message)+"). Please reload the page.</p>");throw e}
+})();
+</script>
+</body></html>
