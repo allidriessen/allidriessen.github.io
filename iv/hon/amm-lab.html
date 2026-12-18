@@ -96,7 +96,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <path d="M350 42H394M350 54H394M350 66H394M361 36V78M372 36V78M383 36V78" stroke="#c9bca0" stroke-width="1"></path>
 <rect x="20" y="168" width="378" height="7" fill="#7d857f"></rect><path d="M44 175v16l14 -16zM374 175v16l-14 -16z" fill="#5d645f"></path>
 <sc-for list="{{bottles}}" as="bt" hint-placeholder-count="5">
-<g transform="{{bt.tf}}"><rect x="0" y="12" width="40" height="44" rx="6" fill="url(#amber)"></rect><rect x="11" y="2" width="18" height="12" rx="2" fill="#2a1d10"></rect><rect x="3" y="26" width="34" height="18" fill="#f4eedb"></rect><text x="20" y="38" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="6.5" fill="#2a2218">{{bt.l}}</text></g>
+<g transform="{{bt.tf}}"><rect x="0" y="12" width="40" height="44" rx="6" fill="url(#amber)"></rect><rect x="11" y="2" width="18" height="12" rx="2" fill="#2a1d10"></rect><rect x="3" y="26" width="34" height="18" fill="#f4eedb"></rect><text x="20" y="38" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="6.5" fill="#2a2218">{{bt.l}}</text><rect x="-6" y="-4" width="52" height="66" rx="8" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{bt.hl}}"></rect></g>
 </sc-for>
 
 <g>
@@ -151,6 +151,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <circle cx="40" cy="378" r="9" fill="#1c1c1c"></circle><path d="M40 378l5 -5" stroke="#e7e3d5" stroke-width="2"></path>
 <rect x="104" y="288" width="5" height="60" rx="2" fill="#f4f0e6" stroke="#8a8a8a"></rect><rect x="105" y="322" width="3" height="25" fill="#c0392b"></rect>
 <text x="78" y="392" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#2a2218">{{bathLabel}}</text>
+<rect x="10" y="284" width="136" height="122" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlBath}}"></rect>
 
 </g>
 <g transform="translate(152 0)">
@@ -158,6 +159,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <path d="M10 376l56 -5M11 384l56 -5M12 392l56 -5" stroke="#b9c7d6" stroke-width="1"></path>
 <text x="12" y="372" font-family="Special Elite, Courier, monospace" font-size="7" fill="#3b2f22" transform="rotate(-4 12 372)">Transforming principle</text>
 <path d="M14 402l58 -15" stroke="#e8b43a" stroke-width="4" stroke-linecap="round"></path>
+<rect x="-4" y="354" width="86" height="58" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlNb}}"></rect>
 </g>
 <sc-for list="{{flasks}}" as="fk" hint-placeholder-count="2">
 <g transform="{{fk.tf}}" opacity="{{fk.glassOp}}">
@@ -165,6 +167,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <path d="M-14 350l-10 18q-3 6 3 6h42q6 0 3 -6l-10 -18z" fill="{{fk.c}}" opacity="{{fk.op}}"></path>
 <rect x="-7" y="304" width="14" height="10" rx="2" fill="#f4f0e6"></rect>
 <text x="0" y="398" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="9" fill="#efe6c8">{{fk.l}}</text>
+<rect x="-27" y="296" width="54" height="110" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{fk.hl}}"></rect>
 </g>
 </sc-for>
 <g>
@@ -175,6 +178,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <g class="{{tmrK}}"><path d="M404 362V345" stroke="#a3202e" stroke-width="3" stroke-linecap="round"></path></g>
 <circle cx="404" cy="362" r="3" fill="#2b2f2d"></circle>
 <text x="404" y="404" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">TIMER</text>
+<circle cx="404" cy="364" r="40" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlTmr}}"></circle>
 </g>
 <g>
 <sc-for list="{{tubes}}" as="tb" hint-placeholder-count="5">
@@ -183,6 +187,8 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <rect x="2" y="316" width="12" height="34" rx="5" fill="{{tb.c}}" opacity="{{tb.op}}"></rect>
 <rect x="1" y="278" width="14" height="6" rx="2" fill="#f4f0e6"></rect>
 <circle cx="8" cy="322" r="3" fill="#e08a2e" stroke="#8a4f12" stroke-width=".6" opacity="{{tb.enzOp}}"></circle>
+<rect x="-5" y="274" width="26" height="84" rx="7" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{tb.hl}}"></rect>
+<ellipse cx="8" cy="400" rx="15" ry="8.5" fill="none" stroke="#e0a526" stroke-width="2.5" stroke-dasharray="5 3" opacity="{{tb.phl}}"></ellipse>
 <g opacity="{{tb.dishOp}}">
 <ellipse cx="8" cy="400" rx="12" ry="5" fill="#e6d59a" stroke="#93aab1"></ellipse>
 <path d="M1 400q7 -3 14 0" stroke="#b9a874" stroke-width="2" fill="none" opacity="{{tb.smear}}"></path>
@@ -202,6 +208,7 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 <rect x="680" y="276" width="76" height="14" rx="2" fill="#1f2a24"></rect>
 <text x="718" y="286" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">INCUBATOR 37 °C</text>
 <circle cx="766" cy="330" r="4" fill="#2b2f2d"></circle>
+<rect x="654" y="262" width="128" height="144" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlInc}}"></rect>
 
 </g>
 <g transform="translate(880 398) scale(.8) translate(-870 -398)">
@@ -779,14 +786,14 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, w = this.W(), guided = s.mode === 'guided', set = (o) => this.setState(o), st = this.STEPS[Math.min(s.step, 9)];
     const v = this.view(s.view, w), fd = this.field(s.view || 'none', w);
-    const ex = guided && s.hint ? this.expect(s) : [];
+    const ex = guided && s.hint ? this.expect(s) : [], hl = (k) => (ex.indexOf(k) >= 0 ? 1 : 0);
     const P = (x, y, ww, hh) => ({ l: (x / 9.6).toFixed(2), t: (y / 4.7).toFixed(2), w: (ww / 9.6).toFixed(2), h: (hh / 4.7).toFixed(2) });
     const BOT = ['DEOXYCHOL.', 'PROTEASE', 'LIPASE', 'RNASE', 'DNASE'], BOTN = ['Deoxycholate (bile salt) bottle', 'Protease bottle', 'Lipase bottle', 'RNase bottle', 'DNase bottle'];
     const H = [['S', 232, 300, 48, 104, s.lysed || !guided ? 'Crude extract flask' : 'S strain culture flask'], ['R', 282, 300, 48, 104, 'R strain culture flask'], ['bath', 10, 282, 136, 124, 'Water bath'], ['nb', 152, 356, 78, 50, 'Avery’s notebook'], ['tmr', 370, 318, 70, 84, 'Timer'], ['inc', 656, 264, 124, 140, 'Incubator']]
       .concat([0, 1, 2, 3, 4].map((i) => ['b' + i, 26 + i * 72, 108, 48, 66, BOTN[i]]))
       .concat([0, 1, 2, 3, 4].map((i) => ['t' + (i + 1), 503 + i * 28, 276, 26, 110, 'Test tube ' + (i + 1)]))
       .concat([0, 1, 2, 3, 4].map((i) => ['p' + (i + 1), 503 + i * 28, 388, 26, 18, 'Petri dish ' + (i + 1)]));
-    const hots = H.map((h) => Object.assign(P(h[1], h[2], h[3], h[4]), { label: h[5], tap: () => this.tap(h[0]), border: ex.indexOf(h[0]) >= 0 ? '3px dashed #e0a526' : '2px solid transparent' }));
+    const hots = H.map((h) => Object.assign(P(h[1], h[2], h[3], h[4]), { label: h[5], tap: () => this.tap(h[0]), border: '2px solid transparent' }));
     const TUBEC = (i) => (w.hasR[i] ? '#d6d4dc' : (w.ext[i] === '1' ? '#e6d3a6' : '#ffffff'));
     const rows = [0, 1, 2, 3, 4].map((i) => {
       const en = this.ENZ[w.enz[i]] || this.ENZ.none, t = this.tf(w, i), res = w.grown && w.plated[i];
@@ -826,13 +833,14 @@ class Component extends DCLogic {
       runSb: () => set({ sb: Object.assign({}, s.sb, { ran: true }), view: 'P1', msg: 'Added R cells, plated and incubated overnight. Tap each plate.' }),
       resetSb: () => set({ sb: this.fresh('sandbox').sb, msg: 'Tubes reset.' }),
       sbRows,
-      bottles: BOT.map((l, i) => ({ tf: 'translate(' + (30 + i * 72) + ' 112)', l })),
+      bottles: BOT.map((l, i) => ({ tf: 'translate(' + (30 + i * 72) + ' 112)', l, hl: hl('b' + i) })),
+      hlBath: hl('bath'), hlNb: hl('nb'), hlTmr: hl('tmr'), hlInc: hl('inc'),
       bathFill: s.heating ? '#e8a35a' : '#c7dde6', bathGlow: guided && s.heating ? 1 : 0, bathLabel: 'WATER BATH' + (guided && (s.heating || (s.step === 1 && !s.heated)) ? ' 65 °C' : ''),
       bathFlaskOp: guided && s.sAt === 'bath' ? 1 : 0,
-      flasks: [['S', sFlask, 256, guided && (s.held === 'S' || s.sAt === 'bath') ? 0 : 0.95, !guided || s.lysed ? 'EXTRACT' : 'S STRAIN'], ['R', '#a8b5e0', 306, 0.95, 'R STRAIN']].map((x) => ({ tf: 'translate(' + x[2] + ' 0)', c: x[1], op: x[3], glassOp: x[3] ? 1 : 0.25, l: x[4] })),
+      flasks: [['S', sFlask, 256, guided && (s.held === 'S' || s.sAt === 'bath') ? 0 : 0.95, !guided || s.lysed ? 'EXTRACT' : 'S STRAIN'], ['R', '#a8b5e0', 306, 0.95, 'R STRAIN']].map((x) => ({ tf: 'translate(' + x[2] + ' 0)', c: x[1], op: x[3], glassOp: x[3] ? 1 : 0.25, l: x[4], hl: hl(x[0]) })),
       tmrK: guided && s.digesting ? 'spin' : '',
       tubes: [0, 1, 2, 3, 4].map((i) => ({ tf: 'translate(' + (508 + i * 28) + ' 0)', n: String(i + 1), nx: 516 + i * 28, c: TUBEC(i), op: w.ext[i] === '1' || w.hasR[i] ? 0.95 : 0, enzOp: w.enzSet[i] ? 1 : 0,
-        dishOp: w.inInc ? 0 : 1, sOp: w.grown && w.plated[i] && this.tf(w, i) ? 1 : 0, rOp: w.grown && w.plated[i] ? 1 : 0, smear: w.plated[i] && !w.grown ? 0.6 : 0 })),
+        dishOp: w.inInc ? 0 : 1, sOp: w.grown && w.plated[i] && this.tf(w, i) ? 1 : 0, rOp: w.grown && w.plated[i] ? 1 : 0, smear: w.plated[i] && !w.grown ? 0.6 : 0, hl: hl('t' + (i + 1)), phl: hl('p' + (i + 1)) })),
       incOp: s.incubating ? 1 : 0, incDish: w.inInc ? 1 : 0,
       hots, viewingLabel: 'Viewing: ' + v.short, viewOp: zooms.length ? 0 : 1,
       fieldBg: fd.plate ? '#d9cfa8' : '#f2efe4', plateOp: fd.plate ? 1 : 0,
