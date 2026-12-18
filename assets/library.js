@@ -11,7 +11,7 @@ function build(){
   if(!ids.length)ids=Object.keys(base);
   ids.forEach(function(id){
     var e=sc[id]&&sc[id].v3?sc[id]:null,a=base[id]||{},sg=id.split("/");
-    out.push({id:id,url:a.url||("/"+id+".html"),title:(e&&e.title)||a.title||id,desc:(e&&e.desc)||a.desc||"",topic:(e&&e.topic)||sg[0],also:(e&&e.also)||"",level:(e&&e.level)||sg[1],type:typeOf(id,(e&&e.type)||(a.group==="data"?"data":"")),entry:e,release:a.release})});
+    out.push({id:id,url:a.url||("/"+id+".html"),title:(e&&e.title)||a.title||id,desc:(e&&e.desc)||a.desc||"",topic:(e&&e.topic)||sg[0],also:(e&&e.also)||"",level:(e&&e.level)||sg[1],type:typeOf(id,(e&&e.blk&&e.blk.pub&&e.blk.pub.type)||(e&&e.type)||(a.group==="data"?"data":"")),entry:e,release:a.release})});
   return out}
 function status(e,k){if(!e)return"";var b=e.blk[k]||{};if(/^(hide|lock|close)/.test(b.ov))return"Hidden";if(/^open/.test(b.ov))return"Open";if(!(b.rel||b.ov||b.ord))return"";
   var m=(b.rel||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(!m)return"Not scheduled";var a=new Date(+m[1],m[2]-1,+m[3]),n=new Date();
