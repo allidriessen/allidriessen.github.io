@@ -46,6 +46,7 @@ window.BVL_UNITS=[
   {key:"rev",id:"iv/hon/unit3-review",group:"review",title:"Unit 3 Review: Practice Tests",desc:"Build a practice test from everything in Unit 3, check your answers, and track your scores over time.",url:"/iv/hon/unit3-review.html",release:"2099-01-01"}   /* hidden until released: set the real date (or the Google Sheet row iv/hon/unit3-review) */
  ]},
  {n:4,short:"Life's Molecular Code",title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
+  {key:"gte",id:"iv/hon/gte-lab",group:"lab",title:"Griffith’s Transformation Experiment",desc:"Recreate Frederick Griffith’s 1928 experiment: heat-kill bacteria, inject mice, and use the microscope to solve the mystery of how harmless bacteria became deadly.",url:"/iv/hon/gte-lab.html",release:"2099-01-01"}   /* hidden until released: set the real date here or in the release sheet */
  ]},
  {n:5,short:"From Genes to Proteins",title:"From Genes to Proteins: How Molecules Shape Us",theme:"protein",release:"2027-02-08",activities:[
  ]},
