@@ -227,6 +227,7 @@ B.ACT={
  "iv/hon/ch-exp":{name:"Cellular Homeostasis & Membrane Transport",m:keyMatch("ch")},
  "iv/hon/rcc-exp":{name:"Regulation of the Cell Cycle",m:keyMatch("rcc"),own:1},
  "iv/hon/gte-lab":{name:"Griffith’s Transformation Experiment",m:keyMatch("gte"),own:1},
+ "iv/hon/amm-lab":{name:"Avery, MacLeod and McCarty, 1944",m:keyMatch("amm"),own:1},
  "iv/hon/cce-exp":{name:"Cancer Cell Exploration",m:x=>x.indexOf("cancer-cell-exploration-")===0||x==="cce-ws"||x==="sc:cce"||x.indexOf("img:sk:")===0},
  "iv/hon/cce2-exp":{name:"Cancer Cell Exploration (single-page test copy)",m:x=>x.indexOf("cancer-cell-exploration-")===0||x==="cce-ws"||x==="sc:cce"||x.indexOf("img:sk:")===0},
  "me/hon/enz-lab":{name:"Enzymatic Reactions Virtual Lab",m:keyMatch("ervl")},

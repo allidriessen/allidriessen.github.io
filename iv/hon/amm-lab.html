@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avery, MacLeod and McCarty, 1944 · Exploratory Biology</title>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exploratory Biology">
+<link rel="manifest" href="/assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+:root{--ansbg:#eef5fc;--ansline:#8aa9c6;--bg:#f2f1ec;--card:#fffefa;--ink:#1f211f;--mute:#575b55;--line:#d9dbd2;--acc:#2e5e4e;--onacc:#ffffff;--warn:#a3202e;--ok:#2d6a3e;--chip:#eaece4}
+@media (prefers-color-scheme:dark){:root{--ansbg:#1d2833;--ansline:#5d7c99;--bg:#151716;--card:#1f2220;--ink:#ecefe8;--mute:#b0b5ac;--line:#353a36;--acc:#8fd0b8;--onacc:#0e1f19;--warn:#f39aa2;--ok:#8fd19e;--chip:#2a2e2b}}
+a{color:var(--acc)}a:hover{color:var(--ink)}
+.tw{font-family:'Special Elite',Courier,monospace;font-weight:400}
+.btn{font:500 14px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.hot:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
+.hot{position:absolute;background:transparent;border:2px solid transparent;border-radius:12px;cursor:pointer;padding:0}.hot:hover{border-color:rgba(224,165,38,.7);background:rgba(224,165,38,.08)}
+.qtag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--onacc);background:var(--acc);border-radius:6px;padding:2px 7px;margin-right:6px}
+select,textarea{font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--ansbg);border:1.5px solid var(--ansline);border-radius:8px;padding:8px}select:focus,textarea:focus{outline:3px solid #e0a526;outline-offset:1px}
+.jig0,.jig1,.jig2{transform-box:fill-box;transform-origin:center;animation:jg 1.8s ease-in-out infinite alternate}.jig1{animation-duration:2.4s}.jig2{animation-duration:1.3s;animation-direction:alternate-reverse}
+@keyframes jg{from{transform:translate(-1.5px,1px) rotate(-5deg)}to{transform:translate(1.5px,-1px) rotate(5deg)}}
+.glow{animation:gl 1.6s ease-in-out infinite alternate}@keyframes gl{from{opacity:.35}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.jig0,.jig1,.jig2,.glow{animation:none}}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<style>#app{min-height:100vh}input[type=checkbox]{accent-color:var(--acc)}</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="text/x-template" id="tpl">
+
+<div style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; padding: 20px; box-sizing: border-box">
+<div style="max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 600; color: var(--mute); letter-spacing: .06em; text-transform: uppercase">Honors Biology · Unit 4: Life’s Molecular Code · Lab</div>
+<h1 class="tw" style="margin: 0; font-size: 34px; line-height: 1.1">Avery, MacLeod and McCarty, 1944</h1>
+<div style="font-size: 16px; color: var(--mute)">New York, 1944: what molecule is the transforming principle?</div>
+</div>
+<div role="group" aria-label="Lab mode" style="display: flex; gap: 6px; padding: 5px; background: var(--chip); border-radius: 14px">
+<button class="btn {{guidedOn}}" onClick="{{toGuided}}">Guided walkthrough</button>
+<button class="btn {{sandboxOn}}" onClick="{{toSandbox}}">Design your own</button>
+</div>
+</div>
+
+<sc-if value="{{showTeacher}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Teacher shortcuts" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border: 2px dashed #b07d1a; border-radius: 12px; background: var(--card)">
+<span style="font-size: 13px; font-weight: 700; color: #b07d1a; text-transform: uppercase; letter-spacing: .05em">Teacher shortcuts</span>
+<label style="display: flex; gap: 8px; align-items: center; font-size: 14px">Jump to
+<select value="{{jumpVal}}" onChange="{{jumpTo}}" style="font-size: 14px"><sc-for list="{{jumpOpts}}" as="jo" hint-placeholder-count="11"><option value="{{jo.v}}">{{jo.l}}</option></sc-for></select></label>
+<button class="btn" onClick="{{finishStep}}">Complete this step</button>
+<button class="btn" onClick="{{restartLab}}">Restart lab</button>
+<span style="font-size: 13px; color: var(--mute)">Earlier steps are filled in for you. Students do not see this bar.</span>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+<div style="flex: 999 1 680px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; background: #1d1f1e; border: 1px solid var(--line); border-radius: 16px; overflow: hidden">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" style="display: block; width: 100%; height: auto" role="img" aria-label="A 1940s laboratory bench at the Rockefeller Institute: a shelf of reagent bottles, a water bath, flasks of S and R bacteria, a chloroform cylinder, a beaker with white threads on a glass rod, color-test tubes, a rack of five test tubes with petri dishes in front, an incubator and a microscope. A magnified view is shown in the upper right.">
+<defs>
+<pattern id="tl" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#bcd3c0"></rect><path d="M0 0H30M0 0V15" stroke="#a3bea8" stroke-width="1.2" fill="none"></path></pattern>
+<linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d3c"></stop><stop offset="1" stop-color="#232524"></stop></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab2ad"></stop><stop offset=".5" stop-color="#e6ebe7"></stop><stop offset="1" stop-color="#9aa29d"></stop></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a7326"></stop><stop offset=".45" stop-color="#e3c06a"></stop><stop offset="1" stop-color="#8d6820"></stop></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d6e8ee" stop-opacity=".55"></stop><stop offset=".3" stop-color="#ffffff" stop-opacity=".8"></stop><stop offset="1" stop-color="#c3d8df" stop-opacity=".45"></stop></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b3a10"></stop><stop offset=".45" stop-color="#b86f26"></stop><stop offset="1" stop-color="#5c310c"></stop></linearGradient>
+<clipPath id="field"><circle cx="790" cy="140" r="116"></circle></clipPath>
+<radialGradient id="vig" cx="790" cy="140" r="116" gradientUnits="userSpaceOnUse"><stop offset=".72" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".45"></stop></radialGradient>
+</defs>
+<rect x="0" y="0" width="960" height="360" fill="#e7e3d5"></rect>
+<rect x="0" y="200" width="960" height="154" fill="url(#tl)"></rect>
+<rect x="0" y="196" width="960" height="5" fill="#6f8a76"></rect>
+<rect x="20" y="16" width="258" height="52" rx="2" fill="#1f2a24" stroke="#c9a24a" stroke-width="3"></rect>
+<text x="149" y="38" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="12" fill="#efe6c8">THE ROCKEFELLER INSTITUTE</text>
+<text x="149" y="57" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="10" fill="#d6cba8">Hospital · New York</text>
+<circle cx="306" cy="42" r="24" fill="#f7f4ea" stroke="#1c1c1c" stroke-width="5"></circle>
+<path d="M306 42V25M306 42L319 47" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"></path>
+<rect x="344" y="10" width="56" height="70" fill="#fbf8ee" stroke="#8a7a60" stroke-width="1.5"></rect>
+<rect x="344" y="10" width="56" height="20" fill="#2e5e4e"></rect>
+<text x="372" y="25" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="12" fill="#fff">1944</text>
+<path d="M350 42H394M350 54H394M350 66H394M361 36V78M372 36V78M383 36V78" stroke="#c9bca0" stroke-width="1"></path>
+<rect x="20" y="168" width="378" height="7" fill="#7d857f"></rect><path d="M44 175v16l14 -16zM374 175v16l-14 -16z" fill="#5d645f"></path>
+<sc-for list="{{bottles}}" as="bt" hint-placeholder-count="5">
+<g transform="{{bt.tf}}"><rect x="0" y="12" width="40" height="44" rx="6" fill="url(#amber)"></rect><rect x="11" y="2" width="18" height="12" rx="2" fill="#2a1d10"></rect><rect x="3" y="26" width="34" height="18" fill="#f4eedb"></rect><text x="20" y="38" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="6.5" fill="#2a2218">{{bt.l}}</text></g>
+</sc-for>
+
+<g>
+<rect x="408" y="8" width="250" height="186" rx="4" fill="#7a5530"></rect>
+<rect x="416" y="16" width="234" height="170" fill="#c69a63"></rect>
+<path d="M430 40h2M470 30h2M520 60h2M600 44h2M560 120h2M450 150h2M630 160h2M500 170h2M610 100h2M440 100h2" stroke="#a87c48" stroke-width="2"></path>
+<text x="533" y="31" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="10" fill="#2a1d10">SUSPECTS: WHAT IS THE PRINCIPLE?</text>
+<sc-for list="{{cards}}" as="cd" hint-placeholder-count="5">
+<g transform="{{cd.tf}}">
+<rect x="0" y="0" width="70" height="56" fill="#fbf8ee" stroke="#c9bfa6"></rect>
+<path d="M4 26H66M4 36H66M4 46H66" stroke="#b9c7d6" stroke-width=".6"></path>
+<path d="M4 16H66" stroke="#d98a92" stroke-width=".8"></path>
+<text x="35" y="12" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="{{cd.fs}}" fill="#22211c">{{cd.name}}</text>
+<path d="M5 8.5H65" stroke="#22211c" stroke-width="1.6" opacity="{{cd.strike}}"></path>
+<g transform="translate(35 36) rotate(-10)" opacity="{{cd.stampOp}}"><rect x="-32" y="-9" width="64" height="17" fill="none" stroke="{{cd.sc}}" stroke-width="2"></rect><text x="0" y="4" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="{{cd.sfs}}" fill="{{cd.sc}}">{{cd.stamp}}</text></g>
+<text x="35" y="40" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="9" fill="#7a7468" opacity="{{cd.qOp}}">?</text>
+<circle cx="35" cy="0" r="3.6" fill="{{cd.pin}}" stroke="#3b2a10" stroke-width=".8"></circle>
+</g>
+</sc-for>
+</g>
+<circle cx="790" cy="140" r="125" fill="#141414"></circle>
+<g clip-path="url(#field)">
+<circle cx="790" cy="140" r="116" fill="{{fieldBg}}"></circle>
+<g transform="translate(790 140) scale(.84) translate(-150 -150)">
+<circle cx="150" cy="150" r="128" fill="#e8d79e" stroke="#c9b06a" stroke-width="3" opacity="{{plateOp}}"></circle>
+<sc-for list="{{prot}}" as="pr" hint-placeholder-count="0"><g transform="{{pr.tf}}"><path d="M-9 -4q4 -8 11 -4q9 -2 7 7q3 8 -6 8q-6 5 -11 -1q-8 -2 -1 -10z" fill="#9b86c2" stroke="#6d5a96" stroke-width="1"></path></g></sc-for>
+<sc-for list="{{lip}}" as="lp" hint-placeholder-count="0"><g transform="{{lp.tf}}"><circle r="7" fill="#f3dd7a" stroke="#c9a93a"></circle><circle cx="-2" cy="-2" r="2" fill="#fff8d0"></circle></g></sc-for>
+<sc-for list="{{sugar}}" as="su" hint-placeholder-count="0"><g transform="{{su.tf}}"><path d="M-14 0a14 9 0 0 1 22 -6" stroke="#d98a92" stroke-width="1.6" stroke-dasharray="3 2" fill="none"></path></g></sc-for>
+<sc-for list="{{threads}}" as="th" hint-placeholder-count="0"><g transform="{{th.tf}}"><path d="M-60 0c10 -14 20 14 30 0s20 14 30 0s20 14 30 0s20 14 30 0" stroke="#f4f1e6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"></path><path d="M-60 0c10 -14 20 14 30 0s20 14 30 0s20 14 30 0s20 14 30 0" stroke="#a9a28c" stroke-width="1.2" fill="none"></path></g></sc-for>
+<sc-for list="{{mols}}" as="m" hint-placeholder-count="0"><g transform="{{m.tf}}"><path d="M-18 0c4 -7 8 7 12 0s8 7 12 0s8 7 12 0" stroke="#3f68a3" stroke-width="2" fill="none" opacity="{{dnaOp}}"></path><g opacity="{{molOp}}"><path d="M-9 3L-3 -3L4 1L10 -5M4 1L5 8" stroke="#6b520c" stroke-width="1.5" fill="none"></path><circle cx="-9" cy="3" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="-3" cy="-3" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="4" cy="1" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="10" cy="-5" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="5" cy="8" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle></g></g></sc-for>
+<sc-for list="{{chop}}" as="ch" hint-placeholder-count="0"><g transform="{{ch.tf}}"><path d="M-3 0h6" stroke="{{ch.c}}" stroke-width="2.4" stroke-linecap="round"></path></g></sc-for>
+<sc-for list="{{cells}}" as="cl" hint-placeholder-count="0"><g transform="{{cl.tf}}"><g class="{{cl.k}}"><ellipse rx="17" ry="11" fill="#ffffff" fill-opacity=".85" stroke="#d99aa0" opacity="{{cl.cap}}"></ellipse><ellipse cx="-6" rx="6.5" ry="5.5" fill="{{cl.c}}"></ellipse><ellipse cx="6" rx="6.5" ry="5.5" fill="{{cl.c}}"></ellipse></g></g></sc-for>
+<sc-for list="{{colS}}" as="cs" hint-placeholder-count="0"><g transform="{{cs.tf}}"><circle r="8" fill="#d9505a" stroke="#a32a35" stroke-width="1.2"></circle><path d="M-4 -3h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path></g></sc-for>
+<sc-for list="{{colR}}" as="cr" hint-placeholder-count="0"><g transform="{{cr.tf}}"><path d="M-7 -2l4 -5l5 1l3 4l-2 6l-6 2l-4 -3z" fill="#7f90c4" stroke="#5a6ca3" stroke-width="1"></path></g></sc-for>
+</g>
+<text x="790" y="136" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#575b55">{{vEmpty1}}</text>
+<text x="790" y="154" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#575b55">{{vEmpty2}}</text>
+<circle cx="790" cy="140" r="116" fill="url(#vig)"></circle>
+</g>
+<circle cx="790" cy="140" r="120" fill="none" stroke="url(#steel)" stroke-width="7"></circle>
+
+<polygon points="0,352 960,352 960,406 0,406" fill="url(#stone)"></polygon>
+<rect x="0" y="352" width="960" height="2" fill="#5a5f5c"></rect>
+<rect x="0" y="406" width="960" height="64" fill="#8fa595"></rect>
+<rect x="0" y="406" width="960" height="5" fill="#6d8474"></rect>
+<rect x="30" y="422" width="280" height="60" rx="3" fill="#9db3a3" stroke="#6d8474" stroke-width="2"></rect><rect x="340" y="422" width="280" height="60" rx="3" fill="#9db3a3" stroke="#6d8474" stroke-width="2"></rect><rect x="650" y="422" width="280" height="60" rx="3" fill="#9db3a3" stroke="#6d8474" stroke-width="2"></rect>
+<rect x="150" y="440" width="40" height="7" rx="3" fill="url(#steel)"></rect><rect x="460" y="440" width="40" height="7" rx="3" fill="url(#steel)"></rect><rect x="770" y="440" width="40" height="7" rx="3" fill="url(#steel)"></rect>
+
+<g>
+<rect x="16" y="318" width="124" height="80" rx="6" fill="#f2efe6" stroke="#5d645f" stroke-width="2"></rect>
+<rect x="16" y="318" width="124" height="10" rx="4" fill="#cfd5d0"></rect>
+<rect x="22" y="334" width="112" height="22" rx="3" fill="{{bathFill}}" opacity=".85"></rect>
+<rect x="22" y="334" width="112" height="22" rx="3" fill="#f2b04a" class="glow" opacity="{{bathGlow}}"></rect>
+<g opacity="{{bathFlaskOp}}"><path d="M70 300v14l-10 16h28l-10 -16v-14z" fill="#e59aa0" stroke="#8fa7ad"></path><rect x="69" y="296" width="10" height="6" fill="#f4f0e6"></rect></g>
+<circle cx="40" cy="378" r="9" fill="#1c1c1c"></circle><path d="M40 378l5 -5" stroke="#e7e3d5" stroke-width="2"></path>
+<rect x="104" y="288" width="5" height="60" rx="2" fill="#f4f0e6" stroke="#8a8a8a"></rect><rect x="105" y="322" width="3" height="25" fill="#c0392b"></rect>
+<text x="78" y="392" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#2a2218">{{bathLabel}}</text>
+<rect x="10" y="282" width="136" height="124" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlBath}}"></rect>
+</g>
+<g transform="translate(152 0)">
+<polygon points="0,366 70,360 76,398 6,404" fill="#f7f1df" stroke="#bfb293"></polygon>
+<path d="M10 376l56 -5M11 384l56 -5M12 392l56 -5" stroke="#b9c7d6" stroke-width="1"></path>
+<text x="12" y="372" font-family="Special Elite, Courier, monospace" font-size="7" fill="#3b2f22" transform="rotate(-4 12 372)">Transforming principle</text>
+<path d="M14 402l58 -15" stroke="#e8b43a" stroke-width="4" stroke-linecap="round"></path>
+</g>
+<sc-for list="{{flasks}}" as="fk" hint-placeholder-count="2">
+<g transform="{{fk.tf}}">
+<path d="M-7 312v22l-17 34q-3 6 3 6h42q6 0 3 -6l-17 -34v-22z" fill="url(#glass)" stroke="#8fa7ad" stroke-width="1.5"></path>
+<path d="M-14 350l-10 18q-3 6 3 6h42q6 0 3 -6l-10 -18z" fill="{{fk.c}}" opacity="{{fk.op}}"></path>
+<rect x="-7" y="304" width="14" height="10" rx="2" fill="#f4f0e6"></rect>
+<text x="0" y="398" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="9" fill="#efe6c8">{{fk.l}}</text>
+</g>
+</sc-for>
+<g>
+<rect x="340" y="284" width="26" height="104" rx="3" fill="url(#glass)" stroke="#8fa7ad" stroke-width="1.5"></rect>
+<rect x="342" y="318" width="22" height="68" fill="#e9dcb3" opacity="{{cylOp}}"></rect>
+<rect x="342" y="342" width="22" height="7" fill="#ffffff" opacity="{{protBand}}"></rect>
+<rect x="342" y="349" width="22" height="37" fill="#d5dde4" opacity="{{cylOp}}"></rect>
+<path d="M344 296h18M344 310h18M344 324h18M344 338h18M344 352h18M344 366h18" stroke="#8fa7ad" stroke-width=".8"></path>
+<rect x="334" y="386" width="38" height="8" rx="2" fill="#5d645f"></rect>
+<text x="353" y="404" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">CHCl₃</text>
+</g>
+<g>
+<path d="M384 318h52v66q0 8 -8 8h-36q-8 0 -8 -8z" fill="url(#glass)" stroke="#8fa7ad" stroke-width="1.5"></path>
+<path d="M386 340h48v44q0 6 -6 6h-36q-6 0 -6 -6z" fill="#e9e2c8" opacity="{{beakerOp}}"></path>
+<path d="M398 392L446 288" stroke="#d6e8ee" stroke-width="4" stroke-linecap="round"></path>
+<g opacity="{{threadOp}}"><path d="M423 334q8 -3 12 2q-6 6 -14 2q8 -10 16 -6q-6 9 -15 5" stroke="#f4f1e6" stroke-width="4" fill="none" stroke-linecap="round"></path><path d="M422 340q-4 14 -8 22M428 336q2 16 -2 24" stroke="#f4f1e6" stroke-width="2.4" fill="none" stroke-linecap="round"></path></g>
+<text x="410" y="404" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">ALCOHOL</text>
+</g>
+<g>
+<rect x="448" y="352" width="44" height="8" fill="#5d645f"></rect>
+<sc-for list="{{chem}}" as="ct" hint-placeholder-count="3"><g transform="{{ct.tf}}"><rect x="0" y="314" width="9" height="42" rx="4" fill="url(#glass)" stroke="#8fa7ad"></rect><rect x="1" y="334" width="7" height="20" rx="3" fill="{{ct.c}}"></rect><text x="4.5" y="372" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">{{ct.l}}</text></g></sc-for>
+<rect x="442" y="304" width="56" height="74" rx="8" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="6 4" opacity="{{hlChem}}"></rect>
+</g>
+<g>
+<sc-for list="{{tubes}}" as="tb" hint-placeholder-count="5">
+<g transform="{{tb.tf}}">
+<rect x="-5" y="276" width="26" height="140" rx="7" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="6 4" opacity="{{tb.hl}}"></rect>
+<rect x="0" y="282" width="16" height="70" rx="7" fill="url(#glass)" stroke="#8fa7ad"></rect>
+<rect x="2" y="316" width="12" height="34" rx="5" fill="{{tb.c}}" opacity="{{tb.op}}"></rect>
+<rect x="1" y="278" width="14" height="6" rx="2" fill="#f4f0e6"></rect>
+<ellipse cx="8" cy="400" rx="12" ry="5" fill="#e6d59a" stroke="#93aab1"></ellipse>
+<g opacity="{{tb.sOp}}"><circle cx="3" cy="399" r="2" fill="#d9505a"></circle><circle cx="11" cy="401" r="1.8" fill="#d9505a"></circle></g>
+<g opacity="{{tb.rOp}}"><circle cx="7" cy="398" r="1.6" fill="#7f90c4"></circle><circle cx="13" cy="398" r="1.4" fill="#7f90c4"></circle><circle cx="5" cy="402" r="1.4" fill="#7f90c4"></circle></g>
+</g>
+</sc-for>
+<rect x="500" y="344" width="148" height="12" fill="#5d645f"></rect><rect x="504" y="356" width="5" height="32" fill="#4a504c"></rect><rect x="640" y="356" width="5" height="32" fill="#4a504c"></rect>
+<sc-for list="{{tubes}}" as="tn" hint-placeholder-count="5"><text x="{{tn.nx}}" y="353" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="9" fill="#efe6c8">{{tn.n}}</text></sc-for>
+</g>
+<g>
+<rect x="662" y="270" width="112" height="128" rx="6" fill="url(#steel)" stroke="#5d645f" stroke-width="2"></rect>
+<rect x="676" y="296" width="84" height="66" rx="4" fill="#2b2f2d"></rect>
+<rect x="676" y="296" width="84" height="66" rx="4" fill="#f2b04a" class="glow" opacity="{{incOp}}"></rect>
+<g opacity="{{incTubes}}"><rect x="690" y="318" width="6" height="34" rx="3" fill="#cfe0e8"></rect><rect x="702" y="318" width="6" height="34" rx="3" fill="#cfe0e8"></rect><rect x="714" y="318" width="6" height="34" rx="3" fill="#cfe0e8"></rect><rect x="726" y="318" width="6" height="34" rx="3" fill="#cfe0e8"></rect><rect x="738" y="318" width="6" height="34" rx="3" fill="#cfe0e8"></rect></g>
+<rect x="680" y="276" width="76" height="14" rx="2" fill="#1f2a24"></rect>
+<text x="718" y="286" text-anchor="middle" font-family="Special Elite, Courier, monospace" font-size="8" fill="#efe6c8">INCUBATOR 37 °C</text>
+<circle cx="766" cy="330" r="4" fill="#2b2f2d"></circle>
+<rect x="656" y="264" width="124" height="140" rx="10" fill="none" stroke="#e0a526" stroke-width="3" stroke-dasharray="7 5" opacity="{{hlInc}}"></rect>
+</g>
+<g transform="translate(880 398) scale(.8) translate(-870 -398)">
+<path d="M822 398h92q8 0 5 -8l-12 -16h-78l-12 16q-3 8 5 8z" fill="#1f1f22"></path>
+<rect x="866" y="332" width="14" height="44" fill="#26262a"></rect>
+<path d="M884 346q36 -36 6 -104" stroke="#26262a" stroke-width="14" fill="none" stroke-linecap="round"></path>
+<rect x="832" y="328" width="78" height="7" rx="1" fill="#1f1f22"></rect>
+<g transform="rotate(-14 866 262)"><rect x="857" y="208" width="18" height="98" rx="2" fill="url(#steel)"></rect><rect x="853" y="194" width="26" height="16" rx="2" fill="#1f1f22"></rect><rect x="861" y="306" width="10" height="14" fill="#bdbdbd"></rect></g>
+<circle cx="898" cy="298" r="9" fill="url(#steel)" stroke="#5d645f"></circle>
+</g>
+</svg>
+
+<sc-for list="{{hots}}" as="h" hint-placeholder-count="0">
+<button class="hot" style="left: {{h.l}}%; top: {{h.t}}%; width: {{h.w}}%; height: {{h.h}}%; border: {{h.border}}" onClick="{{h.tap}}" aria-label="{{h.label}}"><span class="sr">{{h.label}}</span></button>
+</sc-for>
+<div style="position: absolute; left: 37.5%; top: 42.5%; max-width: 22vw; background: rgba(20,22,20,.86); color: #f0ead8; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{viewingLabel}}</div>
+
+<sc-if value="{{nbOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Avery’s notebook" style="position: absolute; left: 2%; top: 3%; width: 50%; max-height: 84%; overflow: auto; box-sizing: border-box; background: #f6f2e4; color: #22211c; border: 1px solid #8a7a60; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; z-index: 5">
+<div class="tw" style="font-size: 17px">Laboratory notebook · O. T. Avery</div>
+<div class="tw" style="font-size: 12px; color: #5a4a36">The Rockefeller Institute Hospital, New York · 1944</div>
+<p style="margin: 0">In 1928 Griffith showed that something from dead S pneumococci can turn living R cells into S cells. Since then, workers here and elsewhere have made the change happen in a test tube: an extract of dead S cells, added to R cells growing in broth, gives S cells. No mouse is needed.</p>
+<div style="font-weight: 600">Our question</div>
+<p style="margin: 0">What chemical substance in the extract is the “transforming principle”?</p>
+<div style="font-weight: 600">The candidates (everything inside an S cell)</div>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px">
+<li><strong>Capsule sugar</strong> (polysaccharide), the S strain’s coat</li>
+<li><strong>Protein</strong>, which most scientists expect to carry heredity</li>
+<li><strong>Lipid</strong> (fat)</li>
+<li><strong>RNA</strong> (ribonucleic acid)</li>
+<li><strong>DNA</strong> (deoxyribonucleic acid)</li>
+</ul>
+<div style="font-weight: 600">Our plan</div>
+<p style="margin: 0">Purify the extract one step at a time and check that it still transforms R cells after each step. Then destroy one kind of molecule at a time with enzymes, and see which loss stops the transformation.</p>
+<div><button class="btn" onClick="{{closeNb}}" style="background: #1f2a24; color: #f6f2e4; border-color: #1f2a24">Close notebook</button></div>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 1.2%; right: 1.2%; bottom: 1.6%; display: flex; gap: 8px; align-items: center; min-width: 0" aria-live="polite">
+<div style="flex: 0 0 auto; background: #f6f2e4; color: #22211c; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 8px; border: 1px solid #8a7a60">{{inHandLabel}}</div>
+<div style="flex: 1 1 auto; min-width: 0; background: rgba(14,16,14,.84); color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{msg}}</div>
+<sc-if value="{{guided}}" hint-placeholder-val="{{ true }}"><button onClick="{{showHint}}" style="flex: 0 0 auto; font: 600 12px/1 Inter, sans-serif; min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #c9a24a; background: #f6f2e4; color: #22211c; cursor: pointer">Show me what to tap</button></sc-if>
+<button onClick="{{openNb}}" style="flex: 0 0 auto; font: 600 12px/1 Inter, sans-serif; min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #c9a24a; background: #f6f2e4; color: #22211c; cursor: pointer">Avery’s notebook</button>
+</div>
+</div>
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; line-height: 1.45"><span class="tw" style="font-size: 15px; margin-right: 6px">Microscope view:</span><strong>{{vTitle}}</strong><span style="color: var(--mute)">{{vDescSep}}</span></div>
+<div class="tw" style="font-size: 15px">Suspect list: the evidence behind each card on the board</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px">
+<sc-for list="{{suspects}}" as="sp" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: var(--chip); border-top: 4px solid {{sp.bg}}">
+<div style="display: flex; justify-content: space-between; gap: 6px; align-items: baseline"><span style="font-weight: 700; font-size: 14px; text-decoration: {{sp.strike}}">{{sp.short}}</span><span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: {{sp.tc}}">{{sp.status}}</span></div>
+<div style="font-size: 12px; color: var(--mute); line-height: 1.35">{{sp.note}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{guided}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 5px" aria-hidden="true"><sc-for list="{{dots}}" as="dt" hint-placeholder-count="11"><span style="flex: 1; height: 6px; border-radius: 3px; background: {{dt.bg}}"></span></sc-for></div>
+<div>
+<div style="font-size: 13px; font-weight: 600; color: var(--mute)">{{stepHeader}}</div>
+<h2 class="tw" style="margin: 2px 0 0; font-size: 22px">{{stepTitle}}</h2>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">{{stepText}}</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{tasks}}" as="tk" hint-placeholder-count="3">
+<div style="display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><circle cx="9" cy="9" r="8" fill="{{tk.bg}}" stroke="var(--acc)" stroke-width="1.5"></circle><path d="M5 9.5l2.6 2.5L13 6.5" stroke="var(--onacc)" stroke-width="2" fill="none" opacity="{{tk.op}}"></path></svg>
+<span>{{tk.t}}<span class="sr">{{tk.sr}}</span></span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{jumpFlow}}" hint-placeholder-val="{{ false }}"><div><a href="#flow" class="btn" style="display: inline-flex; align-items: center; text-decoration: none">{{jumpFlowLabel}}</a></div></sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45"><span><span class="qtag">{{qTag}}</span><span>{{stepQ}}</span></span><textarea rows="3" value="{{ansVal}}" onChange="{{setAns}}" placeholder="Type your answer"></textarea></label>
+<div style="font-size: 14px; font-weight: 600; color: {{noteColor}}">{{note}}</div>
+<div style="display: flex; gap: 10px">
+<button class="btn" onClick="{{back}}" disabled="{{atStart}}">← Back</button>
+<button class="btn on" onClick="{{next}}" disabled="{{nextLocked}}">Next step →</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{sandbox}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 class="tw" style="margin: 0; font-size: 22px">Design your own enzyme test</h2>
+<div style="font-size: 14px; line-height: 1.5; color: var(--mute)">Choose what goes into each tube, then add R cells, incubate overnight and plate them.</div>
+<sc-for list="{{sbRows}}" as="sr" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center">
+<span class="tw" style="font-size: 15px">{{sr.n}}</span>
+<select aria-label="{{sr.extLabel}}" value="{{sr.ext}}" onChange="{{sr.setExt}}" style="font-size: 13px"><option value="1">Purified extract</option><option value="0">No extract</option></select>
+<select aria-label="{{sr.enzLabel}}" value="{{sr.enz}}" onChange="{{sr.setEnz}}" style="font-size: 13px"><option value="none">No enzyme</option><option value="protease">Protease</option><option value="rnase">Ribonuclease</option><option value="dnase">DNA depolymerase</option><option value="siii">SIII enzyme</option></select>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="btn on" onClick="{{runSb}}">Add R cells, incubate and plate</button><button class="btn" onClick="{{resetSb}}">Reset tubes</button></div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</div>
+
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="tw" id="trials" style="margin: 0; font-size: 20px; scroll-margin-top: 12px">Table 1. Enzyme tests</h2>
+<div style="font-size: 14px; color: var(--mute)">Every tube gets living R cells and broth, then spends a night in the 37 °C incubator before it is spread on a petri dish.</div>
+<div style="overflow-x: auto">
+<table>
+<thead><tr><th>Tube</th><th>What’s in it</th><th>Enzyme destroys</th><th>Q6 · Your prediction (before incubating)</th><th>Colonies on the plate</th><th>Transformation?</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="rw" hint-placeholder-count="5"><tr><td class="tw" style="font-size: 16px">{{rw.n}}</td><td>{{rw.what}}</td><td>{{rw.destroys}}</td><td><div style="display: flex; gap: 6px; align-items: center"><span style="font-size: 12px; font-weight: 700; color: var(--mute)">{{rw.qn}}</span><select aria-label="{{rw.predLabel}}" value="{{rw.pred}}" onChange="{{rw.setPred}}" disabled="{{rw.lock}}" style="border-color: {{rw.predBorder}}; border-width: {{rw.predBw}}"><option value="">Choose…</option><option value="S">S colonies grow</option><option value="R">Only R colonies</option></select></div></td><td>{{rw.col}}</td><td style="font-weight: 600; color: {{rw.color}}">{{rw.tf}}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="tw" style="margin: 0; font-size: 20px">Table 2. Color tests on the purified threads</h2>
+<div style="overflow-x: auto">
+<table>
+<thead><tr><th>Test</th><th>Turns color with</th><th>Result</th><th>What it means</th></tr></thead>
+<tbody>
+<sc-for list="{{chemRows}}" as="cr" hint-placeholder-count="3"><tr><td style="font-weight: 600">{{cr.test}}</td><td>{{cr.with}}</td><td>{{cr.result}}</td><td>{{cr.means}}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+</div>
+<sc-if value="{{showFlow}}" hint-placeholder-val="{{ false }}">
+<div id="flow" style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px">
+<h2 class="tw" style="margin: 0; font-size: 20px"><span class="qtag" style="font-family: Inter, sans-serif; font-size: 13px; vertical-align: 3px">Q11 · Build a model</span><span>Summary flowchart: finding the transforming principle</span></h2>
+<div style="font-size: 14px; color: var(--mute)">Choose the answer that completes each box. Then tap Check my flowchart.</div>
+<div class="tw" style="font-size: 15px">1. Purify the extract</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch">
+<div style="background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.55; flex: 1 1 150px"><strong>Crude extract</strong><br></br>from heat-killed, broken-open S cells</div>
+<sc-for list="{{flPur}}" as="fp" hint-placeholder-count="4">
+<div aria-hidden="true" style="align-self: center; font-size: 20px; color: var(--mute)">→</div>
+<div style="background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.55; flex: 1 1 170px; display: flex; flex-direction: column; gap: 6px"><strong>{{fp.title}}</strong><span>Still transforms R cells?</span><select value="{{fp.a.v}}" onChange="{{fp.a.set}}" aria-label="{{fp.a.aria}}" style="border-color: {{fp.a.b}}; border-width: {{fp.a.bw}}; font-size: 14px; max-width: 100%"><option value="">Choose…</option><sc-for list="{{fp.a.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+</sc-for>
+</div>
+<div class="tw" style="font-size: 15px">2. Test the purified threads with enzymes</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line)">
+<sc-for list="{{flTubes}}" as="ft" hint-placeholder-count="5">
+<div class="flcol" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 8px; border-left: 1px solid var(--line); text-align: center">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--mute)">{{ft.title}}</div>
+<div style="font-size: 15px; font-weight: 700; line-height: 1.25; min-height: 38px">{{ft.what}}</div>
+<div style="background: #f6f2e8; border-radius: 12px; padding: 4px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130" style="display: block; width: 100%; max-width: 190px; margin: 0 auto" aria-hidden="true">
+<circle cx="100" cy="65" r="56" fill="#ffffff" stroke="#c9c2b3" stroke-width="2.5"></circle>
+<g transform="translate(100 65)">
+<sc-for list="{{ft.mols}}" as="fm" hint-placeholder-count="0"><g transform="{{fm.tf}}"><path d="M-14 0c3 -5 6 5 9 0s6 5 9 0s6 5 9 0" stroke="#3f68a3" stroke-width="2" fill="none" opacity="{{dnaOp}}"></path><g opacity="{{molOp}}"><path d="M-9 3L-3 -3L4 1L10 -5M4 1L5 8" stroke="#6b520c" stroke-width="1.5" fill="none"></path><circle cx="-9" cy="3" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="-3" cy="-3" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="4" cy="1" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="10" cy="-5" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle><circle cx="5" cy="8" r="2.6" fill="#e2b632" stroke="#6b520c" stroke-width=".9"></circle></g></g></sc-for>
+<sc-for list="{{ft.chop}}" as="fc" hint-placeholder-count="0"><g transform="{{fc.tf}}"><path d="M-3 0h6" stroke="{{chopC}}" stroke-width="2.6" stroke-linecap="round"></path></g></sc-for>
+</g>
+<text x="100" y="69" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#7a7468">{{ft.empty}}</text>
+</svg>
+</div>
+<div style="font-size: 13px; color: var(--mute)">{{ft.destroysLabel}}</div>
+<div aria-hidden="true" style="text-align: center; font-size: 20px; line-height: 1; color: #8a857a">▼</div>
+<div style="font-size: 13px; color: var(--mute)">+ R cells, a night at 37 °C</div>
+<div aria-hidden="true" style="text-align: center; font-size: 20px; line-height: 1; color: #8a857a">▼</div>
+<div><select value="{{ft.a.v}}" onChange="{{ft.a.set}}" aria-label="{{ft.a.aria}}" style="border-color: {{ft.a.b}}; border-width: {{ft.a.bw}}; font-size: 14px; max-width: 100%"><option value="">Choose…</option><sc-for list="{{ft.a.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+<div style="background: #f6f2e8; border-radius: 12px; padding: 4px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 70" style="display: block; width: 100%; max-width: 170px; margin: 0 auto" aria-hidden="true">
+<ellipse cx="100" cy="40" rx="70" ry="22" fill="#cfdfe4" fill-opacity=".7" stroke="#93aab1" stroke-width="1.5"></ellipse>
+<ellipse cx="100" cy="37" rx="63" ry="17" fill="#e6d59a"></ellipse>
+<g fill="#7f90c4" opacity="{{ft.rOp}}"><path d="M66 32l4 -4l5 1l1 5l-5 3l-4 -1z"></path><path d="M90 27l4 -2l4 3l-1 4l-5 1l-3 -3z"></path><path d="M110 37l5 -3l4 3l-1 5l-6 1l-2 -3z"></path><path d="M132 30l4 -2l3 3l-2 3l-4 0z"></path><path d="M84 42l4 -2l3 3l-3 3l-4 -1z"></path></g>
+<g opacity="{{ft.sOp}}"><circle cx="76" cy="40" r="4.5" fill="#d9505a" stroke="#a32a35"></circle><circle cx="100" cy="30" r="4" fill="#d9505a" stroke="#a32a35"></circle><circle cx="122" cy="43" r="4.5" fill="#d9505a" stroke="#a32a35"></circle><circle cx="140" cy="36" r="3.5" fill="#d9505a" stroke="#a32a35"></circle></g>
+<g opacity="{{ft.qOp}}"><text x="100" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#7a7468">?</text></g>
+</svg>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 15px; font-weight: 700; color: var(--mute); text-align: center">▼</div>
+<div class="tw" style="font-size: 15px">3. Conclusion</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{flConc}}" as="fk" hint-placeholder-count="3"><div style="background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.55">{{fk.pre}} <select value="{{fk.a.v}}" onChange="{{fk.a.set}}" aria-label="{{fk.a.aria}}" style="border-color: {{fk.a.b}}; border-width: {{fk.a.bw}}; font-size: 14px; max-width: 100%"><option value="">Choose…</option><sc-for list="{{fk.a.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select>{{fk.post}}</div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button class="btn on" onClick="{{checkFlow}}">Check my flowchart</button>
+<span style="font-size: 14px; font-weight: 600; color: {{flowColor}}" aria-live="polite">{{flowMsg}}</span>
+</div>
+</div>
+</sc-if>
+
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="tw" style="margin: 0; font-size: 20px">How did it go?</h2>
+<div id="scx" data-keep="1"></div>
+<h2 class="tw" style="margin: 6px 0 0; font-size: 20px">Hand in your work</h2>
+<div id="hand" data-keep="1"></div>
+<details id="svpd" data-keep="1" style="border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px"><summary style="cursor: pointer; font-weight: 700">Save my progress</summary><div id="svp"></div></details>
+</div>
+
+</div>
+</div>
+</script>
+<script src="/assets/bvl.js"></script>
+<script>if(window.BVL)BVL.guard("iv/hon/amm-lab","2099-01-01")</script>
+<script src="/assets/pdf.js"></script>
+<script>
+/* Avery, MacLeod and McCarty, 1944 (Honors Biology, Unit 4). Built from the design-canvas lab; see claude/avery-1944-lab-plan.md in the project docs. */
+/* ===== tiny page engine: draws the lab's template ({{holes}}, sc-for, sc-if, onClick/onChange) and patches the page in place ===== */
+const SVGNS = "http://www.w3.org/2000/svg";
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\{\{\s*([^}]+?)\s*\}\}$/;
+const getv = (p, sc) => { if (p === "true") return true; if (p === "false") return false; if (/^-?\d+(\.\d+)?$/.test(p)) return +p; let o = sc; for (const k of p.split(".")) { if (o == null) return undefined; o = o[k]; } return o; };
+const fill = (t, sc) => t.replace(HOLE, (m, p) => { const v = getv(p, sc); return v == null ? "" : String(v); });
+let TPL = null;
+function parseTpl() {
+  const src = document.getElementById("tpl").textContent;
+  const doc = new DOMParser().parseFromString('<root xmlns="http://www.w3.org/1999/xhtml">' + src + "</root>", "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("template: " + doc.getElementsByTagName("parsererror")[0].textContent.slice(0, 200));
+  TPL = doc.documentElement;
+}
+function kids(node, sc, out) { for (const c of node.childNodes) build(c, sc, out); }
+function build(node, sc, out) {
+  if (node.nodeType === 3) { const t = node.nodeValue; out.push(document.createTextNode(t.indexOf("{{") < 0 ? t : fill(t, sc))); return; }
+  if (node.nodeType !== 1) return;
+  const tag = node.localName;
+  if (tag === "sc-for") { const list = getv(node.getAttribute("list").match(WHOLE)[1], sc) || [], as = node.getAttribute("as"); list.forEach((it, i) => { const s2 = Object.create(sc); s2[as] = it; s2.$index = i; kids(node, s2, out); }); return; }
+  if (tag === "sc-if") { if (getv(node.getAttribute("value").match(WHOLE)[1], sc)) kids(node, sc, out); return; }
+  const el = node.namespaceURI === SVGNS ? document.createElementNS(SVGNS, tag) : document.createElement(tag);
+  el.__h = {}; el.__p = {};
+  for (const a of node.attributes) {
+    const n = a.name, v = a.value;
+    if (n.indexOf("hint-") === 0 || n === "xmlns") continue;
+    const w = v.match(WHOLE);
+    if (/^on[A-Z]/.test(n)) { const f = w ? getv(w[1], sc) : null; if (typeof f === "function") el.__h[n.slice(2).toLowerCase()] = f; continue; }
+    if (n === "value" || n === "checked" || n === "disabled") { el.__p[n] = w ? getv(w[1], sc) : v; continue; }
+    const val = w ? getv(w[1], sc) : (v.indexOf("{{") < 0 ? v : fill(v, sc));
+    if (val == null || val === false) continue;
+    el.setAttribute(n, String(val));
+  }
+  const ch = []; kids(node, sc, ch); ch.forEach((c) => el.appendChild(c));
+  applyProps(el, el, true);
+  out.push(el);
+}
+function applyProps(el, src, fresh) {
+  const p = src.__p || {};
+  if ("disabled" in p) el.disabled = !!p.disabled; else if (!fresh && el.disabled && el.tagName !== "OPTION") el.disabled = false;
+  if ("checked" in p) el.checked = !!p.checked;
+  if ("value" in p) { const v = p.value == null ? "" : String(p.value); if (el.value !== v && (fresh || document.activeElement !== el || el.tagName === "SELECT")) el.value = v; }
+}
+function patch(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && a.namespaceURI !== b.namespaceURI)) { a.replaceWith(b); return; }
+  if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  if (a.hasAttribute("data-keep")) { if (b.getAttribute("data-keep") !== null && b.id === a.id) return; a.replaceWith(b); return; }
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of b.attributes) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  a.__h = b.__h; a.__p = b.__p;
+  const ac = a.childNodes, bc = [...b.childNodes];
+  for (let i = 0; i < bc.length; i++) { if (i < ac.length) patch(ac[i], bc[i]); else a.appendChild(bc[i]); }
+  while (ac.length > bc.length) a.removeChild(a.lastChild);
+  applyProps(a, b, false);
+}
+const KEPT = {};
+const ROOT = () => document.getElementById("app");
+function renderNow() {
+  if (!TPL) parseTpl();
+  const vals = APP.comp.renderVals(), out = [];
+  kids(TPL, vals, out);
+  const holder = document.createElement("div"); out.forEach((n) => holder.appendChild(n));
+  const r = ROOT();
+  const ac = r.childNodes, bc = [...holder.childNodes];
+  for (let i = 0; i < bc.length; i++) { if (i < ac.length) patch(ac[i], bc[i]); else r.appendChild(bc[i]); }
+  while (ac.length > bc.length) r.removeChild(r.lastChild);
+  /* kept panels (signature, self-check, save) live by id: put each back wherever the page now wants it */
+  document.querySelectorAll("#app [data-keep][id]").forEach((el) => { const k = KEPT[el.id]; if (!k) KEPT[el.id] = el; else if (k !== el) el.replaceWith(k); });
+  APP.after && APP.after();
+}
+const APP = { comp: null, queued: false, dirty() { if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; renderNow(); }); } };
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(o) { const u = typeof o === "function" ? o(this.state) : o; this.state = Object.assign({}, this.state, u); APP.dirty(); }
+  forceUpdate() { APP.dirty(); }
+}
+function handler(el, type) { for (let n = el; n && n !== document; n = n.parentNode) { if (n.__h && n.__h[type]) return n.__h[type]; if (n.id === "app") break; } return null; }
+document.addEventListener("click", (e) => { const f = handler(e.target, "click"); if (f) f(e); });
+document.addEventListener("input", (e) => { const t = e.target; if ((t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && t.type === "text")) && t.__h && t.__h.change) t.__h.change(e); });
+document.addEventListener("change", (e) => { const t = e.target; if ((t.tagName === "SELECT" || (t.tagName === "INPUT" && t.type === "checkbox")) && t.__h && t.__h.change) t.__h.change(e); });
+
+/* ===== the lab ===== */
+class Component extends DCLogic {
+  state = this.fresh('guided');
+
+  fresh(mode) {
+    return { mode, step: 0, view: '', nb: mode === 'guided', nbSeen: false, msg: 'Read Avery’s notebook, then close it to begin.', ok: true, hint: false, held: null,
+      sAt: 'bench', heating: false, heated: false, lysed: false, sawCrude: false, shakes: 0, sugarGone: false, poured: false, wound: false,
+      ext: [0, 0, 0, 0, 0], enz: ['', '', '', '', ''], hasR: [0, 0, 0, 0, 0], incubating: false, grown: false, plated: [0, 0, 0, 0, 0], seenP: {}, chemDone: [0, 0, 0],
+      pred: ['', '', '', '', ''], ans: {}, fl: {}, flChecked: false, first: {},
+      sb: { ext: ['1', '1', '1', '1', '0'], enz: ['none', 'protease', 'rnase', 'dnase', 'none'], ran: false } };
+  }
+  componentWillUnmount() { clearTimeout(this._t1); clearTimeout(this._t2); }
+
+  ENZ = { none: ['No enzyme', 'Nothing'], protease: ['Protease (trypsin and chymotrypsin)', 'Proteins'], rnase: ['Ribonuclease', 'RNA'], dnase: ['DNA depolymerase', 'DNA'], siii: ['SIII enzyme', 'Capsule sugar'], ext: ['Dissolved threads', ''], R: ['Living R cells', ''] };
+  TE = ['', 'protease', 'rnase', 'dnase', ''];
+  PARTS = ['Part 1: Introduction', 'Part 2: Purify the extract', 'Part 3: Enzyme tests', 'Part 4: Color tests', 'Part 5: Conclusion and debate'];
+  PART_OF = [0, 1, 1, 1, 1, 2, 2, 2, 3, 4, 4];
+  QN = [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13];
+  STEPS = [
+    ['Avery’s question', 'It is 1944 at the Rockefeller Institute Hospital in New York. Oswald Avery, Colin MacLeod and Maclyn McCarty have spent years on Griffith’s mystery, and they can now make transformation happen in a test tube, with no mouse needed. Read Avery’s notebook to see the candidate molecules.', 'Identify the question', 'What question are Avery, MacLeod and McCarty trying to answer, and why does the answer matter?'],
+    ['Heat-kill and break open the S cells', 'Set the S culture in the water bath and heat it to 65 °C to kill the bacteria. Then add a bile salt (deoxycholate, on the shelf) to break the dead cells open. Tap the chloroform cylinder to look at the crude extract: everything that was inside the S cells.', 'Observe', 'What different kinds of material can you see in the crude extract?'],
+    ['Remove the proteins', 'Shake the extract with chloroform, again and again, until no protein is left (the Sevag method). Each time, the proteins collect as a white layer that is poured off. Tap the cylinder to shake it.', 'Analyze', 'The extract still transforms R cells after the proteins are removed. What does that suggest about protein?'],
+    ['Remove the capsule sugar', 'Pick up the SIII enzyme from the shelf and add it to the extract. It breaks down the S strain’s capsule sugar (polysaccharide).', 'Analyze', 'The extract still transforms R cells after the capsule sugar is destroyed. Why does this rule out the capsule sugar as the transforming principle?'],
+    ['Pull out the threads', 'Wash out the fats (lipids) and pour the extract into alcohol: tap the cylinder. Long white threads appear. Tap the beaker to wind them onto the glass rod. Dissolved again, the threads still transform R cells, even in tiny amounts.', 'Make an inference', 'Which candidate molecules are still possible? Use the evidence so far.'],
+    ['Set up the enzyme tests', 'Use the pipette to put dissolved threads (tap the beaker) into tubes 1 to 4. Then add one enzyme from the shelf to each of tubes 2, 3 and 4: protease to tube 2, ribonuclease to tube 3, DNA depolymerase to tube 4. Tube 1 gets no enzyme and tube 5 gets no extract.', 'Explain the design', 'Why does the experiment need Tube 1 (no enzyme) and Tube 5 (no extract)?'],
+    ['Add R cells and incubate', 'Pick up living R cells (tap the R flask) and add them to every tube. Before the tubes go into the incubator, answer Q6 in Table 1: predict which tubes will grow S colonies. Then tap the incubator.', 'Observe', 'Which tubes now contain S cells? Which do not?'],
+    ['Plate and count colonies', 'Tap each tube to spread a drop onto its own petri dish. Smooth red colonies mean S cells, so transformation happened. Then tap plates 1 and 4 to compare them.', 'Analyze the results', 'Which enzyme stopped the transformation? What does that tell you about the transforming principle?'],
+    ['Color tests', 'Test the purified threads with three color reactions: tap each small tube. Diphenylamine turns deep blue with DNA. The biuret test turns violet with protein. The orcinol test turns green with RNA.', 'Interpret', 'What do the three color tests show the threads are made of?'],
+    ['Conclusion: the transforming principle', 'Every line of evidence points the same way. In February 1944, Avery, MacLeod and McCarty reported that the transforming principle is deoxyribonucleic acid: DNA. Their finding suggested that genes, the units of heredity, are made of DNA, not protein, as most scientists had expected. First complete the summary flowchart (Q11) below Table 2.', 'Claim, evidence, reasoning', 'Claim, evidence, reasoning: what is the transforming principle? Use evidence from the purification, the enzyme tests and the color tests.'],
+    ['Why weren’t people convinced?', 'Many scientists in 1944 still believed genes were made of protein. Proteins are built from 20 different amino acids, so they seemed complex enough to carry instructions, while DNA, with only four building blocks, was thought to be a simple, repeating molecule. Some critics argued that a trace of protein left in the threads might be the real transforming principle, and that what happens in bacteria might not apply to other living things. Avery himself stayed cautious. In 1952, Alfred Hershey and Martha Chase used viruses that infect bacteria to show that DNA, not protein, enters the cell and directs it to make new viruses.', 'Evaluate', 'Imagine you are a scientist in 1944 who doubts Avery’s result. What is your strongest objection, and what new experiment could answer it?']
+  ];
+
+  lo(t) { return t && t[1] && t[1] === t[1].toUpperCase() && /[A-Z]/.test(t[1]) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+
+  rng(seed) { let a = seed; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  W() {
+    const s = this.state;
+    if (s.mode === 'guided') {
+      return { lysed: s.lysed, noProt: s.shakes >= 3, noSugar: s.sugarGone, noLipid: s.poured, threads: s.wound, ext: s.ext.map((x) => (x ? '1' : '0')), enz: s.enz.map((e) => e || 'none'),
+        hasR: s.hasR, grown: s.grown, plated: s.plated, allPlated: s.plated.every(Boolean), chem: s.chemDone, chemAll: s.chemDone.every(Boolean), reveal: s.chemDone.every(Boolean),
+        any: [0, 1, 2, 3, 4].map((i) => !!(s.ext[i] || s.enz[i] || s.hasR[i])) };
+    }
+    const b = s.sb, r = b.ran ? 1 : 0;
+    return { lysed: true, noProt: true, noSugar: true, noLipid: true, threads: true, ext: b.ext, enz: b.enz, hasR: [r, r, r, r, r], grown: b.ran, plated: [r, r, r, r, r], allPlated: b.ran, chem: [1, 1, 1], chemAll: true, reveal: true, any: [1, 1, 1, 1, 1].map(Boolean) };
+  }
+  tf(w, i) { return w.ext[i] === '1' && w.enz[i] !== 'dnase' && !!w.hasR[i]; }
+
+  field(key, w) {
+    const R = this.rng(key.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) | 0), P = (rad) => { const a = R() * 6.283, r = Math.sqrt(R()) * (rad || 118); return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r]; };
+    const f = (v) => v.toFixed(1), T = (x, y, r, sc) => 'translate(' + f(x) + ' ' + f(y) + ')' + (r !== undefined ? ' rotate(' + Math.round(r) + ')' : '') + (sc ? ' scale(' + sc + ')' : '');
+    const o = { cells: [], prot: [], lip: [], sugar: [], threads: [], mols: [], chop: [], colS: [], colR: [], plate: false };
+    const cell = (c, cap) => { const [x, y] = P(); o.cells.push({ tf: T(x, y, R() * 360), c, cap, k: 'jig' + (o.cells.length % 3) }); };
+    const add = (arr, n, rot, sc) => { for (let i = 0; i < n; i++) { const [x, y] = P(); arr.push({ tf: T(x, y, rot ? R() * 360 : undefined, sc ? (0.7 + R() * 0.6).toFixed(2) : undefined) }); } };
+    if (key === 'S') { for (let i = 0; i < 20; i++) cell('#a3202e', 1); return o; }
+    if (key === 'R') { for (let i = 0; i < 22; i++) cell('#3550a6', 0); return o; }
+    if (key === 'X') {
+      if (!w.lysed) return o;
+      if (w.threads) { for (let i = 0; i < 5; i++) { const [x, y] = P(70); o.threads.push({ tf: T(x, y, R() * 180) }); } add(o.mols, 8, true); return o; }
+      if (!w.noProt) add(o.prot, 14, true, true);
+      if (!w.noSugar) add(o.sugar, 16, true);
+      if (!w.noLipid) add(o.lip, 9);
+      add(o.mols, 10, true); return o;
+    }
+    if (key[0] === 'T') {
+      const i = +key[1] - 1; if (!w.any[i]) return o;
+      if (w.ext[i] === '1') { if (w.enz[i] === 'dnase') { for (let k = 0; k < 30; k++) { const [x, y] = P(); o.chop.push({ tf: T(x, y, R() * 180), c: w.reveal ? '#3f68a3' : '#c99a1e' }); } } else add(o.mols, 9, true); }
+      if (w.hasR[i]) { for (let k = 0; k < 12; k++) cell('#3550a6', 0); if (w.grown && this.tf(w, i)) for (let k = 0; k < 6; k++) cell('#a3202e', 1); }
+      return o;
+    }
+    if (key[0] === 'P') { const i = +key[1] - 1; if (!w.plated[i]) return o; o.plate = true; add(o.colR, 18, true); if (this.tf(w, i)) add(o.colS, 8); return o; }
+    return o;
+  }
+
+  view(key, w) {
+    if (!key) return { t: 'Nothing on the stage yet', d: 'Tap a flask, the cylinder, a test tube or a petri dish to look at it.', e1: 'Tap a flask, tube', e2: 'or dish to view it', short: 'nothing yet' };
+    if (key === 'S') return { t: 'Living S strain (red, with capsules)', d: 'Pairs of round cells wrapped in a thick capsule. This is the strain the extract is made from.', short: 'S strain' };
+    if (key === 'R') return { t: 'Living R strain (blue, no capsules)', d: 'The harmless strain that will be transformed. It has no capsule.', short: 'R strain' };
+    if (key === 'X') {
+      if (!w.lysed) return { t: 'No extract yet', d: 'Heat-kill and break open the S cells first.', e1: 'No extract', e2: 'yet', short: 'extract (none yet)' };
+      if (w.threads) return { t: 'Purified threads, dissolved', d: 'Long white fibers that came out of the extract in alcohol, and the molecules they are made of' + (w.reveal ? ' (DNA, blue strands).' : ' (gold). Proteins, capsule sugar and fats are gone.'), short: 'purified threads' };
+      return { t: !w.noProt ? 'Crude extract' : (!w.noSugar ? 'Extract, proteins removed' : (!w.noLipid ? 'Extract, proteins and capsule sugar removed' : 'Extract in alcohol, fats washed out')), d: 'Material from inside the broken S cells:' + (!w.noProt ? ' proteins (purple),' : '') + (!w.noSugar ? ' capsule sugar pieces (dashed red),' : '') + (!w.noLipid ? ' fat droplets (yellow),' : '') + ' and other molecules (gold).', short: 'extract' };
+    }
+    if (key[0] === 'T') {
+      const i = +key[1] - 1, n = i + 1;
+      if (!w.any[i]) return { t: 'Tube ' + n + ' is empty', d: 'The tubes are filled in the enzyme-test step.', e1: 'Tube ' + n, e2: 'is empty', short: 'tube ' + n + ' (empty)' };
+      const parts = [w.ext[i] === '1' ? 'purified extract' : 'no extract'].concat(w.enz[i] !== 'none' ? [this.lo(this.ENZ[w.enz[i]][0])] : []).concat(w.hasR[i] ? ['R cells'] : []);
+      if (!w.grown) return { t: 'Tube ' + n + ': ' + parts.join(' + '), d: w.ext[i] !== '1' ? 'Broth only, no extract.' : (w.enz[i] === 'dnase' ? 'The DNA depolymerase has chopped the long molecules into tiny pieces.' : 'The molecules from the threads are still whole.'), short: 'tube ' + n };
+      return { t: 'Tube ' + n + ' after a night at 37 °C', d: this.tf(w, i) ? 'R cells (blue) and new S cells with capsules (red): transformation happened.' : 'Only R cells (blue). No transformation.', short: 'tube ' + n };
+    }
+    if (key[0] === 'P') {
+      const i = +key[1] - 1, n = i + 1;
+      if (!w.plated[i]) return { t: 'Plate ' + n + ' is blank', d: 'Plates are spread after the tubes have incubated overnight.', e1: 'Plate ' + n, e2: 'is blank', short: 'plate ' + n + ' (blank)' };
+      return { t: 'Plate ' + n + ', close up', d: this.tf(w, i) ? 'Rough blue R colonies and smooth red S colonies.' : 'Only rough blue R colonies.', short: 'plate ' + n };
+    }
+    if (key === 'C') { const T = ['Diphenylamine: deep blue (DNA present).', 'Biuret: no violet (no protein).', 'Orcinol: little or no green (almost no RNA).'], done = T.filter((x, i) => w.chem[i]); return done.length ? { t: 'Color tests on the threads', d: done.join(' '), e1: 'See Table 2', e2: 'for the colors', short: 'color tests' } : { t: 'Color tests', d: 'Tap each small tube to run its test.', e1: 'No tests', e2: 'run yet', short: 'color tests' }; }
+    return { t: '', d: '', short: '' };
+  }
+
+  suspects(w) {
+    const out = (n, note) => ({ name: n, status: 'Ruled out', bg: '#7a7f7a', fg: '#ffffff', tc: 'var(--mute)', strike: 'line-through', note });
+    const open = (n, note) => ({ name: n, status: 'Possible', bg: '#e8c25a', fg: '#2a2218', tc: 'var(--mute)', strike: 'none', note });
+    return [
+      w.noSugar ? out('Capsule sugar (polysaccharide)', 'Still transforms after the SIII enzyme destroyed it.') : open('Capsule sugar (polysaccharide)', 'The S strain’s coat. Not tested yet.'),
+      w.allPlated ? out('Protein', 'Protease did not stop transformation (Tube 2).') : (w.noProt ? { name: 'Protein', status: 'Unlikely', bg: '#c98a3a', fg: '#ffffff', tc: '#9a5a12', strike: 'none', note: 'Removing it with chloroform did not stop transformation.' } : open('Protein', 'Most scientists expect protein to carry heredity.')),
+      w.threads ? out('Lipid (fat)', 'Washing it out did not stop transformation.') : open('Lipid (fat)', 'Not tested yet.'),
+      w.allPlated ? out('RNA', 'Ribonuclease did not stop transformation (Tube 3).') : open('RNA', 'Not tested yet.'),
+      w.chemAll && w.allPlated ? { name: 'DNA', status: 'Identified', bg: '#2d6a3e', fg: '#ffffff', tc: 'var(--ok)', strike: 'none', note: 'Only destroying DNA stopped it, and the threads test positive.' } : (w.allPlated ? { name: 'DNA', status: 'Prime suspect', bg: '#2e5e4e', fg: '#ffffff', tc: 'var(--acc)', strike: 'none', note: 'Only destroying DNA stopped transformation (Tube 4).' } : open('DNA', 'Not tested yet.'))
+    ].map((x) => Object.assign(x, { short: x.name.replace(' (polysaccharide)', '').replace(' (fat)', '') }));
+  }
+
+  flowDefs() {
+    const YN = ['Yes', 'No'], PL = ['R and S colonies', 'R colonies only'];
+    return { p1: [YN, 0], p2: [YN, 0], p3: [YN, 0], p4: [YN, 0], t1: [PL, 0], t2: [PL, 0], t3: [PL, 0], t4: [PL, 1], t5: [PL, 1],
+      c1: [['protein', 'RNA', 'DNA'], 2], c2: [['DNA', 'protein', 'RNA'], 0], c3: [['capsule sugar', 'protein', 'DNA', 'RNA'], 2] };
+  }
+  flowOk(s) { const d = this.flowDefs(); return Object.keys(d).every((k) => s.fl[k] !== undefined && s.fl[k] !== '' && +s.fl[k] === d[k][1]); }
+
+  /* ---- guided actions ---- */
+  expect(s) {
+    const st = s.step, h = s.held, TE = this.TE;
+    if (st === 0) return s.nbSeen ? [] : ['nb'];
+    if (st === 1) { if (s.sAt !== 'bath') return ['S']; if (!s.heated) return s.heating ? [] : ['bath']; if (!s.lysed) return ['b0']; return s.sawCrude ? [] : ['cyl']; }
+    if (st === 2) return s.shakes < 3 ? ['cyl'] : [];
+    if (st === 3) return s.sugarGone ? [] : (h === 'siii' ? ['cyl'] : ['b4']);
+    if (st === 4) { if (!s.poured) return ['cyl']; return s.wound ? [] : ['bk']; }
+    if (st === 5) {
+      const ne = [0, 1, 2, 3].find((i) => !s.ext[i]); if (ne !== undefined) return h === 'ext' ? ['t' + (ne + 1)] : ['bk'];
+      const nz = [1, 2, 3].find((i) => s.enz[i] !== TE[i]); if (nz !== undefined) return h === TE[nz] ? ['t' + (nz + 1)] : ['b' + nz];
+      return [];
+    }
+    if (st === 6) { const nr = [0, 1, 2, 3, 4].find((i) => !s.hasR[i]); if (nr !== undefined) return h === 'R' ? ['t' + (nr + 1)] : ['R']; return s.grown || s.incubating ? [] : ['inc']; }
+    if (st === 7) { const np = [0, 1, 2, 3, 4].find((i) => !s.plated[i]); if (np !== undefined) return ['t' + (np + 1)]; return ['p1', 'p4'].filter((k) => !s.seenP[k]); }
+    if (st === 8) return [0, 1, 2].filter((i) => !s.chemDone[i]).map((i) => 'c' + i);
+    return [];
+  }
+  done(s, k) {
+    return [s.nbSeen, s.lysed && s.sawCrude, s.shakes >= 3, s.sugarGone, s.wound, [0, 1, 2, 3].every((i) => s.ext[i]) && [1, 2, 3].every((i) => s.enz[i] === this.TE[i]),
+      s.grown, s.plated.every(Boolean) && !!s.seenP.p1 && !!s.seenP.p4, s.chemDone.every(Boolean), this.flowOk(s) && !!(s.ans[9] || '').trim(), true][k];
+  }
+  tasks(s) {
+    return [
+      [['Read Avery’s notebook, then close it', s.nbSeen]],
+      [['Set the S culture in the water bath', s.sAt === 'bath'], ['Heat-kill it at 65 °C', s.heated], ['Break the cells open with deoxycholate', s.lysed], ['Look at the crude extract', s.sawCrude]],
+      [['Shake with chloroform 3 times (' + Math.min(s.shakes, 3) + ' of 3)', s.shakes >= 3]],
+      [['Add the SIII enzyme to the extract', s.sugarGone]],
+      [['Wash out fats and pour into alcohol', s.poured], ['Wind the threads onto the glass rod', s.wound]],
+      [['Put dissolved threads into tubes 1 to 4', [0, 1, 2, 3].every((i) => s.ext[i])], ['Tube 2: protease', s.enz[1] === 'protease'], ['Tube 3: ribonuclease', s.enz[2] === 'rnase'], ['Tube 4: DNA depolymerase', s.enz[3] === 'dnase']],
+      [['Add R cells to all 5 tubes', s.hasR.every(Boolean)], ['Q6: Predict all 5 tubes in Table 1', s.pred.every(Boolean)], ['Incubate overnight', s.grown]],
+      [['Spread every tube onto its plate', s.plated.every(Boolean)], ['Compare plates 1 and 4', !!s.seenP.p1 && !!s.seenP.p4]],
+      [['Diphenylamine test (DNA)', !!s.chemDone[0]], ['Biuret test (protein)', !!s.chemDone[1]], ['Orcinol test (RNA)', !!s.chemDone[2]]],
+      [['Q11: Complete the summary flowchart', this.flowOk(s)], ['Q12: Write your conclusion', !!(s.ans[9] || '').trim()]],
+      [['Q13: Write your answer', !!(s.ans[10] || '').trim()]]
+    ][s.step];
+  }
+  wrong(s) {
+    const pre = s.held ? 'Your pipette holds ' + this.lo(this.ENZ[s.held][0]) + '. ' : '';
+    return pre + ['Tap the Avery’s notebook button, read it, then close it.', 'Start with the S strain flask, then the water bath, then the deoxycholate bottle on the shelf. Then tap the cylinder.', 'Tap the chloroform cylinder to shake the extract. Repeat until no protein layer forms.', 'Pick up the SIII enzyme bottle on the shelf, then tap the cylinder.', 'Tap the cylinder to pour the extract into alcohol, then tap the beaker to wind the threads.', 'Fill tubes 1 to 4 with threads from the beaker. Then give tube 2 protease, tube 3 ribonuclease and tube 4 DNA depolymerase (bottles on the shelf).', 'Tap the R flask, then each tube. Then tap the incubator.', 'Tap each tube to spread it onto its plate, then tap plates 1 and 4.', 'Tap each of the three small color-test tubes.', 'Scroll down to complete the flowchart (Q11), then write your conclusion (Q12).', 'Write your answer to Q13.'][s.step];
+  }
+  VIEW = { S: 'S', R: 'R', cyl: 'X', bk: 'X', c0: 'C', c1: 'C', c2: 'C', t1: 'T1', t2: 'T2', t3: 'T3', t4: 'T4', t5: 'T5', p1: 'P1', p2: 'P2', p3: 'P3', p4: 'P4', p5: 'P5' };
+  tap(id) {
+    const s = this.state, g = s.mode === 'guided', say = (m, ok, x) => this.setState(Object.assign({ msg: m, ok: ok !== false }, x || {}));
+    if (id === 'nb') { if (s.nb) say(s.step === 0 && g ? 'Notebook closed. Answer Q1, then tap Next step.' : 'Notebook closed.', true, { nb: false, nbSeen: true, hint: false }); else say('Reading Avery’s notebook.', true, { nb: true }); return; }
+    const look = () => { const k = this.VIEW[id]; if (!k) return false; const vv = this.view(k, this.W()), seenP = Object.assign({}, s.seenP); if (k[0] === 'P' && s.plated[+k[1] - 1]) seenP[id] = 1; say('Viewing ' + vv.short + '.', true, { view: k, seenP, hint: false, sawCrude: s.sawCrude || (k === 'X' && s.lysed) }); return true; };
+    if (!g) { if (!look()) say('In Design your own, choose what goes in each tube on the right.', false); return; }
+    if (this.expect(s).indexOf(id) < 0) { if (look()) return; say(this.wrong(s), false, { hint: true }); return; }
+    this.act(id);
+  }
+  act(id) {
+    const s = this.state, st = s.step, say = (m, x) => this.setState(Object.assign({ msg: m, ok: true, hint: false }, x || {}));
+    if (st === 1) {
+      if (id === 'S') return say('You set the S culture in the water bath. Tap the water bath to heat it.', { sAt: 'bath' });
+      if (id === 'bath') { say('Heating the S culture at 65 °C…', { heating: true }); clearTimeout(this._t1); this._t1 = setTimeout(() => this.setState({ heating: false, heated: true, msg: 'The S cells are dead. Tap the deoxycholate (bile salt) bottle on the shelf to break them open.', ok: true }), 2500); return; }
+      if (id === 'b0') return say('The bile salt broke the dead cells open. Tap the cylinder to look at the crude extract.', { lysed: true, view: 'X' });
+      if (id === 'cyl') return say('Viewing the crude extract.', { view: 'X', sawCrude: true });
+    }
+    if (st === 2 && id === 'cyl') { const n = s.shakes + 1; return say(n < 3 ? 'Shake ' + n + ': a white layer of protein formed and was poured off. Shake again.' : 'Shake 3: no more protein layer forms. The extract still transforms R cells.', { shakes: n, view: 'X' }); }
+    if (st === 3) { if (id === 'b4') return say('You picked up the SIII enzyme. Tap the cylinder to add it.', { held: 'siii' }); if (id === 'cyl') return say('The SIII enzyme broke down the capsule sugar. The extract still transforms R cells.', { held: null, sugarGone: true, view: 'X' }); }
+    if (st === 4) { if (id === 'cyl') return say('Fats washed out, and the extract poured into alcohol. Tap the beaker to wind up the threads.', { poured: true, view: 'X' }); if (id === 'bk') return say('White threads wound onto the glass rod. Dissolved again, they still transform R cells.', { wound: true, view: 'X' }); }
+    if (st === 5) {
+      if (id === 'bk') return say('Your pipette holds dissolved threads. Tap tubes 1 to 4.', { held: 'ext' });
+      if (id === 'b1' || id === 'b2' || id === 'b3') { const e = { b1: 'protease', b2: 'rnase', b3: 'dnase' }[id]; return say('Your pipette holds ' + this.lo(this.ENZ[e][0]) + '. Tap the tube that gets it.', { held: e }); }
+      if (id[0] === 't') { const i = +id[1] - 1; if (s.held === 'ext') { const ext = s.ext.slice(); ext[i] = 1; return say('Added threads to tube ' + (i + 1) + '.', { ext, view: 'T' + (i + 1) }); } const enz = s.enz.slice(); enz[i] = s.held; return say('Added ' + this.lo(this.ENZ[s.held][0]) + ' to tube ' + (i + 1) + '.', { enz, held: null, view: 'T' + (i + 1) }); }
+    }
+    if (st === 6) {
+      if (id === 'R') return say('Your pipette holds living R cells. Tap each tube.', { held: 'R' });
+      if (id[0] === 't') { const i = +id[1] - 1, hasR = s.hasR.slice(); hasR[i] = 1; const all = hasR.every(Boolean); return say('Added R cells to tube ' + (i + 1) + '.' + (all ? ' Now predict (Q6 in Table 1), then tap the incubator.' : ''), { hasR, held: all ? null : 'R', view: 'T' + (i + 1) }); }
+      if (id === 'inc') {
+        const mp = [0, 1, 2, 3, 4].filter((i) => !s.pred[i]);
+        if (mp.length) { this.setState({ msg: 'Predict first: choose Q6 for tube' + (mp.length > 1 ? 's ' : ' ') + mp.map((i) => i + 1).join(', ') + ' in Table 1 (scroll down), then tap the incubator.', ok: false }); return; }
+        say('Overnight at 37 °C…', { incubating: true, held: null }); clearTimeout(this._t2);
+        this._t2 = setTimeout(() => this.setState({ incubating: false, grown: true, msg: 'Morning! Tap each tube to see what grew.', ok: true, view: 'T1' }), 3000); return;
+      }
+    }
+    if (st === 7) {
+      if (id[0] === 't') { const i = +id[1] - 1, plated = s.plated.slice(); plated[i] = 1; return say('Spread tube ' + (i + 1) + ' onto plate ' + (i + 1) + '.' + (plated.every(Boolean) ? ' Now tap plates 1 and 4 to compare them.' : ''), { plated, view: 'P' + (i + 1) }); }
+      if (id[0] === 'p') { const seenP = Object.assign({}, s.seenP); seenP[id] = 1; return say('Viewing plate ' + id[1] + '.', { seenP, view: 'P' + id[1] }); }
+    }
+    if (st === 8 && id[0] === 'c') { const i = +id[1], chemDone = s.chemDone.slice(); chemDone[i] = 1; return say(['Diphenylamine turned deep blue: DNA is present.', 'Biuret stayed blue, with no violet: no protein.', 'Orcinol showed little or no green: almost no RNA.'][i], { chemDone, view: 'C' }); }
+  }
+  filled(n) {
+    const b = this.state, o = Object.assign(this.fresh('guided'), { ans: b.ans, pred: b.pred, fl: b.fl, first: b.first || {} });
+    if (n >= 1) Object.assign(o, { nb: false, nbSeen: true });
+    if (n >= 2) Object.assign(o, { sAt: 'bath', heated: true, lysed: true, sawCrude: true });
+    if (n >= 3) o.shakes = 3;
+    if (n >= 4) o.sugarGone = true;
+    if (n >= 5) Object.assign(o, { poured: true, wound: true });
+    if (n >= 6) Object.assign(o, { ext: [1, 1, 1, 1, 0], enz: ['', 'protease', 'rnase', 'dnase', ''] });
+    if (n >= 7) { Object.assign(o, { hasR: [1, 1, 1, 1, 1], grown: true }); if (!o.pred.every(Boolean)) o.pred = ['S', 'S', 'S', 'R', 'R']; }
+    if (n >= 8) Object.assign(o, { plated: [1, 1, 1, 1, 1], seenP: { p1: 1, p4: 1 } });
+    if (n >= 9) o.chemDone = [1, 1, 1];
+    if (n >= 10) { const d = this.flowDefs(); o.fl = {}; Object.keys(d).forEach((k) => { o.fl[k] = String(d[k][1]); }); o.flChecked = true; }
+    o.step = Math.min(n, 10); o.view = { 2: 'X', 3: 'X', 4: 'X', 5: 'X', 6: 'T4', 7: 'T1', 8: 'P1', 9: 'C' }[o.step] || '';
+    o.msg = 'Teacher shortcut: now at step ' + (o.step + 1) + '.'; return o;
+  }
+
+  renderVals() {
+    const s = this.state, w = this.W(), guided = s.mode === 'guided', set = (o) => this.setState(o), st = this.STEPS[Math.min(s.step, 10)];
+    const v = this.view(s.view, w), fd = this.field(s.view || 'none', w);
+    const ex = guided && s.hint ? this.expect(s) : [];
+    const P = (x, y, ww, hh) => ({ l: (x / 9.6).toFixed(2), t: (y / 4.7).toFixed(2), w: (ww / 9.6).toFixed(2), h: (hh / 4.7).toFixed(2) });
+    const BOT = ['DEOXYCHOL.', 'PROTEASE', 'RIBONUCL.', 'DEPOLYM.', 'SIII ENZ.'], BOTN = ['Deoxycholate (bile salt) bottle', 'Protease bottle (trypsin and chymotrypsin)', 'Ribonuclease bottle', 'DNA depolymerase bottle', 'SIII enzyme bottle'];
+    const H = [['S', 232, 300, 48, 104, 'S strain culture flask'], ['R', 282, 300, 48, 104, 'R strain culture flask'], ['bath', 10, 282, 136, 124, 'Water bath'], ['cyl', 332, 280, 42, 124, 'Extract in the chloroform cylinder'], ['bk', 376, 296, 70, 108, 'Alcohol beaker and glass rod'], ['nb', 152, 356, 78, 50, 'Avery’s notebook'], ['inc', 656, 264, 124, 140, 'Incubator']]
+      .concat([0, 1, 2].map((i) => ['c' + i, 447 + i * 16, 304, 16, 74, ['Diphenylamine test tube (DNA)', 'Biuret test tube (protein)', 'Orcinol test tube (RNA)'][i]]))
+      .concat([0, 1, 2, 3, 4].map((i) => ['b' + i, 26 + i * 72, 108, 48, 66, BOTN[i]]))
+      .concat([0, 1, 2, 3, 4].map((i) => ['t' + (i + 1), 503 + i * 28, 276, 26, 110, 'Test tube ' + (i + 1)]))
+      .concat([0, 1, 2, 3, 4].map((i) => ['p' + (i + 1), 503 + i * 28, 388, 26, 18, 'Petri dish ' + (i + 1)]));
+    const hots = H.map((h) => Object.assign(P(h[1], h[2], h[3], h[4]), { label: h[5], tap: () => this.tap(h[0]), border: ex.indexOf(h[0]) >= 0 ? '3px dashed #e0a526' : '2px solid transparent' }));
+    const TUBEC = (i) => (!w.any[i] ? '#ffffff' : (w.grown && w.hasR[i] ? (this.tf(w, i) ? '#c9a7c9' : '#b7c3e6') : (w.hasR[i] ? '#cdd6ec' : (w.ext[i] === '1' ? '#e9e2c8' : '#f1ecd9'))));
+    const rows = [0, 1, 2, 3, 4].map((i) => {
+      const en = this.ENZ[w.enz[i]] || this.ENZ.none, t = this.tf(w, i), pl = w.plated[i];
+      return { n: String(i + 1), what: (w.ext[i] === '1' ? 'Purified extract' : 'No extract') + ' + ' + this.lo(en[0]) + ' + R cells', destroys: en[1], qn: 'Q6' + 'abcde'[i], predLabel: 'Q6' + 'abcde'[i] + ': prediction for tube ' + (i + 1), pred: s.pred[i], lock: guided && (s.grown || s.incubating),
+        setPred: (e) => { const pred = this.state.pred.slice(); pred[i] = e.target.value; set({ pred }); },
+        predBorder: guided && s.step === 6 && !s.pred[i] && !s.grown ? 'var(--warn)' : 'var(--ansline)', predBw: guided && s.step === 6 && !s.pred[i] && !s.grown ? '2.5px' : '1.5px',
+        col: pl ? (t ? 'Rough R and smooth S' : 'Rough R only') : '—', tf: pl ? (t ? 'Yes' : 'No') : '—', color: pl ? (t ? 'var(--ok)' : 'var(--warn)') : 'var(--mute)' };
+    });
+    const sbRows = [0, 1, 2, 3, 4].map((i) => ({ n: 'Tube ' + (i + 1), ext: s.sb.ext[i], enz: s.sb.enz[i], extLabel: 'Tube ' + (i + 1) + ' extract', enzLabel: 'Tube ' + (i + 1) + ' enzyme',
+      setExt: (e) => { const sb = JSON.parse(JSON.stringify(this.state.sb)); sb.ext[i] = e.target.value; sb.ran = false; set({ sb }); },
+      setEnz: (e) => { const sb = JSON.parse(JSON.stringify(this.state.sb)); sb.enz[i] = e.target.value; sb.ran = false; set({ sb }); } }));
+    const isDone = guided ? this.done(s, s.step) : true, T = guided ? this.tasks(s) : [], todo = T.find((t) => !t[1]);
+    const inHand = s.held ? 'pipette of ' + this.lo(this.ENZ[s.held][0]) : 'nothing';
+    const CHEM = [['D', '#2f4fb0'], ['B', '#9fb7e6'], ['O', '#e9e6d4']];
+    return {
+      guided, sandbox: !guided, guidedOn: guided ? 'on' : '', sandboxOn: guided ? '' : 'on',
+      toGuided: () => set({ mode: 'guided', msg: 'Back to the guided walkthrough.' }), toSandbox: () => set({ mode: 'sandbox', held: null, msg: 'Choose what goes into each tube, then run the test.' }),
+      stepHeader: this.PARTS[this.PART_OF[s.step]] + ' · Step ' + (s.step + 1) + ' of 11', stepTitle: st[0], stepText: st[1], qTag: 'Q' + this.QN[s.step] + ' · ' + st[2], stepQ: st[3],
+      dots: this.STEPS.map((x, i) => ({ bg: i <= s.step ? 'var(--acc)' : 'var(--line)' })),
+      tasks: T.map((t) => ({ t: t[0], sr: t[1] ? ' (done)' : ' (not done)', bg: t[1] ? 'var(--acc)' : 'transparent', op: t[1] ? 1 : 0 })),
+      note: s.step === 10 ? 'Last step: answer Q13, then hand in at the bottom of the page.' : (isDone ? '✓ You can go on.' : 'To go on: ' + (todo ? todo[0].charAt(0).toLowerCase() + todo[0].slice(1) : '') + '.'), noteColor: isDone ? 'var(--ok)' : 'var(--mute)',
+      ansVal: s.ans[s.step] || '', setAns: (e) => { const ans = Object.assign({}, this.state.ans); ans[this.state.step] = e.target.value; set({ ans }); },
+      atStart: s.step === 0, nextLocked: !isDone || s.step === 10,
+      back: () => set({ step: Math.max(0, s.step - 1), msg: '', hint: false }),
+      next: () => { const n = Math.min(10, s.step + 1), auto = { 2: 'X', 3: 'X', 4: 'X', 7: 'T1', 8: 'C' }[n]; set({ step: n, msg: '', hint: false, view: auto || s.view }); },
+      showHint: () => set({ hint: true, msg: this.wrong(s), ok: true }),
+      showTeacher: TEACH() && guided,
+      jumpVal: String(s.step), jumpOpts: this.STEPS.map((x, i) => ({ v: String(i), l: 'Step ' + (i + 1) + ': ' + x[0] })),
+      jumpTo: (e) => set(this.filled(+e.target.value)),
+      finishStep: () => { const n = s.step, o = this.filled(n + 1); if (n < 10) { o.step = n; o.msg = 'Teacher shortcut: step ' + (n + 1) + ' completed. Tap Next step.'; } set(o); },
+      restartLab: () => set(this.fresh('guided')),
+      nbOpen: s.nb, closeNb: () => this.tap('nb'), openNb: () => this.tap('nb'),
+      msg: s.msg || 'Tap items on the bench.', inHandLabel: 'In hand: ' + inHand,
+      runSb: () => set({ sb: Object.assign({}, s.sb, { ran: true }), view: 'P1', msg: 'Incubated overnight and plated. Tap each plate.' }),
+      resetSb: () => set({ sb: { ext: ['1', '1', '1', '1', '0'], enz: ['none', 'protease', 'rnase', 'dnase', 'none'], ran: false }, msg: 'Tubes reset.' }),
+      sbRows,
+      bottles: BOT.map((l, i) => ({ tf: 'translate(' + (30 + i * 72) + ' 112)', l })),
+      bathFill: s.heating ? '#e8a35a' : (w.lysed || s.heated ? '#9cc3d6' : '#c7dde6'), bathGlow: guided && s.heating ? 1 : 0, bathLabel: 'WATER BATH' + (guided && (s.heating || (s.step === 1 && s.sAt === 'bath')) ? ' 65 °C' : ''),
+      bathFlaskOp: guided && s.sAt === 'bath' && !s.lysed ? 1 : 0, hlBath: 0,
+      flasks: [['S', '#e59aa0', 256, guided && s.sAt === 'bath' ? 0 : 0.95], ['R', '#a8b5e0', 306, 0.95]].map((x) => ({ tf: 'translate(' + x[2] + ' 0)', c: x[1], op: x[3], l: x[0] + ' STRAIN' })),
+      cylOp: guided ? (s.lysed && !s.poured ? 0.9 : 0) : 0, protBand: guided && s.lysed && s.shakes >= 1 && s.shakes < 3 ? 1 : 0, beakerOp: w.noLipid ? 0.9 : 0, threadOp: w.threads ? 1 : 0,
+      chem: CHEM.map((c, i) => ({ tf: 'translate(' + (450 + i * 16) + ' 0)', c: w.chem[i] ? c[1] : '#eef2f4', l: c[0] })), hlChem: 0,
+      tubes: [0, 1, 2, 3, 4].map((i) => ({ tf: 'translate(' + (508 + i * 28) + ' 0)', n: String(i + 1), nx: 516 + i * 28, c: TUBEC(i), op: w.any[i] ? 0.95 : 0, hl: 0, sOp: w.plated[i] && this.tf(w, i) ? 1 : 0, rOp: w.plated[i] ? 1 : 0 })),
+      incOp: s.incubating ? 1 : 0, incTubes: s.incubating ? 1 : 0, hlInc: 0,
+      hots, viewingLabel: 'Viewing: ' + v.short,
+      fieldBg: fd.plate ? '#d9cfa8' : '#f2efe4', plateOp: fd.plate ? 1 : 0,
+      cells: fd.cells, prot: fd.prot, lip: fd.lip, sugar: fd.sugar, threads: fd.threads, mols: fd.mols, chop: fd.chop, colS: fd.colS, colR: fd.colR,
+      dnaOp: w.reveal ? 1 : 0, molOp: w.reveal ? 0 : 1, vEmpty1: v.e1 || '', vEmpty2: v.e2 || '', vTitle: v.t, vDesc: v.d, vDescSep: v.d ? ' — ' + v.d : '',
+      suspects: this.suspects(w), rows,
+      cards: this.suspects(w).map((x, i) => { const pos = [[422, 40], [498, 40], [574, 40], [458, 118], [536, 118]][i], rot = [-3, 2, -2, 3, -1][i], stt = x.status, nm = x.short.toUpperCase();
+        return { tf: 'translate(' + pos[0] + ' ' + pos[1] + ') rotate(' + rot + ')', name: nm, fs: nm.length > 9 ? 8 : 10, strike: stt === 'Ruled out' ? 1 : 0, stampOp: stt === 'Possible' ? 0 : 1, qOp: stt === 'Possible' ? 1 : 0,
+          stamp: stt.toUpperCase(), sfs: stt.length > 10 ? 7 : 9, sc: stt === 'Ruled out' ? '#a3202e' : (stt === 'Unlikely' ? '#9a5a12' : '#2d6a3e'), pin: ['#c0392b', '#2e5e9e', '#d4a72c', '#2d6a3e', '#c0392b'][i] }; }),
+      showFlow: guided && s.step >= 9,
+      jumpFlow: guided && s.step === 9, jumpFlowLabel: '↓ Scroll down to the summary flowchart (Q11)',
+      chopC: w.reveal ? '#3f68a3' : '#c99a1e',
+      ...(() => {
+        const d = this.flowDefs(), sel = (id, aria) => { const vv = s.fl[id], has = vv !== undefined && vv !== '', wrong = s.flChecked && (!has || +vv !== d[id][1]);
+          return { v: has ? String(vv) : '', aria, idx: has ? +vv : -1, ok: has && +vv === d[id][1], chosen: has ? d[id][0][+vv] : '____', mark: has ? (+vv === d[id][1] ? '✓' : '✗') : '', opts: d[id][0].map((l, i) => ({ v: String(i), l })), b: wrong ? 'var(--warn)' : 'var(--ansline)', bw: wrong ? '2.5px' : '1.5px',
+            set: (e) => { const fl = Object.assign({}, this.state.fl), first = Object.assign({}, this.state.first || {}); fl[id] = e.target.value; if (first['fl:' + id] === undefined && e.target.value !== '') first['fl:' + id] = e.target.value; set({ fl, first }); } }; };
+        const PUR = ['Proteins removed', 'Capsule sugar destroyed', 'Fats washed out', 'Threads pulled out with alcohol'];
+        const flPur = PUR.map((t, i) => ({ title: t, a: sel('p' + (i + 1), t + ': still transforms?') }));
+        const pts = [[-26, -16], [8, -28], [28, 4], [-4, 12], [-28, 20], [14, 30]];
+        const flTubes = [0, 1, 2, 3, 4].map((i) => { const en = this.ENZ[['none', 'protease', 'rnase', 'dnase', 'none'][i]], a = sel('t' + (i + 1), 'Tube ' + (i + 1) + ' plate'), ext = i < 4, dn = i === 3;
+          return { title: 'Tube ' + (i + 1) + (i === 0 || i === 4 ? ' · control' : ''), what: ext ? 'Threads + ' + this.lo(en[0]).replace(' (trypsin and chymotrypsin)', '') : 'No extract', destroys: en[1], destroysLabel: 'Destroys: ' + en[1], a,
+            mols: ext && !dn ? pts.slice(0, 4).map((q, k) => ({ tf: 'translate(' + q[0] + ' ' + q[1] + ') rotate(' + k * 47 + ')' })) : [],
+            chop: dn ? pts.concat(pts.map((q) => [q[0] + 9, q[1] - 7])).map((q, k) => ({ tf: 'translate(' + q[0] + ' ' + q[1] + ') rotate(' + k * 37 + ')' })) : [],
+            empty: ext ? '' : 'broth only', rOp: a.idx >= 0 ? 1 : 0, sOp: a.idx === 0 ? 1 : 0, qOp: a.idx < 0 ? 1 : 0, plateLine: 'Plate: ' + a.chosen + (a.mark ? ' ' + a.mark : '') }; });
+        const CO = [['Destroying', 'c1', ' was the only thing that stopped transformation.'], ['The purified threads tested positive for', 'c2', '.'], ['So the transforming principle is', 'c3', '.']];
+        const flConc = CO.map((c) => ({ pre: c[0], a: sel(c[1], 'Conclusion: ' + c[0]), post: c[2] }));
+        const ok = Object.keys(d).every((k) => sel(k).ok), nWrong = Object.keys(d).filter((k) => !sel(k).ok).length;
+        const mk = (x) => (x.mark ? ' ' + x.mark : '');
+        return { flPur, flTubes, flConc, checkFlow: () => set({ flChecked: true }), flowColor: ok ? 'var(--ok)' : 'var(--warn)',
+          flowMsg: !s.flChecked ? '' : (ok ? '✓ Your flowchart is complete and correct.' : nWrong + (nWrong > 1 ? ' boxes need' : ' box needs') + ' another look (outlined in red).'),
+          pFlow: [{ title: '1. Purify the extract', t: 'Crude extract -> ' + flPur.map((p) => p.title + ': still transforms? ' + p.a.chosen + mk(p.a)).join(' -> ') },
+            { title: '2. Enzyme tests', t: flTubes.map((x) => x.title + ' (' + x.what + '): ' + x.a.chosen + mk(x.a)).join('; ') },
+            { title: '3. Conclusion', t: flConc.map((c) => c.pre + ' ' + c.a.chosen + c.post + mk(c.a)).join(' ') }] };
+      })(),
+      chemRows: [['Diphenylamine', 'DNA', 'Deep blue', 'The threads contain a lot of DNA.'], ['Biuret', 'Protein', 'No violet', 'No protein is left.'], ['Orcinol', 'RNA', 'Little or no green', 'Almost no RNA.']].map((r, i) => ({ test: r[0], with: r[1], result: w.chem[i] ? r[2] : '—', means: w.chem[i] ? r[3] : '—' }))
+    };
+  }
+}
+/* ===== site: saving, teacher mode, hand-in, full PDF and Grade Report ===== */
+const $ = (s) => document.querySelector(s);
+const BV = window.BVL && window.BVL.user ? window.BVL : null, ME = BV && BV.user() ? BV.profile() : null;
+const KEY = "amm", TITLE = "Avery, MacLeod and McCarty, 1944";
+const TEACH = () => location.hash === "#dev" || !!(BV && BV.preview);
+const KEEP = ["mode", "step", "view", "nbSeen", "sAt", "heated", "lysed", "sawCrude", "shakes", "sugarGone", "poured", "wound", "ext", "enz", "hasR", "grown", "plated", "seenP", "chemDone", "pred", "ans", "fl", "flChecked", "first", "sb"];
+const pick = (s) => { const o = {}; KEEP.forEach((k) => { if (s[k] !== undefined) o[k] = s[k]; }); return o; };
+function loadRec() { try { if (ME) { const r = BV.load(KEY); return (r && r.s) || null; } return JSON.parse(localStorage.getItem("amm-guest") || "null"); } catch (e) { return null; } }
+function stepsDone(g) { const c = APP.comp; let n = 0; for (let k = 0; k < 10; k++) { try { if (c.done(g, k)) n++; } catch (e) {} } if ((g.ans[10] || "").trim()) n++; return n; }
+function saveNow() {
+  const c = APP.comp; if (!c) return; const rec = pick(c.state);
+  try { if (ME) BV.save(KEY, { title: TITLE, summary: stepsDone(c.state) + " of 11 steps finished", s: rec }); else localStorage.setItem("amm-guest", JSON.stringify(rec)); } catch (e) {}
+}
+let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
+window.addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
+
+/* ---- hand-in ---- */
+const WQ = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 7], [6, 8], [7, 9], [8, 10], [9, 12], [10, 13]];
+const subId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)).toUpperCase();
+const sigData = () => { try { return (ME && (BV.load("img:" + KEY + "-sig") || {}).d) || ""; } catch (e) { return ""; } };
+function missing() {
+  const c = APP.comp, g = c.state, need = [];
+  for (let k = 0; k < 9; k++) { if (!c.done(g, k)) { need.push("Finish Step " + (k + 1) + " of the guided walkthrough."); break; } }
+  if (!need.length && !c.flowOk(g)) need.push("Complete the summary flowchart (Q11).");
+  if (!g.pred.every(Boolean)) need.push("Answer Q6: predict every tube in Table 1.");
+  const w = WQ.find(([i]) => (g.ans[i] || "").trim().length < 10); if (w) need.push("Answer Q" + w[1] + " (at least a full sentence).");
+  return need;
+}
+let SIG = null;
+function updHand() {
+  const bf = $("#bfull"), br = $("#brep"), m = $("#hm"); if (!bf || !ME) return;
+  const need = [];
+  if (!ME.teacher || !ME.period) need.push("Choose your teacher and period in Profile settings on the home page.");
+  if (!TEACH()) need.push(...missing());
+  if (!need.length && SIG && SIG.empty()) need.push("Please sign above to turn on the downloads.");
+  const ok = !need.length; bf.disabled = br.disabled = !ok; m.textContent = need[0] || ""; m.style.display = need.length ? "" : "none";
+}
+function mountHand() {
+  const h = $("#hand"); if (!h) return;
+  if (!ME) { h.innerHTML = '<p style="margin:0;font-size:15px;line-height:1.5"><b>Sign in to get your PDFs.</b> Go to the <a href="/rhs/">home page</a>, sign in with your name and PIN, and come back. Your work is not saved to your account until you sign in.</p>'; return; }
+  h.innerHTML = '<p style="margin:0 0 6px;font-size:15px"><b>Honor statement:</b> I completed this lab myself, and these answers are my own work.</p><div id="sigw"></div><p id="hm" style="margin:8px 0;color:var(--warn);font-weight:600;font-size:14px"></p>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="bfull" style="background:#1f5fae;border-color:#1f5fae;color:#fff">Download Full PDF (and Import to Notability)</button><button class="btn" id="brep" style="background:#2d7a3e;border-color:#2d7a3e;color:#fff">Download Grade Report for Schoology</button></div>'
+    + '<p style="margin:8px 0 0;font-size:13px;color:var(--mute)">The full PDF holds every answer, both tables, the suspect list and your flowchart. The grade report is one page for Schoology.</p>';
+  SIG = BV.sigPad($("#sigw"), (BV.load("img:" + KEY + "-sig") || {}).d, () => { BV.save("img:" + KEY + "-sig", { d: SIG.data() }); updHand(); });
+  const run = (b, f) => (b.onclick = async () => { b.disabled = true; saveNow(); try { await f(); } catch (e) { $("#hm").style.display = ""; $("#hm").textContent = "Sorry, the file could not be made (" + e.message + ")."; } finally { setTimeout(updHand, 600); } });
+  run($("#bfull"), buildPDF); run($("#brep"), async () => buildReport()); updHand();
+}
+
+/* ---- pictures for the PDF ---- */
+const PM = 54, PWD = 504;
+const xesc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function svgToJpeg(svg, w, h) { return new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); res(c.toDataURL("image/jpeg", 0.9)); }; im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
+function nest(el, x, y, w, h) { const c = el.cloneNode(true); c.removeAttribute("style"); c.setAttribute("x", x); c.setAttribute("y", y); c.setAttribute("width", w); c.setAttribute("height", h); return new XMLSerializer().serializeToString(c); }
+const T = (x, y, t, o) => `<text x="${x}" y="${y}" font-family="Helvetica,Arial,sans-serif" font-size="${(o && o.s) || 16}" ${o && o.b ? 'font-weight="700"' : ""} text-anchor="${(o && o.a) || "start"}" fill="${(o && o.c) || "#111"}">${xesc(t)}</text>`;
+function wrapWords(t, n) { const out = []; let line = ""; String(t).split(/\s+/).forEach((w) => { if ((line + " " + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); }); if (line) out.push(line); return out; }
+async function pictures(v) {
+  const pics = {};
+  { const W = 1000, H = 120, items = [
+      ['<ellipse rx="17" ry="11" fill="#fff" stroke="#d99aa0"/><ellipse cx="-6" rx="6.5" ry="5.5" fill="#a3202e"/><ellipse cx="6" rx="6.5" ry="5.5" fill="#a3202e"/>', "Living S cell (red), capsule in white"],
+      ['<ellipse cx="-6" rx="6.5" ry="5.5" fill="#3550a6"/><ellipse cx="6" rx="6.5" ry="5.5" fill="#3550a6"/>', "Living R cell (blue), no capsule"],
+      ['<path d="M-18 0c4 -7 8 7 12 0s8 7 12 0s8 7 12 0" stroke="#3f68a3" stroke-width="2.4" fill="none"/>', "DNA from the purified threads"],
+      ['<path d="M-12 -3h6M-2 4h6M8 -4h6M-8 6h5" stroke="#3f68a3" stroke-width="2.6" stroke-linecap="round"/>', "DNA chopped up by DNA depolymerase"],
+      ['<circle r="8" fill="#d9505a" stroke="#a32a35"/>', "Smooth colony: S cells grew"],
+      ['<path d="M-7 -2l4 -5l5 1l3 4l-2 6l-6 2l-4 -3z" fill="#7f90c4" stroke="#5a6ca3"/>', "Rough colony: R cells grew"]];
+    let s = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff" stroke="#bbb"/>` + T(14, 26, "Key", { b: 1, s: 18 });
+    items.forEach((it, i) => { const x = 20 + (i % 3) * 330, y = 54 + Math.floor(i / 3) * 40; s += `<g transform="translate(${x + 22} ${y}) scale(1.2)">${it[0]}</g>` + T(x + 54, y + 6, it[1], { s: 15 }); });
+    pics.key = { src: await svgToJpeg(s + "</svg>", W, H), w: W, h: H }; }
+  const cols = [...document.querySelectorAll("#flow .flcol")];
+  if (cols.length === 5) {
+    const W = 1000, H = 470; let s = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>`;
+    cols.forEach((c, i) => { const x = i * 200, sv = c.querySelectorAll("svg"), ft = v.flTubes[i];
+      if (i) s += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ccc" stroke-width="2"/>`;
+      s += T(x + 100, 24, ft.title, { b: 1, s: 15, a: "middle", c: "#444" }); wrapWords(ft.what, 20).forEach((l, k) => { s += T(x + 100, 48 + k * 19, l, { b: 1, s: 16, a: "middle" }); });
+      s += nest(sv[0], x + 12, 86, 176, 114) + T(x + 100, 226, ft.destroysLabel, { s: 14, a: "middle", c: "#444" }) + T(x + 100, 254, "+ R cells, 37 °C overnight", { s: 13, a: "middle", c: "#444" });
+      s += nest(sv[1], x + 20, 276, 160, 56);
+      wrapWords(ft.plateLine.replace("✓", "(correct)").replace("✗", "(not quite)"), 22).forEach((l, k) => { s += T(x + 100, 366 + k * 20, l, { s: 15, a: "middle" }); }); });
+    pics.flow = { src: await svgToJpeg(s + "</svg>", W, H), w: W, h: H };
+  }
+  return pics;
+}
+
+async function buildPDF() {
+  const c = APP.comp; if (c.state.mode !== "guided") { c.setState({ mode: "guided" }); }
+  renderNow(); await new Promise((r) => setTimeout(r, 80));
+  const v = c.renderVals(), pics = await pictures(v), g = c.state;
+  const d = new PDFDoc(), P = ME || { name: "(name)", teacher: "", period: "", id: "" }, BL = [46, 94, 78], GR = [90, 90, 110], INK = [25, 25, 35], sg = sigData();
+  const pdfs = (t) => String(t == null ? "" : t).replace(/ ?✓/g, " (correct)").replace(/ ?✗/g, " (not quite)").replace(/→/g, "->");
+  { const T0 = d.text.bind(d), W0 = d.wrap.bind(d); d.text = (t, o) => T0(pdfs(t), o); d.wrap = (t, sz, b, w) => W0(pdfs(t), sz, b, w); }
+  const banner = (t, need) => { d.gap(5); d.room(need || 80); const y = d.y; d.box(PM, y, PWD, 18, BL); d.y = y + 4; d.text(t, { size: 10.5, bold: true, color: [255, 255, 255], x: PM + 8, gap: 0 }); d.y = y + 24; };
+  const qa = (lab, q, a) => { d.text(lab + (q ? " · " + q : ""), { size: 8.5, bold: true, color: [70, 100, 90], gap: 0 }); d.text(a && String(a).trim() ? a : "(no answer)", { size: 10, x: PM + 10, w: PWD - 10, gap: 5 }); };
+  const pic = (p, w) => { if (p && p.src) d.image(p.src, p.w, p.h, w, PM + (PWD - w) / 2); };
+  const table = (cw, head, rows) => { const line = (cells, bold, fill) => { const hs = cells.map((t, i) => d.wrap(String(t), 8, bold, cw[i] - 8).length), h = Math.max(...hs) * 10.6 + 5; d.room(h); const y = d.y; let x = PM;
+      cells.forEach((t, i) => { d.box(x, y, cw[i], h, fill || null, [190, 210, 200]); d.y = y + 3; d.text(String(t), { size: 8, bold, color: INK, x: x + 4, w: cw[i] - 8, gap: 0 }); x += cw[i]; }); d.y = y + h; };
+    line(head, true, [232, 242, 236]); rows.forEach((r) => line(r, false)); d.gap(8); };
+  d.text(TITLE + " · Lab notebook", { size: 15, bold: true, color: BL, gap: 1 });
+  d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`, { size: 10, bold: true, gap: 1 });
+  d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}`, { size: 9, color: GR, gap: 2 });
+  d.text(`Progress: ${stepsDone(g)} of 11 steps finished`, { size: 10.5, bold: true, gap: 2 });
+  d.text("Honor statement: I completed this lab myself, and these answers are my own work.", { size: 9, gap: 1 });
+  if (sg) d.image(sg, 1040, 300, 120, PM); d.text(`Signed by ${P.name} on ${new Date().toLocaleString()}`, { size: 8.5, color: GR, gap: 2 }); d.rule([190, 210, 200]);
+  banner("Answers (Q1 to Q13)");
+  c.STEPS.forEach((st, i) => {
+    if (i === 5) qa("Q6 · Predict (Table 1)", "Which tubes will grow S colonies?", [0, 1, 2, 3, 4].map((k) => "Tube " + (k + 1) + ": " + (g.pred[k] === "S" ? "S colonies grow" : g.pred[k] === "R" ? "only R colonies" : "(none)")).join("   "));
+    if (i === 9) qa("Q11 · Build a model", "Summary flowchart", "See the Summary flowchart section below.");
+    qa("Q" + c.QN[i] + " · " + st[2] + " (Step " + (i + 1) + ": " + st[0] + ")", st[3], g.ans[i]);
+  });
+  banner("Suspect list: the candidate molecules", 120);
+  table([150, 90, 264], ["Candidate", "Verdict", "Evidence"], v.suspects.map((x) => [x.name, x.status, x.note]));
+  banner("Table 1 · Enzyme tests", 150);
+  table([34, 170, 70, 80, 90, 60], ["Tube", "What's in it", "Destroys", "Prediction (Q6)", "Colonies", "Transformed?"], v.rows.map((r) => [r.n, r.what, r.destroys, r.pred === "S" ? "S colonies grow" : r.pred === "R" ? "Only R colonies" : "(none)", r.col, r.tf]));
+  banner("Table 2 · Color tests on the purified threads", 110);
+  table([110, 110, 120, 164], ["Test", "Turns color with", "Result", "What it means"], v.chemRows.map((r) => [r.test, r.with, r.result, r.means]));
+  banner("Q11 · Summary flowchart", 380);
+  pic(pics.key, PWD);
+  d.text(v.pFlow[0].title, { size: 9, bold: true, color: [70, 100, 90], gap: 1 }); d.text(v.pFlow[0].t, { size: 9.5, x: PM + 10, w: PWD - 10, gap: 5 });
+  d.text(v.pFlow[1].title, { size: 9, bold: true, color: [70, 100, 90], gap: 1 }); pic(pics.flow, PWD);
+  d.text(v.pFlow[2].title, { size: 9, bold: true, color: [70, 100, 90], gap: 1 }); d.text(v.pFlow[2].t, { size: 9.5, x: PM + 10, w: PWD - 10, gap: 5 });
+  if (BV && BV.pdfSelfCheck) BV.pdfSelfCheck(d, KEY, PWD);
+  const nm = P.name || "Student";
+  d.save(`Avery-MacLeod-McCarty-Lab-${nm.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, (i, N) => `${nm}  ·  ${TITLE}  ·  page ${i} of ${N}`);
+  return d;
+}
+
+function buildReport() {
+  const c = APP.comp, g = c.state, fd = c.flowDefs(), D = { mc: {}, ans: {}, sig: sigData(), pr: {} }, items = [];
+  Object.keys(fd).forEach((id) => { const val = g.fl[id], ans = val !== undefined && val !== "", f = (g.first || {})["fl:" + id], f0 = f !== undefined ? f : val; D.mc["fl" + id] = { d: ans ? 1 : 0, w: ans && String(f0) !== String(fd[id][1]) ? 1 : 0 }; items.push({ id: "fl" + id, kind: "mc", part: "flow" }); });
+  WQ.forEach(([i, q]) => {
+    if (q === 7) { D.ans.w6 = g.pred.some(Boolean) ? [0, 1, 2, 3, 4].map((k) => "Tube " + (k + 1) + ": " + (g.pred[k] === "S" ? "S colonies" : g.pred[k] === "R" ? "only R" : "(none)")).join("; ") : ""; D.pr.w6 = "6. Predict"; items.push({ id: "w6", kind: "w" }); }
+    const id = "w" + q; D.ans[id] = g.ans[i] || ""; D.pr[id] = q + ". " + c.STEPS[i][2]; items.push({ id, kind: "w" });
+  });
+  return BV.gradeReport({ D, title: TITLE, sub: "Honors Biology · Unit 4: The Quest to Discover Life’s Molecular Code", file: "Avery-MacLeod-McCarty", sc: KEY,
+    parts: [["Q11 · Summary flowchart (12 choices)", "flow"]], items: () => items, prompt: (id) => D.pr[id] || id,
+    honor: "Honor statement: I completed this lab myself, and these answers are my own work." });
+}
+
+/* ---- start ---- */
+function boot() {
+  if (!document.getElementById("app") || !document.getElementById("tpl")) return;
+  const c = new Component({}); APP.comp = c; const rec = loadRec();
+  if (rec) { const st = Object.assign(c.fresh(rec.mode === "sandbox" ? "sandbox" : "guided"), rec, { held: null, heating: false, incubating: false, hint: false, nb: !(rec && rec.nbSeen) && rec.mode !== "sandbox" });
+    st.msg = rec.nbSeen ? "Welcome back. Your work was saved." : st.msg; c.state = st; }
+  APP.after = () => { saveSoon(); updHand(); };
+  renderNow();
+  if (BV && BV.mountSavePanel && ME) BV.mountSavePanel($("#svp")); else $("#svp").innerHTML = '<p style="margin:6px 0;font-size:14px">Sign in on the <a href="/rhs/">home page</a> to save your work and get a resume code.</p>';
+  if (ME && BV.selfCheck) BV.selfCheck($("#scx"), KEY, ["Planning controls (tubes 1 and 5)", "Predicting and analyzing the results", "Using evidence to rule out molecules", "Building the summary model", "Judging the strength of the evidence"]);
+  mountHand();
+  window.addEventListener("bvl:teacher", () => APP.dirty());
+  window.__amm = { comp: c, buildPDF, buildReport, renderNow };
+}
+try { boot(); } catch (e) { const a = document.getElementById("app"); if (a) a.innerHTML = '<p style="padding:20px;font:16px sans-serif">Sorry, this lab could not start (' + xesc(e.message) + "). Please reload the page.</p>"; throw e; }
+
+</script>
+</body></html>
