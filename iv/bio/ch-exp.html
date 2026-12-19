@@ -43,10 +43,13 @@ h1{margin:0;font-size:clamp(32px,6.4vw,60px);font-weight:800;line-height:1.05}
 </header>
 <div class="notice"><b>Do the five parts in order.</b> Each part opens when you finish the one before it. Sign in on the <a href="/rhs/?d=bio">home page</a> first so your answers and your PDF are saved. Look for the 🔊 buttons to hear any question read aloud, and the 📖 Word bank button for help with words.</div>
 <div class="grid" id="grid"></div>
+<div id="glc" style="display:contents"></div>
 <p class="foot">You will download a PDF of your work at the end.</p>
 <div id="rs" class="foot"></div>
 </div>
 <script src="/assets/bvl.js"></script>
+<script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/iv/hon/ch-exp/gfx.js"></script>
 <script src="/iv/bio/ch-exp/core.js"></script>
 <script src="/iv/bio/ch-exp/frame.js"></script>
@@ -63,6 +66,9 @@ h1{margin:0;font-size:clamp(32px,6.4vw,60px);font-weight:800;line-height:1.05}
 })();
 function draw(){LAB.load();
  document.getElementById("grid").innerHTML=CH.PARTS.map((p,i)=>{const open=CH.open(i),done=CH.PARTS.some((q,j)=>j>=i&&LAB.D.done[q.id]);
-  return `<div class="card" style="--c:${p.c}"><div class="row"><div class="num">${done?"✓":i+1}</div><div><h2>${p.t}</h2></div></div><p>${p.sub}</p>${open?`<a class="go ${done?"dn":""}" href="${p.u}">${done?"Review ":"Open "}${p.t.replace(/^Part \d: /,"")} →</a>`:`<span class="go soon">🔒 Finish the part before this one</span>`}</div>`}).join("")}
+  return `<div class="card" style="--c:${p.c}"><div class="row"><div class="num">${done?"✓":i+1}</div><div><h2>${p.t}</h2></div></div><p>${p.sub}</p>${open?`<a class="go ${done?"dn":""}" href="${p.u}">${done?"Review ":"Open "}${p.t.replace(/^Part \d: /,"")} →</a>`:`<span class="go soon">🔒 Finish the part before this one</span>`}</div>`}).join("");
+ if(GLC)document.getElementById("grid").appendChild(GLC)}
+const GLC=document.getElementById("glc");
+if(window.VOC)VOC.mountCard(GLC,CH.GID,"bio");
 draw();if(window.BVL)BVL.mountResetActivity(document.getElementById("rs"),"bioch","Cellular Homeostasis (Biology)");addEventListener("pageshow",draw);document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});if(window.BVL){BVL.guard(CH.GID,CH.REL);BVL.loadSchedule(draw)}
 </script></body></html>

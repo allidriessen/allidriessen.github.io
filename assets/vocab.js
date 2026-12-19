@@ -17,10 +17,13 @@ const PEND=[],HOOKS=[];
 V.terms=[];V.settings=[];
 /* One master table, one row per word. Style: Highlight, Tap only or Off (blank = Highlight for science words, Tap only for academic words). Honors definition blank = same as Definition.
    Only rows marked Approved are shown to students; a teacher in preview sees every row. */
+/* Topic column: blank = every activity. eco, me, iv, evo or bs (body systems) (comma-separated for more than one) = only activities on those topics. Same in every course and on the public pages. */
+const TOP={eco:/^eco/,me:/^(me$|matter)/,iv:/^(iv$|inherit)/,evo:/^evo/,bs:/^(bs$|body|human)/};
+const topicList=v=>{const out=[];String(v||"").split(/[,;\n]/).forEach(x=>{x=x.trim().toLowerCase();if(!x)return;for(const k in TOP)if(TOP[k].test(x)&&out.indexOf(k)<0)out.push(k)});return out};
 const buildTerms=t=>table(t).filter(o=>o.term).map((o,i)=>{const tier=String(o.tier).indexOf("3")>=0?3:2,base=o.term.replace(/\s*\([^)]*\)\s*/g," ").trim(),sy=norm(o.style);
- return{i,t:o.term,base,tier,style:/tap/.test(sy)?"tap":(/off|none/.test(sy)?"off":(/high/.test(sy)?"hl":(tier===3?"hl":"tap"))),d:o.definition,dh:o["honors definition"]||"",r:o.respelling,s:o["say it like"],unit:o.unit||"",ok:/^(y|true|1|approved)/i.test(o.approved||""),
+ return{i,t:o.term,base,tier,style:/tap/.test(sy)?"tap":(/off|none/.test(sy)?"off":(/high/.test(sy)?"hl":(tier===3?"hl":"tap"))),d:o.definition,dh:o["honors definition"]||"",r:o.respelling,s:o["say it like"],unit:"",ok:/^(y|true|1|approved)/i.test(o.approved||""),
   forms:[base].concat(String(o["also matches"]||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean)),skip:list(o["skip in"]),
-  cs:/[0-9]/.test(base)||(base===base.toUpperCase()&&/[A-Z]/.test(base))}});
+  tops:topicList(o.topic||o.unit),cs:/[0-9]/.test(base)||(base===base.toUpperCase()&&/[A-Z]/.test(base))}});
 const buildSettings=t=>table(t).filter(o=>o.activity).map(o=>({act:norm(o.activity),part:norm(o.part),mode:/tap only/i.test(o.mode)?"tap":(/off/i.test(o.mode)||!o.mode?"off":"on"),students:/^(y|true|1)/i.test(o["visible to students"]||""),later:/none|off|no/i.test(o["later uses"]||"")?"none":"underline"}));
 const cached=k=>{try{return localStorage.getItem("bvl:voc:"+k)}catch(e){return null}};
 V.load=()=>{const c=D0.csv||{};V.terms=buildTerms(cached("glossary")||c.glossary);V.settings=buildSettings(cached("settings")||c.settings)};
@@ -48,7 +51,8 @@ V.speak=(t,withDef,lv)=>{try{const sy=window.speechSynthesis;if(!sy)return;sy.ca
 const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);border-radius:3px;-webkit-tap-highlight-color:rgba(60,80,160,.15)}
 .vw:focus-visible{outline:3px solid #3a56a8;outline-offset:1px}
 .vw.hl.f{font-weight:700;padding:0 3px;margin:0 -1px}
-.vw.hl.f.v2{background:#fff0a3;color:#1c2140;border-bottom:2px solid #c99700}
+.vw.hl.f.v2{padding:0 1px;margin:0}
+.vw.hl.f.v2{background:#fff8d6;color:inherit;font-weight:inherit;border-bottom:1.5px solid #d9b44a}
 .vw.hl.f.v3{background:#cde5ff;color:#1c2140;border-bottom:3px double #2a65bd}
 .vlater-none .vw.hl:not(.f){border-bottom-color:transparent}
 .vbub{position:absolute;z-index:99999;width:min(340px,calc(100vw - 16px));background:#fff;color:#1c2140;border:2px solid #3a56a8;border-radius:14px;box-shadow:0 10px 30px rgba(10,15,50,.35);padding:12px 14px;font:16px/1.45 'Open Sans',system-ui,sans-serif;text-align:left;font-weight:400}
@@ -62,12 +66,12 @@ const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);bord
 .vtools a,.vtools button{font:700 14px 'Open Sans',system-ui,sans-serif;min-height:38px;padding:5px 12px;border-radius:999px;border:2px solid #3a56a8;background:#fff;color:#3a56a8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .vtools .vlg{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13px}
 .vtools .vlg i{color:#1c2140;font-style:normal;padding:0 5px;border-radius:3px;font-weight:700}
-.vtools .vlg i.v2{background:#fff0a3;border-bottom:2px solid #c99700}.vtools .vlg i.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
+.vtools .vlg i.v2{background:#fff8d6;font-weight:600;border-bottom:1.5px solid #d9b44a}.vtools .vlg i.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
 .ph .vtools{color:#fff}.vtools .vpv{font-size:12px;background:#ece4ff;color:#4b2e83;border-radius:999px;padding:2px 9px}@media (prefers-color-scheme:dark){
 .vw{border-bottom-color:rgba(200,210,245,.65)}
-.vw.hl.f.v2{background:#6b5200;color:#fff6d0;border-bottom:2px solid #ffd23f}
+.vw.hl.f.v2{background:rgba(255,210,63,.14);color:inherit;border-bottom:1.5px solid #c9a227}
 .vw.hl.f.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
-.vtools .vlg i.v2{background:#6b5200;color:#fff6d0;border-bottom:2px solid #ffd23f}
+.vtools .vlg i.v2{background:rgba(255,210,63,.14);color:inherit;font-weight:600;border-bottom:1.5px solid #c9a227}
 .vtools .vlg i.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
 }
 `;
@@ -77,7 +81,8 @@ V.css=addCss;
 const SKIP="button,select,option,textarea,input,script,style,svg,a,summary,label,h1,.spk,.vw,.opt,.dcard,.dz,.dtray,.tag,.wbox,.wbpanel,.wbb,.pbtn,.vtools,.vbub,.toast,.foot,[data-novoc]";
 const X=[];
 function ctxFor(o){const lv=o.level||"bio",st=V.setting(o.act,o.part),act=[];
- V.terms.forEach(t=>{if(!V.usable(t)||t.skip.some(x=>isAct(x,o.act)))return;act.push({t,kind:(st.mode==="on"&&t.style==="hl")?"hl":"tap"})});
+ let tp=String(o.act||"").split("/")[0].toLowerCase();try{const r=B()&&B().row&&B().row(o.act,o.level||"bio");if(r&&r.topic)tp=String(r.topic).toLowerCase()}catch(e){}tp=topicList(tp)[0]||null;
+ V.terms.forEach(t=>{if(!V.usable(t)||t.skip.some(x=>isAct(x,o.act)))return;if(t.tops.length&&tp&&t.tops.indexOf(tp)<0)return;act.push({t,kind:(st.mode==="on"&&t.style==="hl")?"hl":"tap"})});
  const map={},src=[];
  act.forEach(a=>a.t.forms.forEach(f=>{const k=a.t.cs?f:norm(f);map[k]=a;src.push(f)}));
  src.sort((x,y)=>y.length-x.length);
@@ -106,7 +111,7 @@ let bub=null,bubFor=null;
 V.closeBubble=()=>{if(bub){bub.remove();bub=null;try{speechSynthesis.cancel()}catch(e){}}bubFor=null};
 V.openBubble=(el,t,lv)=>{if(bubFor===el){V.closeBubble();return}V.closeBubble();addCss();bubFor=el;
  const b=bub=document.createElement("div");b.className="vbub";b.setAttribute("role","dialog");b.setAttribute("aria-label","Word help: "+t.t);
- b.innerHTML=`<button type="button" class="vx" aria-label="Close">✕</button><div><span class="vt">${esc(t.t)}</span>${t.r?`<span class="vr">${esc(t.r)}</span>`:""}</div><span class="vk v${t.tier}">${TIER[t.tier]}</span>${t.ok?"":'<span class="vk" style="margin-left:6px;border-color:#8a4fa8;background:#ece4ff">Draft</span>'}<p>${esc(V.def(t,lv))}</p><div class="vb"><button type="button" class="vh">🔊 Hear it</button><a class="vgl" href="/glossary.html?c=${lv}&w=${encodeURIComponent(t.t)}" target="_blank" rel="noopener">📖 Glossary</a></div>`;
+ b.innerHTML=`<button type="button" class="vx" aria-label="Close">✕</button><div><span class="vt">${esc(t.t)}</span>${t.r?`<span class="vr">${esc(t.r)}</span>`:""}</div><span class="vk v${t.tier}">${TIER[t.tier]}</span>${t.ok?"":'<span class="vk" style="margin-left:6px;border-color:#8a4fa8;background:#ece4ff">Draft</span>'}<p>${esc(V.def(t,lv))}</p><div class="vb"><button type="button" class="vh">🔊 Hear it</button><a class="vgl" href="/glossary.html?c=${lv}&w=${encodeURIComponent(t.t)}" target="_blank" rel="noopener"><img src="/assets/gl/icon.png" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px">Glossary</a></div>`;
  document.body.appendChild(b);
  const r=el.getBoundingClientRect(),sx=scrollX,sy=scrollY,w=b.offsetWidth,h=b.offsetHeight;
  let left=Math.max(8,Math.min(r.left+sx,sx+innerWidth-w-8)),top=r.bottom+sy+8;if(r.bottom+h+12>innerHeight&&r.top>h+12)top=r.top+sy-h-8;
@@ -119,16 +124,19 @@ V.mount=o=>{const st=V.setting(o.act,o.part);const vis=!!(B()&&B().preview)||st.
  addCss();const c=ctxFor(o);X.push(c);if(V.on())start(c);
  /* tools row: glossary link, on/off switch and a small key */
  const host=o.host||document.querySelector("header.ph")||o.root;const bar=document.createElement("div");bar.className="vtools";
- bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener">📖 Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
+ bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener"><img src="/assets/gl/icon.png" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px">Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
  host.appendChild(bar);const sw=bar.querySelector(".vsw");
  const label=()=>{sw.textContent="Vocabulary help: "+(V.on()?"On":"Off");sw.setAttribute("aria-pressed",V.on())};label();
  sw.onclick=()=>{const p=pref();p.off=V.on();setPref(p);label();V.closeBubble();X.forEach(x=>{if(V.on())start(x);else x.stop&&x.stop()})};
  return c};
 V.refresh=()=>{X.forEach(c=>{c.stop&&c.stop();const n=ctxFor(c.o);Object.assign(c,n);if(V.on())start(c)});PEND.splice(0).forEach(o=>{o.again=1;V.mount(o)});HOOKS.forEach(f=>f())};
 /* link or card on a class page / activity page */
-V.mountLink=(host,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountLink(host,level))}host.innerHTML="";if(!V.glossaryOpen(level))return;addCss();host.innerHTML=`<a href="/glossary.html?c=${level}" style="font:700 17px 'Open Sans',system-ui,sans-serif;color:inherit">📖 Glossary: science words and academic words</a>${B()&&B().preview&&!V.glossaryPublic(level)?'<span style="font-size:13px;opacity:.7"> (teacher preview)</span>':""}`};
+V.mountLink=(host,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountLink(host,level))}host.innerHTML="";if(!V.glossaryOpen(level))return;addCss();host.innerHTML=`<a href="/glossary.html?c=${level}" style="font:700 17px 'Open Sans',system-ui,sans-serif;color:inherit"><img src="/assets/gl/icon.png" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px">Glossary: science words and academic words</a>${B()&&B().preview&&!V.glossaryPublic(level)?'<span style="font-size:13px;opacity:.7"> (teacher preview)</span>':""}`};
+V.mountBanner=(host,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountBanner(host,level))}host.innerHTML="";if(!V.glossaryOpen(level))return;
+ if(!document.getElementById("glban-css")){const st=document.createElement("style");st.id="glban-css";st.textContent=".glban{position:relative;display:block;max-width:960px;margin:28px auto 0;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:#0d3a4a;box-shadow:0 2px 10px rgba(0,0,0,.25)}.glban img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover}.glban .gt{position:absolute;left:clamp(14px,3.5vw,32px);top:50%;transform:translateY(-50%);max-width:52%}.glban b{display:block;font:800 clamp(22px,4.4vw,40px)/1.05 'Open Sans',system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 1px 10px rgba(0,0,0,.45)}.glban span{display:block;margin-top:6px;font:600 clamp(13px,2.1vw,18px)/1.3 'Open Sans',system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.5)}.glban small{display:block;margin-top:4px;font-size:12px;opacity:.8}.glban:hover{box-shadow:0 4px 16px rgba(0,0,0,.35)}.glban:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}";document.head.appendChild(st)}
+ host.innerHTML=`<a class="glban" href="/glossary.html?c=${level}" aria-label="Open the glossary: science words and academic words"><img src="/assets/gl/banner.jpg" alt="" width="1200" height="300"><span class="gt"><b>Glossary</b><span>Science words and academic words</span>${B()&&B().preview&&!V.glossaryPublic(level)?"<small>(teacher preview)</small>":""}</span></a>`};
 V.mountCard=(host,act,level)=>{if(!host)return;if(!host.__h){host.__h=1;HOOKS.push(()=>V.mountCard(host,act,level))}const st=V.setting(act,"");if(!((B()&&B().preview)||st.students)||st.mode==="off"){host.innerHTML="";return}
  const n=V.terms.filter(V.usable).length;
- host.innerHTML=`<div class="card" style="--c:#3a56a8"><div class="row"><div class="num" aria-hidden="true">📖</div><div><h2>Glossary</h2></div></div><p>${n} science and academic words, with how to say them and what they mean. Tap a highlighted word in any part for a quick meaning.</p><a class="go" href="/glossary.html?c=${level}">Open the glossary →</a>${B()&&B().preview&&!st.students?'<p style="font-size:13px;flex:none">Teacher preview: students do not see this yet.</p>':""}</div>`};
+ host.innerHTML=`<div class="card" style="--c:#3a56a8"><div class="row"><div class="num" aria-hidden="true" style="background:none;box-shadow:none"><img src="/assets/gl/icon.png" alt="" width="44" height="44" style="display:block"></div><div><h2>Glossary</h2></div></div><p>${n} science and academic words, with how to say them and what they mean. Tap a highlighted word in any part for a quick meaning.</p><a class="go" href="/glossary.html?c=${level}">Open the glossary →</a>${B()&&B().preview&&!st.students?'<p style="font-size:13px;flex:none">Teacher preview: students do not see this yet.</p>':""}</div>`};
 if(D0.urls&&(D0.urls.bio||D0.urls.hon||D0.urls.settings))setTimeout(()=>V.fetchSheets(V.refresh),0);
 })();

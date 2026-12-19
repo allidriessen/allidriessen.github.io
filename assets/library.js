@@ -1,7 +1,7 @@
 /* Builds the list of activities for the open-access page and the catalog.
    Source: the Release Dates sheet (Publish tab) when it can be read; otherwise the activities in /assets/units.js. */
 window.LIB=(function(){
-var TOPICS=[{id:"eco",title:"Ecosystem Interactions & Dynamics"},{id:"me",title:"Matter & Energy"},{id:"iv",title:"Inheritance & Variation"},{id:"evo",title:"Evolution"}];
+var TOPICS=[{id:"eco",title:"Ecosystem Interactions & Dynamics"},{id:"me",title:"Matter & Energy"},{id:"iv",title:"Inheritance & Variation"},{id:"evo",title:"Evolution"},{id:"bs",title:"Body Systems"}];
 var SUBS={iv:["Cells & Cell Processes","Cell Cycle & Cancer","DNA, Genes & Proteins","Heredity & Genetics","Reproduction & Variation"]};
 var TYPES={lab:"Lab",exp:"Exploration",sim:"Simulation"};
 function typeOf(id,sheetType){var s0=(sheetType||"").toLowerCase();if(s0.indexOf("data")===0||s0.indexOf("ref")===0)return"Data";if(s0.indexOf("lab")===0)return"Lab";if(s0.indexOf("sim")===0)return"Simulation";if(s0.indexOf("expl")===0)return"Exploration";var m=id.match(/-(lab|exp|sim)$/);if(m)return TYPES[m[1]];var s=(sheetType||"").toLowerCase();return s.indexOf("lab")===0?"Lab":s.indexOf("sim")===0?"Simulation":s.indexOf("expl")===0?"Exploration":""}

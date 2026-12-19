@@ -113,4 +113,7 @@ addEventListener("bvl:teacher",tAll);
 const m=/^#p([1-6])$/.exec(location.hash);
 drawTabs();show(m?+m[1]:1,null,true);
 if(window.BVL){BVL.mountResetActivity(document.getElementById("rs"),x=>x.startsWith("cancer-cell-exploration-")||x==="cce-ws"||x==="sc:cce"||x.startsWith("img:sk:")||(x.startsWith("img:")&&!/^img:(ch|ervl|bioch|biolife):/.test(x)),"Cancer Cell Exploration");BVL.mountSavePanel(document.getElementById("sv"));BVL.guard("iv/hon/cce-exp");BVL.loadSchedule(()=>{drawTabs()})}
-</script></body></html>
+</script><script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>if(window.VOC)try{VOC.mount({act:"iv/hon/cce-exp",root:document.querySelector(".wrap")||document.querySelector("main")||document.body,host:document.querySelector("header.ph,header")||undefined,level:"hon"})}catch(e){}</script>
+</body></html>

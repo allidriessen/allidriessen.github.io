@@ -164,7 +164,7 @@ B.mountGear=()=>{if(window.BVL_NOGEAR||document.getElementById("bvlgear"))return
 /* Where "back" and "Home" should go depends on where the visitor came from (see B.fixBack): the class pages (RHS) or the Open Access pages. */
 B.fromOpen=()=>{try{const f=sessionStorage.getItem("bvl:from"),u=B.user&&B.user();if(f==="open")return true;if(f==="rhs")return false;return !u&&!B.preview}catch(e){return !(B.user&&B.user())}};
 B.homeUrl=()=>{if(/^\/openaccess\//.test(location.pathname))return ROOT+"openaccess/";if(B.fromOpen())return ROOT+"openaccess/";const c=B.course&&B.course();return c?B.courseUrl(c):ROOT+"rhs/"};
-B.isActivity=()=>/^\/(iv|me|eco|evo)\/(hon|bio)\//.test(location.pathname)&&!/\/cce-exp\/p/.test(location.pathname);
+B.isActivity=()=>/^\/(iv|me|eco|evo|bs)\/(hon|bio)\//.test(location.pathname)&&!/\/cce-exp\/p/.test(location.pathname);
 /* the unit an activity belongs to, found from units.js */
 /* Which unit an activity belongs to FOR EACH COURSE. units.js gives the default (BVL_UNITS for Honors, BVL_UNITS_BIO for Biology, BVL_UNITS_CON for Concepts);
    the sheet's hon_unit / bio_unit / con_unit column (a unit number) overrides it for that course only. */
@@ -236,9 +236,9 @@ B.ACT={
  "iv/bio/ch-exp":{name:"Cellular Homeostasis (Biology)",m:keyMatch("bioch")},
  "iv/bio/cc-exp":{name:"The Cell Cycle (Biology)",m:keyMatch("biocc")},
  "iv/bio/cce-exp":{name:"Cancer Cell Exploration (Concepts)",m:keyMatch("bioce")},
- "iv/hon/unit3-review":{name:"Unit 3 Review practice scores",m:x=>x==="rv:hon3"}};
+ "iv/hon/cd-review":{name:"Cellular Dynamics Review practice scores",m:x=>x==="rv:hon3"}};
 /* ---- review scores (practice tests): one saved record per unit review; shown on My work as a box per unit with a graph over time ---- */
-B.REVIEWS=[{key:"rv:hon3",id:"iv/hon/unit3-review",url:"/iv/hon/unit3-review.html",name:"Unit 3 review: Cellular Dynamics",release:"2099-01-01"}];
+B.REVIEWS=[{key:"rv:hon3",id:"iv/hon/cd-review",url:"/iv/hon/cd-review.html",name:"Cellular Dynamics Review",release:"2099-01-01"}];
 B.scoreGraph=at=>{if(!at||!at.length)return"";const W=640,H=240,L=40,R=14,T=26,Bm=34,n=at.length,px=i=>n===1?L+(W-L-R)/2:L+(W-L-R)*i/(n-1),py=v=>T+(H-T-Bm)*(1-v/100);
  const dt=t=>{try{return new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"})}catch(e){return""}};
  let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line graph of review scores over attempts" style="width:100%;max-width:640px;height:auto;display:block;color:#1f1b2e"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff" rx="10"/>';
@@ -531,7 +531,7 @@ B.mountVoice=el=>{if(!window.speechSynthesis){el.innerHTML='<p class="bvl-s">Rea
 B.persist=()=>{try{if(B.user()&&navigator.storage&&navigator.storage.persist){const p=get("persisted");if(p&&p.r)return;navigator.storage.persist().then(r=>set("persisted",{r:!!r,t:Date.now()})).catch(()=>{})}}catch(e){}};
 B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.classList.contains("emb"))return;
  const SS=sessionStorage;
- if(B.browserKind()==="app"&&!SS.getItem("bvl:appnote")&&/^\/(rhs|iv|me|eco|evo)\//.test(location.pathname)){const d=document.createElement("div");d.id="bvlapp";d.setAttribute("role","note");
+ if(B.browserKind()==="app"&&!SS.getItem("bvl:appnote")&&/^\/(rhs|iv|me|eco|evo|bs)\//.test(location.pathname)){const d=document.createElement("div");d.id="bvlapp";d.setAttribute("role","note");
   d.style.cssText="position:relative;z-index:60;background:#fff3cd;color:#3a2e00;border-bottom:3px solid #e0a526;padding:10px 14px;font:14px/1.4 'Open Sans',system-ui,sans-serif";
   d.innerHTML="<b>⚠️ This page looks like it is open inside another app (like Schoology).</b> Work saved here may not be there when you open the site in Safari. For the best results, open this page in <b>Safari</b> (or Chrome) and always use the same one. <span style='display:block;margin-top:4px'>Tap the <b>Safari / compass</b> or <b>share</b> icon, or the <b>⋯</b> menu, then choose <b>Open in Safari</b>.</span> <button type='button' id='bvlcp' style='margin-top:6px;font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #b8860b;background:#fff;padding:6px 12px;cursor:pointer'>Copy page link</button> <button type='button' id='bvlx' style='margin:6px 0 0 6px;font:700 14px inherit;font-family:inherit;border-radius:8px;border:2px solid #b8860b;background:#fff;padding:6px 12px;cursor:pointer'>Got it</button>";
   document.body.insertBefore(d,document.body.firstChild);
@@ -547,7 +547,7 @@ B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.
  B.persist()}catch(e){}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>B.safetyUI());else setTimeout(()=>B.safetyUI(),0);
 /* activity page wording shared by page headers, PDFs and Grade Reports (Catalog title, context line) */
-(function(){var TOPIC={eco:"Ecosystem Interactions & Dynamics",me:"Matter & Energy",iv:"Inheritance & Variation",evo:"Evolution"},
+(function(){var TOPIC={eco:"Ecosystem Interactions & Dynamics",me:"Matter & Energy",iv:"Inheritance & Variation",evo:"Evolution",bs:"Body Systems"},
  RHS={hon:"RHS Honors Biology",bio:"RHS Biology",con:"RHS Concepts of Biology"},
  PUB={hon:"Honors Biology",bio:"Biology",con:"Biology"},
  KIND={lab:"Lab",exp:"Exploration",expl:"Exploration",exploration:"Exploration",sim:"Simulation",simulation:"Simulation",data:"Data & reference",ref:"Data & reference",review:"Review"};

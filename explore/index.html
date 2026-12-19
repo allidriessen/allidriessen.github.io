@@ -51,8 +51,9 @@ h1.pg{margin:0;font-size:clamp(26px,4.4vw,40px);font-weight:800;line-height:1.1}
 .row.eco{--s1:rgba(8,40,92,.7);--s2:rgba(8,40,92,.4);--s3:rgba(8,40,92,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#E6F0E0;--ph:#3d8b5a}
 .row.me{--s1:rgba(60,36,4,.7);--s2:rgba(60,36,4,.4);--s3:rgba(60,36,4,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#FBF1DA;--ph:#c98a1c}
 .row.iv{--s1:rgba(18,6,43,.7);--s2:rgba(18,6,43,.4);--s3:rgba(18,6,43,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#F1EAFB;--ph:#7a5fd0}
+.row.bs{--s1:rgba(60,6,10,.72);--s2:rgba(60,6,10,.42);--s3:rgba(60,6,10,0);--tc:#fff;--ts:0 1px 14px rgba(0,0,0,.35);--pn:#FBEAEA;--ph:#c0392b}
 .row.evo{--s1:rgba(255,241,227,.86);--s2:rgba(255,241,227,.5);--s3:rgba(255,241,227,0);--tc:#4A2A17;--ts:none;--pn:#FFF0E3;--ph:#d9783a}
-@media(prefers-color-scheme:dark){.row.eco{--pn:#1a2a22}.row.me{--pn:#2a2212}.row.iv{--pn:#221a35}.row.evo{--pn:#2b1f18}}
+@media(prefers-color-scheme:dark){.row.eco{--pn:#1a2a22}.row.me{--pn:#2a2212}.row.iv{--pn:#221a35}.row.evo{--pn:#2b1f18}.row.bs{--pn:#2e1a1c}}
 .pan{padding:16px;background:var(--pn)}.pan[hidden]{display:none}
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .act{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:2px solid transparent;border-radius:14px;padding:10px;min-height:64px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
@@ -102,7 +103,7 @@ var level="bio";try{level=localStorage.getItem("bvl:oalevel")||"bio"}catch(e){}i
 var items=[];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function shown(a){return BVL.preview||BVL.released({id:a.id,release:a.release},"pub")}
-var ART={eco:"/assets/oa/banner-eco.jpg",me:"/assets/oa/banner-me.jpg",iv:"/assets/oa/banner-iv.jpg",evo:"/assets/oa/banner-evo.jpg"},POS={eco:"50% 62%"};
+var ART={eco:"/assets/oa/banner-eco.jpg",me:"/assets/oa/banner-me.jpg",iv:"/assets/oa/banner-iv.jpg",evo:"/assets/oa/banner-evo.jpg",bs:"/assets/oa/banner-bs.jpg"},POS={eco:"50% 62%"};
 var open={};
 function ordOf(a){var b=a.entry&&a.entry.blk||{},o=[(b.pub||{}).ord,(b[level]||{}).ord];for(var i=0;i<o.length;i++){var n=parseFloat(o[i]);if(!isNaN(n))return n}return 1e6}
 function draw(){
