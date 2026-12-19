@@ -18,7 +18,7 @@ CH.init=cfg=>{const i=CH.idx(cfg.id),P=CH.PARTS[i];
  LAB.load();LAB.part=cfg.id;
  document.title=P.t+" · "+CH.TITLE;
  if(!CH.open(i)){document.body.innerHTML='<div class="gate"><h1>Finish the earlier part first</h1><p>This activity is done in order. Complete <b>'+CH.PARTS[i-1].t+'</b> before opening this part.</p><p><a href="/iv/hon/ch-exp.html">← Back to lesson home</a></p></div>';throw new Error("locked")}
- const hdr=`<header class="ph"><a href="/iv/hon/ch-exp.html">← Back to lesson home</a><div class="ey">Honors Biology · Unit 3</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>`;
+ const hdr=`<header class="ph"><a href="/iv/hon/ch-exp.html">← Back to lesson home</a><div class="ey" data-pgx="ctx">${(window.BVL&&BVL.ctxLine&&BVL.ctxLine())||""}</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>`;
  const foot=`<div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="toast" id="toast" hidden></div>`;
  const notin=`<div id="notin" class="info" hidden><b>Not signed in.</b> You can try the activity, but your answers will not be saved and you cannot make a PDF. <a href="/rhs/">Sign in on the home page</a>.</div>`;
  const wrap=document.getElementById("shell");wrap.innerHTML=(cfg.bench?"":`<div class="wrap">`)+hdr+notin+`<main id="pg"></main>`+foot+(cfg.bench?"":`</div>`);

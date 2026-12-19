@@ -72,7 +72,7 @@ details.hint{background:#fff7d6;color:#3a2e00;border:2px solid #e8c95a;border-ra
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Exploratory Biology">
 <link rel="manifest" href="/assets/site.webmanifest"></head><body><div class="wrap">
-<div class="top"><div><h1>Regulation of the Cell Cycle</h1><div class="sub">Honors Biology · Unit 3 Cellular Dynamics</div><div class="sub">Read, write, and build your answers right on the cell cycle wheel. Your notebook becomes a PDF at the end.</div></div></div>
+<div class="top"><div><div data-pg="ctx"></div><h1 data-pg="title">Regulation of the Cell Cycle</h1><div class="sub" data-pg="desc">Read, write, and build your answers right on the cell cycle wheel. Your notebook becomes a PDF at the end.</div></div></div>
 <div class="top"><div class="prog" id="prog"></div><span class="sub" id="who"></span></div>
 <div class="app"><div id="stagewrap"><div id="stage"></div></div><div id="nb"></div></div>
 <div class="foot"><span id="tmsg" class="sub"></span><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options" hidden>⚙</span></div>
@@ -564,7 +564,7 @@ async function buildPDF(){const d=new PDFDoc(),A=S.a,INK=[25,25,35],BL=[58,86,16
  const qa=(lab,q,a)=>{d.text(lab+" · "+String(q).replace(/<[^>]+>/g,""),{size:8.5,bold:true,color:[90,96,130],gap:0});d.text(a&&String(a).trim()?a:"(no answer)",{size:10,x:PM+10,w:PWD-10,gap:4})};
  const img=async(svg,pw,ph,wpt)=>{const j=await svgToJpeg(svg,pw,ph);if(j)d.image(j,pw,ph,wpt,PM+(PWD-wpt)/2)};
  const P=ME||{name:S.name||"(name)",teacher:"",period:"",id:""},sc=scoreAll(),sg=sigData();
- d.text("Regulation of the Cell Cycle · Cell Cycle Notebook",{size:15,bold:true,color:BL,gap:1});
+ d.text((window.BVL&&BVL.pageTitle?BVL.pageTitle("Regulation of the Cell Cycle"):"Regulation of the Cell Cycle")+" · Cell Cycle Notebook",{size:15,bold:true,color:BL,gap:1});d.text(BVL.ctxLine&&BVL.ctxLine()||"",{size:8.5,color:[90,90,110],gap:2});
  d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`,{size:10,bold:true,gap:1});
  d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}`,{size:9,color:[90,90,110],gap:2});
  d.text(`Score: ${sc.ok} of ${sc.n} auto-checked items correct on the first try  (${sc.ans} of ${sc.n} answered)`,{size:10.5,bold:true,gap:2});
@@ -605,7 +605,7 @@ async function buildPDF(){const d=new PDFDoc(),A=S.a,INK=[25,25,35],BL=[58,86,16
  d.text(S.a.tissue==="breast"?"Back to the case: the pathology lab slides three trays toward you…":"Back to the case: Dr. Brooks slides three trays toward you…",{size:9.5,bold:true,color:[150,110,0],gap:1});
  qa("Q9","Which two kinds of problems might the cells on a tray have? What would you look for?",A.p6d);
  if(BV&&BV.pdfSelfCheck)BV.pdfSelfCheck(d,"rcc",PWD);
- const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,N)=>`${nm}  ·  Regulation of the Cell Cycle  ·  page ${i} of ${N}`);return d}
+ const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,N)=>`${nm}  ·  ${BVL.pageTitle?BVL.pageTitle("Regulation of the Cell Cycle"):"Regulation of the Cell Cycle"}  ·  page ${i} of ${N}`);return d}
 const subId=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
 const sigData=()=>{try{return ME&&(BV.load("img:rcc-sig")||{}).d||""}catch(e){return""}};
 /* first-try score over every auto-checked item (drag labels, scenarios, drop-downs, trials) */
@@ -628,8 +628,8 @@ function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||
  const chk="V-"+(()=>{let h=2166136261;const s=[P.id,sc.ok,sc.n,sc.ans,SID,now.toISOString().slice(0,10)].join("|");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).toUpperCase().padStart(8,"0")})();
  const wr=WR.map(([p,id,k])=>({lab:`P${p} Q${QN[p][k]}`,txt:(S.a[id]||"")}));const wans=wr.filter(x=>x.txt.trim()).length;
  const doneAll=[0,1,2,3,4,5].every(i=>S.done[i]);
- d.text("Regulation of the Cell Cycle: Grade Report",{size:16,bold:true,color:BL,gap:0});
- d.text("Honors Biology · Unit 3 Cellular Dynamics: The Life & Death of a Cell",{size:8.5,color:GR,gap:2});d.rule([190,198,225]);
+ d.text((window.BVL&&BVL.pageTitle?BVL.pageTitle("Regulation of the Cell Cycle"):"Regulation of the Cell Cycle")+": Grade Report",{size:16,bold:true,color:BL,gap:0});
+ d.text(BVL.ctxLine&&BVL.ctxLine()||"Honors Biology",{size:8.5,color:GR,gap:2});d.rule([190,198,225]);
  let y=d.y;d.at("Name: "+P.name,PM,y,10,true,[20,20,30]);d.at("Student ID: "+P.id,PM+250,y,10,true,[20,20,30]);
  d.at("Teacher: "+P.teacher+"     Period: "+P.period,PM,y+14,9.5,false,[20,20,30]);d.at("Submission ID: "+SID,PM+250,y+14,9.5,false,[20,20,30]);
  d.at("Date: "+now.toLocaleString(),PM,y+27,9,false,GR);d.at("Verification code: "+chk,PM+250,y+27,9,false,GR);d.y=y+44;
@@ -645,7 +645,7 @@ function buildReport(){const d=new PDFDoc(),BL=[58,86,168],GR=[90,90,110],P=ME||
  {const sl=BV&&BV.scLine?BV.scLine("rcc"):"";d.y+=4;d.at("Self-reflection (0 to 5, 5 = I get it!):  "+(sl||"not rated"),PM,d.y,8.5,true,BL);d.y+=12}
  d.y+=4;d.at("Honor statement: I completed this work myself, in my own words.",PM,d.y,8.5,true,[25,25,35]);d.y+=13;
  {const ys=d.y;if(sg)d.image(sg,1040,300,130,37,PM);else d.at("(No signature)",PM,ys,9,false,[170,60,60]);d.at("Signed by "+P.name+" on "+now.toLocaleString(),PM+150,ys+14,8.5,false,GR)}
- const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-Grade-Report-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,Nn)=>`${nm}  ·  Regulation of the Cell Cycle  ·  Grade report`);return d}
+ const nm=S.name||"Student";d.save(`Regulation-of-the-Cell-Cycle-Grade-Report-${nm.replace(/[^A-Za-z0-9]+/g,"-")}.pdf`,(i,Nn)=>`${nm}  ·  ${BVL.pageTitle?BVL.pageTitle("Regulation of the Cell Cycle"):"Regulation of the Cell Cycle"}  ·  Grade report`);return d}
 /* hand-in box at the end of Part 6 */
 let SIG=null;
 function completeNow(){return TEACH()||([0,1,2,3,4].every(i=>S.done[i])&&Object.keys(DEF).every(isDone))}

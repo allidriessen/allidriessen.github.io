@@ -3,7 +3,7 @@
    Needs /assets/bvl.js, /iv/hon/ch-exp/gfx.js, /iv/bio/ch-exp/core.js (with window.LAB_KEY set) and /iv/bio/life-exp/cell.js first. */
 (function(){
 const CH=window.CH=window.CH||{};
-CH.HOME="/iv/bio/life-exp.html";CH.GID="iv/bio/life-exp";CH.REL="2026-11-30";CH.EY="Biology · Unit 3";
+CH.HOME="/iv/bio/life-exp.html";CH.GID="iv/bio/life-exp";CH.REL="2026-11-30";
 CH.PARTS=[
  {id:"p1",u:"/iv/bio/life-exp/p1.html",t:"Part 1: Meet the Cell",sub:"Look at a drop of pond water under a microscope. What do you notice?",c:"#3a56a8"},
  {id:"p2",u:"/iv/bio/life-exp/p2.html",t:"Part 2: Eating for Energy",sub:"Watch the cell find food, eat it and digest it.",c:"#2f8f83"},

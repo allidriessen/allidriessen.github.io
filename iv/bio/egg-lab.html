@@ -81,8 +81,9 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px
 @media print{.tbar,.btn{display:none}}
 </style></head><body>
 <div class="wrap">
-<h1>Egg Osmosis Lab</h1>
-<p class="sub">Predict what happens to an egg without its shell when it soaks in two different liquids, then collect data and see what is really happening.</p>
+<div data-pg="ctx"></div>
+<h1 data-pg="title">Egg Osmosis Lab</h1>
+<p class="sub" data-pg="desc">Predict what happens to an egg without its shell when it soaks in two different liquids, then collect data and see what is really happening.</p>
 <div id="vh"></div>
 <div id="tbar"></div>
 <ol class="steps" id="steps" aria-label="Lab steps"></ol>
@@ -233,7 +234,8 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:8px 8px
 (function(){
 "use strict";
 const BV=window.BVL&&BVL.user?BVL:null,ME=BV&&BV.user()?BV.profile():null;
-const KEY="egg",TITLE="Egg Osmosis Lab",SUB="Biology · Unit 3: Cellular Dynamics";
+const KEY="egg",TITLE="Egg Osmosis Lab",SUB="Biology";
+const PT = () => (window.BVL && BVL.pageTitle ? BVL.pageTitle(TITLE) : TITLE);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TEACH=()=>!!(BV&&BV.preview)||location.hash==="#dev";
 const REDUCE=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -301,7 +303,7 @@ function allAns(ids){return ids.every(i=>answered(i))}
 
 /* ---------- saving ---------- */
 function load(){try{if(ME){const r=BV.load(KEY);return r&&r.s||null}return JSON.parse(localStorage.getItem("egg-guest")||"null")}catch(e){return null}}
-function save(){const n=IDS.filter(answered).length,rec=Object.assign({},S);try{if(ME)BV.save(KEY,{title:TITLE,summary:n+" of "+IDS.length+" questions answered",s:rec});else localStorage.setItem("egg-guest",JSON.stringify(rec))}catch(e){}}
+function save(){const n=IDS.filter(answered).length,rec=Object.assign({},S);try{if(ME)BV.save(KEY,{title:PT(),summary:n+" of "+IDS.length+" questions answered",s:rec});else localStorage.setItem("egg-guest",JSON.stringify(rec))}catch(e){}}
 let st=0;const saveSoon=()=>{clearTimeout(st);st=setTimeout(save,400)};
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
 
@@ -466,7 +468,7 @@ function sentText(){return SENT.map(s=>s.map(x=>/^q12/.test(x)?(S.A[x]||"____"):
 function buildPDF(){const d=new PDFDoc(),P=ME||{name:"(name)",teacher:"",period:"",id:""},BL=[27,106,165],GR=[90,90,110],INK=[25,25,35],sg=sigData(),m=M();
  const banner=t=>{d.gap(5);d.room(70);const y=d.y;d.box(54,y,504,18,BL);d.y=y+4;d.text(t,{size:10.5,bold:true,color:[255,255,255],x:62,gap:0});d.y=y+24};
  const qa=(l,a)=>{d.text(l,{size:8.5,bold:true,color:[90,96,130],gap:0});d.text(a&&String(a).trim()?a:"(no answer)",{size:10,x:64,w:494,gap:5})};
- d.text(TITLE+" · Lab notebook",{size:15,bold:true,color:BL,gap:1});d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`,{size:10,bold:true,gap:1});
+ d.text(PT()+" · Lab notebook",{size:15,bold:true,color:BL,gap:1});d.text(window.BVL&&BVL.ctxLine&&BVL.ctxLine()||"",{size:9,color:[90,90,110],gap:2});d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`,{size:10,bold:true,gap:1});
  d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}`,{size:9,color:GR,gap:2});
  d.text("Honor statement: I completed this lab myself, and these answers are my own work.",{size:9,gap:1});if(sg)d.image(sg,1040,300,120,54);d.text(`Signed by ${P.name} on ${new Date().toLocaleString()}`,{size:8.5,color:GR,gap:2});d.rule([190,198,225]);
  banner("Part 1 · Compare the solutions with the inside of the egg");["q1a","q1b","q1c","q1d"].forEach(i=>qa(PROMPT[i],S.A[i]));
@@ -476,11 +478,11 @@ function buildPDF(){const d=new PDFDoc(),P=ME||{name:"(name)",teacher:"",period:
  line(hd,true);[1,2].forEach(k=>{const so=S.sol&&S.sol[k];line(["Egg "+k,so==="syrup"?"Corn syrup":so==="water"?"Distilled water":"—",S.A["q5"+(k===1?"a":"b")]||"",S.A["q6"+(k===1?"a":"b")]||"",S.A["q7"+(k===1?"a":"b")]||"",right("q7"+(k===1?"a":"b"))===true?r1(num(S.A["q7"+(k===1?"a":"b")])/m.st[k]*100)+" %":""])});d.gap(8);
  banner("Part 4 · Analysis");["q8","q9a","q9b","q10a","q10b"].forEach(i=>qa(PROMPT[i],S.A[i]));qa("Q11. Why the two eggs changed in different ways",S.A.q11);
  banner("Part 5 · Compare and contrast (Q12)");d.text(sentText(),{size:10,x:64,w:494,gap:5});
- if(BV&&BV.pdfSelfCheck)BV.pdfSelfCheck(d,KEY,504);const nm=P.name||"Student";d.save("Egg-Osmosis-Lab-"+nm.replace(/[^A-Za-z0-9]+/g,"-")+".pdf",(i,N)=>`${nm}  ·  ${TITLE}  ·  page ${i} of ${N}`)}
+ if(BV&&BV.pdfSelfCheck)BV.pdfSelfCheck(d,KEY,504);const nm=P.name||"Student";d.save("Egg-Osmosis-Lab-"+nm.replace(/[^A-Za-z0-9]+/g,"-")+".pdf",(i,N)=>`${nm}  ·  ${PT()}  ·  page ${i} of ${N}`)}
 function buildReport(){const D={mc:{},ans:{},sig:sigData(),pr:{}},items=[];
  IDS.forEach(id=>{const q=Q[id];if(q.t==="txt"){D.ans[id]=S.A[id]||"";D.pr[id]=q.p;items.push({id,kind:"w"});return}
   const f=S.first[id],a=answered(id);D.mc[id]={d:a?1:0,w:a&&f===0?1:0,pred:q.pred?1:0};D.pr[id]=PROMPT[id]||id;items.push({id,kind:"mc",part:/^q12/.test(id)?"sum":"main"})});
- return BV.gradeReport({D,title:TITLE,sub:SUB,file:"Egg-Osmosis-Lab",sc:KEY,parts:[["Q12 · Compare and contrast","sum"]],items:()=>items,prompt:id=>D.pr[id]||id,honor:"Honor statement: I completed this lab myself, and these answers are my own work."})}
+ return BV.gradeReport({D,title:PT(),sub:(window.BVL&&BVL.ctxLine&&BVL.ctxLine())||SUB,file:"Egg-Osmosis-Lab",sc:KEY,parts:[["Q12 · Compare and contrast","sum"]],items:()=>items,prompt:id=>D.pr[id]||id,honor:"Honor statement: I completed this lab myself, and these answers are my own work."})}
 
 /* ---------- teacher tools ---------- */
 function fillAll(upto){const m0=rng(S.seed);S.step=5;S.timer=2;S.sol={1:"syrup",2:"water"};S.loc={1:"syrup",2:"water"};S.wB={1:1,2:1};S.wA={1:1,2:1};const m=M();

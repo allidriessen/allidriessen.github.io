@@ -117,7 +117,7 @@ const pickCap=(k,def)=>((D.sec["pick:"+k]||{}).cap)||def;
 function chLine(key,label){const c=D.ch[key]||{};D._d.text(label+": "+(c.done?"solved on attempt "+c.att+" (first attempt: "+c.first+" of "+(c.n||6)+" correct)":c.att?"in progress ("+c.att+" attempts)":"not started"),{size:10,x:62,gap:2})}
 function build(){const B_=B(),p=B_.profile(),d=new PDFDoc(),now=new Date();D._d=d;const banner=t=>{d.gap(8);d.room(70);d.box(54,d.y,W_,22,[75,46,131]);d.y+=4;d.text(t,{size:13,bold:true,color:[255,255,255],x:62,gap:0});d.y+=8};const pts=k=>{d.text("Key learning points",{size:11,bold:true,gap:2});POINTS[k].forEach(t=>d.text("\u2022 "+t,{size:9.5,x:62,w:W_-14,gap:2}));d.gap(6)},id=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const url=location.origin+HOME_PATH,a1=B_.load("cancer-cell-exploration-part1"),a2=B_.load("cancer-cell-exploration-part2");
- d.text("Cancer Cell Exploration",{size:20,bold:true,gap:2});
+ d.text((window.BVL&&BVL.pageTitle?BVL.pageTitle("Cancer Cell Exploration"):"Cancer Cell Exploration"),{size:20,bold:true,gap:2});d.text(BVL.ctxLine&&BVL.ctxLine()||"",{size:9.5,color:[90,90,110],gap:2});
  d.text("Click to return to the Cancer Cell Exploration home page: "+url,{size:9.5,color:[26,80,200],link:url,gap:6});
  d.rule();
  d.text("Name: "+p.name+"     Teacher: "+p.teacher+"     Period: "+p.period,{size:11,bold:true,gap:1});
@@ -195,7 +195,7 @@ WS.mountExport=(host,pid)=>{if(!host)return;const b=B();
  <p><b>Honor statement:</b> I completed this work myself, using my own samples and my own words.</p><p class="bvl-s">Sign with your finger or Apple Pencil:</p><div id="sigw"></div>
  <p class="bvl-msg" id="exm" aria-live="polite"></p><button class="wsblue" id="exb" disabled>\u2B07 Download Full PDF (and Import to Notability)</button></div>`;
  const m=host.querySelector("#exm"),btn=host.querySelector("#exb");b.addReportBtn(btn,"Download Grade Report for Schoology",()=>{const PL={p1:"Part 1: Healthy vs. cancer cells",p2:"Part 2: Tumor growth",p4:"Part 4",p5:"Part 5",vp:"Virtual patient"};
-  b.gradeReport({D,title:"Cancer Cell Exploration",sub:"Honors Biology · Unit 3 Cellular Dynamics",file:"Cancer-Cell-Exploration",sc:"cce",honor:"Honor statement: I completed this work myself, using my own samples and my own words.",
+  b.gradeReport({D,title:"Cancer Cell Exploration",sub:"Honors Biology",file:"Cancer-Cell-Exploration",sc:"cce",honor:"Honor statement: I completed this work myself, using my own samples and my own words.",
    parts:Object.keys(PL).map(k=>[PL[k],k]),prompt:id=>PROMPT[id]||D.pr[id]||id,
    items:()=>Object.keys(D.mc).filter(k=>/^(p[1245]|vp):/.test(k)&&!/^p1:q4:/.test(k)).map(k=>({id:k,kind:"mc",part:k.split(":")[0]})).concat(Object.keys(D.ans).map(k=>({id:k,kind:"w",part:""})))})},m);
  const sync=()=>{const ok=!sig.empty()&&!need.length;btn.disabled=!ok;m.className="bvl-msg e";m.textContent=need[0]||(sig.empty()?"Please sign above to enable the download.":"")};

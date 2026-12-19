@@ -2,7 +2,7 @@
    Needs /assets/bvl.js, /iv/hon/ch-exp/gfx.js and /iv/bio/ch-exp/core.js first. */
 (function(){
 const CH=window.CH=window.CH||{};
-CH.HOME="/iv/bio/ch-exp.html";CH.GID="iv/bio/ch-exp";CH.REL="2026-11-30";CH.EY="Biology · Unit 3";
+CH.HOME="/iv/bio/ch-exp.html";CH.GID="iv/bio/ch-exp";CH.REL="2026-11-30";
 CH.PARTS=[
  {id:"p1",u:"/iv/bio/ch-exp/p1.html",t:"Part 1: Introduction",sub:"Remember the amoeba's jobs. Then zoom into your own body, all the way to a cell membrane.",c:"#b5338a"},
  {id:"p2",u:"/iv/bio/ch-exp/p2.html",t:"Part 2: The Cell Membrane",sub:"Learn what homeostasis means and how the membrane works like a gatekeeper.",c:"#3a56a8"},
@@ -24,7 +24,7 @@ CH.init=cfg=>{const i=CH.idx(cfg.id),P=CH.PARTS[i];
  LAB.load();LAB.part=cfg.id;
  document.title=P.t+" · "+CH.TITLE;
  if(!CH.open(i))CH.gate(i);
- const hdr=`<header class="ph"><a href="${CH.HOME}">← Back to lesson home</a><div class="ey">${CH.EY}</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>`;
+ const hdr=`<header class="ph"><a href="${CH.HOME}">← Back to lesson home</a><div class="ey" data-pgx="ctx">${(window.BVL&&BVL.ctxLine&&BVL.ctxLine())||""}</div><h1>${P.t}</h1>${cfg.q?`<p class="sq">${cfg.q}</p>`:""}</header>`;
  const foot=`<div class="foot"><input id="tc" type="password" placeholder="code" aria-label="Teacher code" hidden><span id="tg" role="button" tabindex="0" aria-label="Teacher options">⚙</span></div><div class="toast" id="toast" hidden></div>`;
  const notin=`<div id="notin" class="info" hidden><b>Not signed in.</b> You can try the activity, but your answers will not be saved and you cannot make a PDF. <a href="/rhs/?d=bio">Sign in on the home page</a>.</div>`;
  document.getElementById("shell").innerHTML=`<div class="wrap">`+hdr+notin+`<div id="wbtop"></div><main id="pg"></main>`+foot+`</div>`;

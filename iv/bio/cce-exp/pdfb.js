@@ -7,8 +7,8 @@ const ORDER=["p1","p2","p3","p4","p5","p6"];
 CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=new Date(),id=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const upto=o.partial?ORDER.indexOf(o.partialId||"p1"):ORDER.length-1,url=location.origin+CH.HOME;
  const banner=t=>{d.gap(8);d.room(70);d.box(54,d.y,W_,22,[58,86,168]);d.y+=4;d.text(t,{size:13,bold:true,color:[255,255,255],x:62,gap:0});d.y+=8};
- d.text("Cancer Cell Exploration (Concepts)",{size:20,bold:true,gap:2});
- d.text("How are cancer cells different from normal cells?  Click to return to the activity page: "+url,{size:9.5,color:[26,80,200],link:url,gap:6});d.rule();
+ d.text(BVL.pageTitle?BVL.pageTitle("Cancer Cell Exploration"):"Cancer Cell Exploration",{size:20,bold:true,gap:2});d.text(BVL.ctxLine&&BVL.ctxLine()||"",{size:9.5,color:[90,90,110],gap:2});
+ d.text((BVL.pageDesc?BVL.pageDesc("How are cancer cells different from normal cells?"):"How are cancer cells different from normal cells?")+"  Click to return to the activity page: "+url,{size:9.5,color:[26,80,200],link:url,gap:6});d.rule();
  d.text("Name: "+p.name+"     Teacher: "+p.teacher+"     Period: "+p.period,{size:11,bold:true,gap:1});
  d.text("Date: "+now.toLocaleDateString()+"     Submission ID: "+id+(o.partial?"     (Progress copy through "+o.partial+")":""),{size:10,gap:6});
  let scored=0,first=0,answered=0;
@@ -40,7 +40,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  CH.WORD_ORDER.forEach(k=>{const v=CH.WORDS[k];d.text(pt(v.t)+": "+pt(v.d),{size:10,x:62,w:W_-14,gap:3})});
  d.gap(6);d.rule();
  return{d,id,p}};
-CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'Cancer Cell Exploration',sub:'Concepts Biology · Unit 3',file:'Cancer-Cell-Exploration-Concepts',sc:'bioce',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k]),honor:"Honor statement: I did this work myself."})};
+CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'Cancer Cell Exploration',sub:'Concepts Biology',file:'Cancer-Cell-Exploration-Concepts',sc:'bioce',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k]),honor:"Honor statement: I did this work myself."})};
 CH.pdf=(msgEl,o)=>{if(!window.BVL||!BVL.user()){msgEl.className="fb bad";msgEl.textContent="Sign in on the home page first so your work can be saved and printed.";return}
  try{L.load();const r=CH.buildPdf(o),nm="Cancer-Cell-Exploration-Concepts-"+r.p.name.replace(/\s+/g,"-")+".pdf";
   r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);msgEl.className="fb good";msgEl.textContent="Your PDF was saved. Check your Downloads or Files app. Upload it to Schoology."}

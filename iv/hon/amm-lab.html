@@ -48,9 +48,9 @@ table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-ser
 
 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between">
 <div style="display: flex; flex-direction: column; gap: 4px">
-<div style="font-size: 13px; font-weight: 600; color: var(--mute); letter-spacing: .06em; text-transform: uppercase">Honors Biology · Unit 4: Life’s Molecular Code · Lab</div>
-<h1 class="tw" style="margin: 0; font-size: 34px; line-height: 1.1">Avery, MacLeod and McCarty, 1944</h1>
-<div style="font-size: 16px; color: var(--mute)">New York, 1944: what molecule is the transforming principle?</div>
+<div data-pg="ctx"></div>
+<h1 data-pg="title" class="tw" style="margin: 0; font-size: 34px; line-height: 1.1">Avery, MacLeod and McCarty, 1944</h1>
+<div data-pg="desc" style="font-size: 16px; color: var(--mute)">New York, 1944: what molecule is the transforming principle?</div>
 </div>
 <div role="group" aria-label="Lab mode" style="display: flex; gap: 6px; padding: 5px; background: var(--chip); border-radius: 14px">
 <button class="btn {{guidedOn}}" onClick="{{toGuided}}">Guided walkthrough</button>
@@ -892,6 +892,7 @@ class Component extends DCLogic {
 const $ = (s) => document.querySelector(s);
 const BV = window.BVL && window.BVL.user ? window.BVL : null, ME = BV && BV.user() ? BV.profile() : null;
 const KEY = "amm", TITLE = "Avery, MacLeod and McCarty, 1944";
+const PT = () => (window.BVL && BVL.pageTitle ? BVL.pageTitle(TITLE) : TITLE);
 const TEACH = () => location.hash === "#dev" || !!(BV && BV.preview);
 const KEEP = ["mode", "step", "view", "nbSeen", "heated", "lysed", "ext", "enz", "digested", "hasR", "plated", "inInc", "grown", "seenP", "pred", "ans", "fl", "flChecked", "first", "sb"];
 const pick = (s) => { const o = { v: 2 }; KEEP.forEach((k) => { if (s[k] !== undefined) o[k] = s[k]; }); return o; };
@@ -899,7 +900,7 @@ function loadRec() { try { let r; if (ME) { const x = BV.load(KEY); r = (x && x.
 function stepsDone(g) { const c = APP.comp; let n = 0; for (let k = 0; k < 9; k++) { try { if (c.done(g, k)) n++; } catch (e) {} } if ((g.ans[9] || "").trim()) n++; return n; }
 function saveNow() {
   const c = APP.comp; if (!c) return; const rec = pick(c.state);
-  try { if (ME) BV.save(KEY, { title: TITLE, summary: stepsDone(c.state) + " of 10 steps finished", s: rec }); else localStorage.setItem("amm-guest", JSON.stringify(rec)); } catch (e) {}
+  try { if (ME) BV.save(KEY, { title: PT(), summary: stepsDone(c.state) + " of 10 steps finished", s: rec }); else localStorage.setItem("amm-guest", JSON.stringify(rec)); } catch (e) {}
 }
 let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
 window.addEventListener("pagehide", saveNow);
@@ -984,7 +985,7 @@ async function buildPDF() {
   const table = (cw, head, rows) => { const line = (cells, bold, fill) => { const hs = cells.map((t, i) => d.wrap(String(t), 8, bold, cw[i] - 8).length), h = Math.max(...hs) * 10.6 + 5; d.room(h); const y = d.y; let x = PM;
       cells.forEach((t, i) => { d.box(x, y, cw[i], h, fill || null, [190, 210, 200]); d.y = y + 3; d.text(String(t), { size: 8, bold, color: INK, x: x + 4, w: cw[i] - 8, gap: 0 }); x += cw[i]; }); d.y = y + h; };
     line(head, true, [232, 242, 236]); rows.forEach((r) => line(r, false)); d.gap(8); };
-  d.text(TITLE + " · Lab notebook", { size: 15, bold: true, color: BL, gap: 1 });
+  d.text(PT() + " · Lab notebook", { size: 15, bold: true, color: BL, gap: 1 }); d.text(window.BVL&&BVL.ctxLine&&BVL.ctxLine()||"",{size:9,color:[90,90,110],gap:2});
   d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`, { size: 10, bold: true, gap: 1 });
   d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}`, { size: 9, color: GR, gap: 2 });
   d.text(`Progress: ${stepsDone(g)} of 10 steps finished`, { size: 10.5, bold: true, gap: 2 });
@@ -1007,7 +1008,7 @@ async function buildPDF() {
   d.text(v.pFlow[1].title, { size: 9, bold: true, color: [70, 100, 90], gap: 1 }); d.text(v.pFlow[1].t, { size: 9.5, x: PM + 10, w: PWD - 10, gap: 5 });
   if (BV && BV.pdfSelfCheck) BV.pdfSelfCheck(d, KEY, PWD);
   const nm = P.name || "Student";
-  d.save(`Avery-MacLeod-McCarty-Lab-${nm.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, (i, N) => `${nm}  ·  ${TITLE}  ·  page ${i} of ${N}`);
+  d.save(`Avery-MacLeod-McCarty-Lab-${nm.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, (i, N) => `${nm}  ·  ${PT()}  ·  page ${i} of ${N}`);
   return d;
 }
 
@@ -1018,7 +1019,7 @@ function buildReport() {
     if (q === 8) { D.ans.w7 = g.pred.some(Boolean) ? [0, 1, 2, 3, 4].map((k) => "Plate " + (k + 1) + ": " + (g.pred[k] === "S" ? "S colonies" : g.pred[k] === "R" ? "only R" : "(none)")).join("; ") : ""; D.pr.w7 = "7. Predict"; items.push({ id: "w7", kind: "w" }); }
     const id = "w" + q; D.ans[id] = g.ans[i] || ""; D.pr[id] = q + ". " + c.STEPS[i][2]; items.push({ id, kind: "w" });
   });
-  return BV.gradeReport({ D, title: TITLE, sub: "Honors Biology · Unit 4: The Quest to Discover Life’s Molecular Code", file: "Avery-MacLeod-McCarty", sc: KEY,
+  return BV.gradeReport({ D, title: PT(), sub: (window.BVL && BVL.ctxLine && BVL.ctxLine()) || "Honors Biology", file: "Avery-MacLeod-McCarty", sc: KEY,
     parts: [["Q9 · Summary flowchart (8 choices)", "flow"]], items: () => items, prompt: (id) => D.pr[id] || id,
     honor: "Honor statement: I completed this lab myself, and these answers are my own work." });
 }
