@@ -43,7 +43,10 @@ V.usable=t=>t.style!=="off"&&(prev()||t.ok);
 V.def=(t,lv)=>(lv==="hon"&&t.dh)?t.dh:t.d;
 const pref=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const setPref=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
-V.on=()=>!pref().off;
+/* Students can switch science words (tier 3) and academic words (tier 2) on and off separately. An older all-off choice (off:true) counts as both off. */
+V.tierOn=t=>{const p=pref();return !p.off&&!p["no"+t]};
+V.on=()=>V.tierOn(2)||V.tierOn(3);
+V.setTier=(t,on)=>{const p=pref();if(p.off){p.no2=true;p.no3=true;delete p.off}if(on)delete p["no"+t];else p["no"+t]=true;setPref(p)};
 const TIER={2:"Academic word",3:"Science word"};V.tierName=t=>TIER[t];
 /* ---------- speaking ---------- */
 V.speak=(t,withDef,lv)=>{try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const d=V.def(t,lv);const u=new SpeechSynthesisUtterance((t.s||t.base)+(withDef&&d?". "+d:""));u.lang="en-US";u.rate=.9;if(B()&&B().applyVoice)B().applyVoice(u);sy.speak(u)}catch(e){}};
@@ -88,7 +91,7 @@ function ctxFor(o){const lv=o.level||"bio",st=V.setting(o.act,o.part),act=[];
  src.sort((x,y)=>y.length-x.length);
  const re=src.length?new RegExp("(^|[^A-Za-z0-9_])("+src.map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+")).join("|")+")(?:es|s)?(?![A-Za-z0-9_])","gi"):null;
  return{o,st,act,map,re,lv}}
-function lookup(c,w){w=w.replace(/\s+/g," ");const tries=[w,w.replace(/es$/i,""),w.replace(/s$/i,"")];for(const x of tries){const a=c.map[x]||c.map[norm(x)];if(a&&(!a.t.cs||c.map[x]))return a}return null}
+function lookup(c,w){w=w.replace(/\s+/g," ");const tries=[w,w.replace(/es$/i,""),w.replace(/s$/i,"")];for(const x of tries){const a=c.map[x]||c.map[norm(x)];if(a&&(!a.t.cs||c.map[x]))return V.tierOn(a.t.tier)?a:null}return null}
 function markText(c,tn){const s=tn.nodeValue;if(!c.re||!/[A-Za-z]/.test(s))return;c.re.lastIndex=0;let m,last=0,frag=null;
  while((m=c.re.exec(s))){const pre=m[1]||"",start=m.index+pre.length;let w=m[0].slice(pre.length);const a=lookup(c,w);if(!a)continue;
   if(!frag)frag=document.createDocumentFragment();
@@ -124,10 +127,11 @@ V.mount=o=>{const st=V.setting(o.act,o.part);const vis=!!(B()&&B().preview)||st.
  addCss();const c=ctxFor(o);X.push(c);if(V.on())start(c);
  /* tools row: glossary link, on/off switch and a small key */
  const host=o.host||document.querySelector("header.ph")||o.root;const bar=document.createElement("div");bar.className="vtools";
- bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener"><img src="/assets/gl/icon.png" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px">Glossary</a><button type="button" class="vsw" aria-pressed="${V.on()}"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
- host.appendChild(bar);const sw=bar.querySelector(".vsw");
- const label=()=>{sw.textContent="Vocabulary help: "+(V.on()?"On":"Off");sw.setAttribute("aria-pressed",V.on())};label();
- sw.onclick=()=>{const p=pref();p.off=V.on();setPref(p);label();V.closeBubble();X.forEach(x=>{if(V.on())start(x);else x.stop&&x.stop()})};
+ bar.innerHTML=`<a href="/glossary.html?c=${c.lv}" target="_blank" rel="noopener"><img src="/assets/gl/icon.png" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px">Glossary</a><button type="button" class="vsw" data-t="3"></button><button type="button" class="vsw" data-t="2"></button>${st.mode==="on"?'<span class="vlg">First time in this part: <i class="v2">academic word</i> <i class="v3">science word</i></span>':""}${B()&&B().preview&&!st.students?'<span class="vpv">Teacher preview: students do not see this yet</span>':""}`;
+ host.appendChild(bar);
+ const NM={3:"Science words",2:"Academic words"};
+ const label=()=>bar.querySelectorAll(".vsw").forEach(b=>{const t=+b.dataset.t,on=V.tierOn(t);b.textContent=NM[t]+": "+(on?"On":"Off");b.setAttribute("aria-pressed",on)});label();
+ bar.querySelectorAll(".vsw").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;V.setTier(t,!V.tierOn(t));label();V.closeBubble();X.forEach(x=>{x.stop&&x.stop();if(V.on())start(x)})});
  return c};
 V.refresh=()=>{X.forEach(c=>{c.stop&&c.stop();const n=ctxFor(c.o);Object.assign(c,n);if(V.on())start(c)});PEND.splice(0).forEach(o=>{o.again=1;V.mount(o)});HOOKS.forEach(f=>f())};
 /* link or card on a class page / activity page */
