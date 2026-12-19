@@ -9,8 +9,8 @@ const ORDER=["intro","p1","p2","p3","p4"];
 CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=new Date(),id=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const upto=o.partial?ORDER.indexOf(o.partialId||"p1"):4,url=location.origin+"/iv/hon/ch-exp.html";
  const banner=t=>{d.gap(8);d.room(70);d.box(54,d.y,W_,22,[58,86,168]);d.y+=4;d.text(t,{size:13,bold:true,color:[255,255,255],x:62,gap:0});d.y+=8};
- d.text("Cellular Homeostasis & Membrane Transport",{size:20,bold:true,gap:2});
- d.text("How does a cell control what enters and leaves?  Click to return to the activity page: "+url,{size:9.5,color:[26,80,200],link:url,gap:6});d.rule();
+ d.text(BVL.pageTitle?BVL.pageTitle("Cellular Homeostasis & Membrane Transport"):"Cellular Homeostasis & Membrane Transport",{size:20,bold:true,gap:2});d.text(BVL.ctxLine&&BVL.ctxLine()||"",{size:9.5,color:[90,90,110],gap:2});
+ d.text((BVL.pageDesc?BVL.pageDesc("How does a cell control what enters and leaves?"):"How does a cell control what enters and leaves?")+"  Click to return to the activity page: "+url,{size:9.5,color:[26,80,200],link:url,gap:6});d.rule();
  d.text("Name: "+p.name+"     Teacher: "+p.teacher+"     Period: "+p.period,{size:11,bold:true,gap:1});
  d.text("Date: "+now.toLocaleDateString()+"     Submission ID: "+id+(o.partial?"     (Progress copy through "+o.partial+")":""),{size:10,gap:6});
  const answerBox=(prompt,v)=>{const h=Math.max(40,d.wrap(v||" ",10.5,false,W_-16).length*14+12);d.room(h+d.wrap(prompt,10,true,W_).length*14+14);d.text(prompt,{size:10,bold:true,gap:1});d.room(h+6);d.box(54,d.y,W_,h,[250,249,253],[190,180,215]);const y0=d.y;d.y+=6;d.text(v||"(No answer yet)",{size:10.5,x:62,w:W_-16,color:v?[20,20,20]:[150,150,150],gap:0});d.y=y0+h+8};
@@ -44,7 +44,7 @@ CH.buildPdf=(o)=>{o=o||{};const b=window.BVL,p=b.profile(),d=new PDFDoc(),now=ne
  d.gap(6);d.rule();
  const pc=b.pasteCount();if(pc>0)d.text("Note: "+pc+" attempt(s) to paste text were blocked while completing this activity.",{size:8.5,color:[110,110,110]});
  return{d,id,p}};
-CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'Cellular Homeostasis & Membrane Transport',sub:'Honors Biology · Unit 3 Cellular Dynamics',file:'Cellular-Homeostasis',sc:'ch',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k])})};
+CH.gradeReport=()=>{L.load();return BVL.gradeReport({D,title:'Cellular Homeostasis & Membrane Transport',sub:'Honors Biology',file:'Cellular-Homeostasis',sc:'ch',parts:ORDER.filter(k=>TITLES[k]&&k!=="intro").map(k=>[TITLES[k],k])})};
 CH.pdf=(msgEl,o)=>{if(!window.BVL||!BVL.user()){msgEl.className="fb bad";msgEl.textContent="Sign in on the home page first so your work can be saved and printed.";return}
  try{L.load();const r=CH.buildPdf(o),nm="Cellular-Homeostasis-"+(o&&o.partial?o.partial.replace(/\s+/g,"")+"-":"")+r.p.name.replace(/\s+/g,"-")+".pdf";
   r.d.save(nm,(i,n)=>r.p.name+" · "+r.p.teacher+" · Period "+r.p.period+" · ID "+r.id+" · Page "+i+" of "+n);msgEl.className="fb good";msgEl.textContent="Your PDF was saved. Check your Downloads or Files app."+(o&&o.partial?"":" Upload it to Schoology.")}

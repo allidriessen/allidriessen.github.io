@@ -44,9 +44,9 @@ select,textarea,input[type=text]{font:15px/1.4 Inter,sans-serif;color:var(--ink)
 
 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between">
 <div style="display: flex; flex-direction: column; gap: 4px">
-<div style="font-size: 13px; font-weight: 600; color: var(--mute); letter-spacing: .06em; text-transform: uppercase">Honors Biology · Inheritance &amp; Variation · Lab</div>
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Griffith’s Transformation Experiment</h1>
-<div style="font-size: 16px; color: var(--mute)">London, 1928: what turned harmless bacteria deadly?</div>
+<div data-pg="ctx"></div>
+<h1 data-pg="title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Griffith’s Transformation Experiment</h1>
+<div data-pg="desc" style="font-size: 16px; color: var(--mute)">London, 1928: what turned harmless bacteria deadly?</div>
 </div>
 <div role="group" aria-label="Lab mode" style="display: flex; gap: 6px; padding: 5px; background: var(--chip); border-radius: 14px">
 <button class="btn {{guidedOn}}" onClick="{{toGuided}}">Guided walkthrough</button>
@@ -1146,6 +1146,7 @@ class Component extends DCLogic {
 const $ = (s) => document.querySelector(s);
 const BV = window.BVL && window.BVL.user ? window.BVL : null, ME = BV && BV.user() ? BV.profile() : null;
 const KEY = "gte", TITLE = "Griffith’s Transformation Experiment";
+const PT = () => (window.BVL && BVL.pageTitle ? BVL.pageTitle(TITLE) : TITLE);
 const TEACH = () => location.hash === "#dev" || !!(BV && BV.preview);
 const KEEP = ["mode", "step", "sample", "mag", "fa", "fb", "ha", "hb", "ea", "eb", "mixSeen", "inj", "ran", "tubes", "viewed", "nbSeen", "frame", "frameMax", "fans", "flow", "flowChecked", "first", "ans", "pred"];
 const pick = (s) => { const o = {}; KEEP.forEach((k) => { if (s[k] !== undefined) o[k] = s[k]; }); return o; };
@@ -1156,7 +1157,7 @@ function stepsDone(g) { const c = APP.comp; let n = 0; for (let k = 0; k < 10; k
 function saveNow() {
   const c = APP.comp; if (!c) return; SLOTS[c.state.mode] = pick(c.state);
   const rec = { cur: c.state.mode, slots: SLOTS };
-  try { if (ME) BV.save(KEY, { title: TITLE, summary: stepsDone(G()) + " of 11 steps finished", s: rec }); else localStorage.setItem("gte-guest", JSON.stringify(rec)); } catch (e) {}
+  try { if (ME) BV.save(KEY, { title: PT(), summary: stepsDone(G()) + " of 11 steps finished", s: rec }); else localStorage.setItem("gte-guest", JSON.stringify(rec)); } catch (e) {}
 }
 let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
 window.addEventListener("pagehide", saveNow);
@@ -1247,7 +1248,7 @@ async function buildPDF() {
   const table = (cw, head, rows) => { const line = (cells, bold, fill) => { const hs = cells.map((t, i) => d.wrap(String(t), 8, bold, cw[i] - 8).length), h = Math.max(...hs) * 10.6 + 5; d.room(h); const y = d.y; let x = PM;
       cells.forEach((t, i) => { d.box(x, y, cw[i], h, fill || null, [190, 198, 225]); d.y = y + 3; d.text(String(t), { size: 8, bold, color: INK, x: x + 4, w: cw[i] - 8, gap: 0 }); x += cw[i]; }); d.y = y + h; };
     line(head, true, [238, 242, 255]); rows.forEach((r) => line(r, false)); d.gap(8); };
-  d.text(TITLE + " · Lab notebook", { size: 15, bold: true, color: BL, gap: 1 });
+  d.text(PT() + " · Lab notebook", { size: 15, bold: true, color: BL, gap: 1 }); d.text(window.BVL&&BVL.ctxLine&&BVL.ctxLine()||"",{size:9,color:[90,90,110],gap:2});
   d.text(`Name: ${P.name}     Teacher: ${P.teacher}     Period: ${P.period}`, { size: 10, bold: true, gap: 1 });
   d.text(`Date: ${new Date().toLocaleDateString()}     Student ID: ${P.id}     Submission ID: ${subId()}     Version: ${c.dnaMode() ? "DNA revealed" : "Mystery"}`, { size: 9, color: GR, gap: 2 });
   d.text(`Progress: ${stepsDone(c.state)} of 11 steps finished`, { size: 10.5, bold: true, gap: 2 });
@@ -1267,7 +1268,7 @@ async function buildPDF() {
   v.pFlow.forEach((r) => { d.room(50); d.text(r.title, { size: 9, bold: true, color: [90, 96, 130], gap: 1 }); d.text(r.boxes.map((b) => b.t).join("  →  "), { size: 9.5, x: PM + 10, w: PWD - 10, gap: 5 }); });
   if (BV && BV.pdfSelfCheck) BV.pdfSelfCheck(d, KEY, PWD);
   const nm = P.name || "Student";
-  d.save(`Griffith-Transformation-Lab-${nm.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, (i, N) => `${nm}  ·  ${TITLE}  ·  page ${i} of ${N}`);
+  d.save(`Griffith-Transformation-Lab-${nm.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, (i, N) => `${nm}  ·  ${PT()}  ·  page ${i} of ${N}`);
   return d;
 }
 
@@ -1278,7 +1279,7 @@ function buildReport() {
   Object.keys(fd).forEach((id) => mc("fl" + id, g.flow[id], (g.first || {})["fl:" + id], fd[id][1], "flow"));
   const STEPS_Q = WQ.map(([i, q]) => ({ i, q }));
   STEPS_Q.forEach(({ i, q }) => { const id = "w" + q; D.ans[id] = g.ans[i] || ""; D.pr[id] = q + ". " + c.QP[i]; items.push({ id, kind: "w" }); if (q === 7) { D.ans.w8 = [0, 1, 2, 3].map((k) => "Trial " + (k + 1) + ": " + (g.pred[k] ? "mouse " + g.pred[k].toLowerCase() : "(none)")).join("; "); D.pr.w8 = "8. Predict"; if (!g.pred.some(Boolean)) D.ans.w8 = ""; items.push({ id: "w8", kind: "w" }); } });
-  return BV.gradeReport({ D, title: TITLE, sub: "Honors Biology · Unit 4: The Quest to Discover Life’s Molecular Code", file: "Griffith-Transformation", sc: KEY,
+  return BV.gradeReport({ D, title: PT(), sub: (window.BVL && BVL.ctxLine && BVL.ctxLine()) || "Honors Biology", file: "Griffith-Transformation", sc: KEY,
     parts: [["Q11 · Model frames (5 frames × 3 choices)", "model"], ["Q13 · Summary flowchart", "flow"]], items: () => items, prompt: (id) => D.pr[id] || id,
     honor: "Honor statement: I completed this lab myself, and these answers are my own work." });
 }

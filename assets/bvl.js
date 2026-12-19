@@ -294,7 +294,7 @@ B.scLine=key=>{const r=B.load("sc:"+key);if(!r)return"";const tl=r.tg&&(r.tg.v||
 /* One-page Grade Report for Schoology, built from a lab-style data object D ({mc,ans,pr,sig,order}).
    cfg: {D, title, sub, file, sc (self-check key), items?:()=>[{id,kind:"mc"|"w",part}], parts:[[label,partId]], prompt?:id=>text, honor?, simple?}
    Items default to D.order (mc excluding predictions/observations, and written answers). */
-B.gradeReport=cfg=>{const D=cfg.D,p=B.profile(),d=new PDFDoc(),now=new Date(),W_=504,BL=[58,86,168],GR=[90,90,110],K=[20,20,30];
+B.gradeReport=cfg=>{cfg=Object.assign({},cfg,{title:B.pageTitle?B.pageTitle(cfg.title):cfg.title,sub:(B.ctxLine&&B.ctxLine())||cfg.sub});const D=cfg.D,p=B.profile(),d=new PDFDoc(),now=new Date(),W_=504,BL=[58,86,168],GR=[90,90,110],K=[20,20,30];
  const strip=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
  const sid=(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase();
  const all=(cfg.items?cfg.items():(D.order||[]).map(i=>({id:i.id||i.key,kind:i.t==="mc"?"mc":i.t==="w"?"w":"",part:i.part}))).filter(i=>i.kind);
@@ -381,7 +381,7 @@ function ingest2(rows){const lab=rows[0],hd=rows[1].map(nh),bl=[];lab.forEach((x
 function ingest3(rows){const h=rows[0].map(nh),col=n=>h.indexOf(n),o={};
  rows.slice(1).forEach(r=>{const id=String(r[col("id")]||"").trim().toLowerCase().replace(/^https?:\/\/[^\/]+/,"").replace(/\.html$/,"").replace(/^\/+|\/+$/g,"");if(!id)return;const g=n=>col(n)<0?"":String(r[col(n)]||"").trim(),blk={};
   ["pub","hon","bio","con"].forEach(k=>{blk[k]={rel:g(k+"release"),close:g(k+"close"),ov:g(k+"override").toLowerCase(),ord:g(k+"order"),unit:g(k+"unit"),type:g(k+"type").toLowerCase()}});
-  o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),blk}});return o}
+  o[id]={v3:1,title:g("title"),desc:g("description"),type:g("type").toLowerCase(),level:g("level"),topic:g("topic"),also:g("also"),sub:g("subtopic"),sub2:g("subtopic2"),blk}});return o}
 function ingest(t){const rows=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(rows.length<2)return null;
  {const h0=rows[0].map(nh);if(h0.indexOf("id")>=0&&h0.indexOf("honrelease")>=0&&h0.indexOf("pubrelease")>=0)return ingest3(rows)}
  if(rows.length>2&&nh(rows[1].join(" ")).indexOf("id")>=0&&rows[0].some((x,i)=>i>=3&&/public|honors|biology/i.test(x)))return ingest2(rows);const h=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,"")),ix=n=>h.indexOf(n),o={};
@@ -546,4 +546,40 @@ B.safetyUI=()=>{try{if(window.top!==window||B.preview||document.documentElement.
    t.querySelector("#bvlro").onclick=()=>{const f=document.getElementById("bvlfsave");if(f){f.open=true;f.scrollIntoView({behavior:"smooth",block:"start"})}t.remove()}},4000)}}
  B.persist()}catch(e){}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>B.safetyUI());else setTimeout(()=>B.safetyUI(),0);
+/* activity page wording shared by page headers, PDFs and Grade Reports (Catalog title, context line) */
+(function(){var TOPIC={eco:"Ecosystem Interactions & Dynamics",me:"Matter & Energy",iv:"Inheritance & Variation",evo:"Evolution"},
+ RHS={hon:"RHS Honors Biology",bio:"RHS Biology",con:"RHS Concepts of Biology"},
+ PUB={hon:"Honors Biology",bio:"Biology",con:"Biology"},
+ KIND={lab:"Lab",exp:"Exploration",expl:"Exploration",exploration:"Exploration",sim:"Simulation",simulation:"Simulation",data:"Data & reference",ref:"Data & reference",review:"Review"};
+function pid(){return decodeURIComponent(location.pathname).replace(/^\/+/,"").replace(/\.html$/,"").replace(/\/+$/,"").toLowerCase()}
+function entry(id){var S=B.sched||{},e=S[id]||(window.BVL_ALIAS&&S[String(BVL_ALIAS[id]||"").toLowerCase()]);
+ if(!e){var p=id.split("/");while(p.length>2&&!e){p.pop();e=S[p.join("/")]}}return e&&e.v3?e:null}
+function baseId(id){var S=B.sched||{},p=id.split("/");while(p.length>2&&!S[p.join("/")]&&!(window.BVL_ALIAS&&BVL_ALIAS[p.join("/")]))p.pop();return p.join("/")}
+function course(){var p=B.user&&B.user()&&B.profile&&B.profile(),c=p&&p.course;return/^(hon|bio|con)$/.test(c||"")?c:""}
+function kindName(id,e,r){var t=String((r&&r.type)||(e&&e.type)||"").toLowerCase().replace(/[^a-z]/g,"");
+ if(!t){var m=id.match(/-(lab|exp|sim)$/);t=m?m[1]:""}
+ for(var k in KIND)if(t===k||(t&&t.indexOf(k)===0&&k.length>2))return KIND[k];return""}
+function unitPart(id,c){try{var n=B.unitOf(id,c);if(n==null||isNaN(n))return"";var L=B.unitLists()[c]||[],u=null;
+ L.forEach(function(x){if(x.n===n)u=x});var nm=u?String(u.short||u.title||"").replace(/\s*\n\s*/g," "):"";return"Unit "+n+(nm?": "+nm:"")}catch(x){return""}}
+/* the context line as text (null if it cannot be worked out) */
+B.ctxLine=function(forceCourse){var id=baseId(pid()),e=entry(id),c=forceCourse||course(),parts=[],lv=(e&&e.level)||(id.split("/")[1]||"hon");
+ if(!/^(hon|bio|con)$/.test(lv))lv="hon";
+ var r=null;try{r=B.row(id,c||"pub")}catch(x){}
+ if(c){parts.push(RHS[c]);var u=unitPart(id,c);if(u)parts.push(u)}
+ else{var cls=PUB[lv];var tp=e&&e.topic||id.split("/")[0];var top=TOPIC[tp]||"";var sub=e&&e.sub||"";
+  parts.push(cls);if(top)parts.push(top+(sub?" \u203a "+sub:""))}
+ var k=kindName(id,e,r);if(k)parts.push(k);
+ return parts.join(" \u00b7 ")};
+B.pageTitle=function(fallback){var e=entry(pid());return(e&&e.title)||fallback||document.title};
+B.pageDesc=function(fallback){var e=entry(pid());return(e&&e.desc)||fallback||""};
+/* context lines inside part pages (data-pgx="ctx") fill in once the sheet and the unit list have loaded */
+B.refreshCtx=function(){var l=B.ctxLine();document.querySelectorAll('[data-pgx="ctx"]').forEach(function(x){if(l&&x.textContent!==l)x.textContent=l})};
+var need=function(){return document.querySelector('[data-pgx="ctx"]')};
+var run=function(){if(!need())return;B.refreshCtx();if(B.loadSchedule)B.loadSchedule(B.refreshCtx);
+ if(!window.BVL_UNITS){var u=document.createElement("script");u.src=B.root+"assets/units.js";u.onload=function(){if(window.BVL_CFG)B.cfg=window.BVL_CFG;B.refreshCtx()};document.head.appendChild(u)}};
+[300,1200,3000].forEach(function(t){setTimeout(run,t)});
+})();
+/* activity page header (context line, Catalog title and description): loaded only on pages that mark a title with data-ph */
+{const ph=()=>{if(document.querySelector("[data-pg]")&&!window.BVL_PG){const x=document.createElement("script");x.src=ROOT+"assets/pagehead.js";document.head.appendChild(x)}};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ph);else setTimeout(ph,0)}
 })();
