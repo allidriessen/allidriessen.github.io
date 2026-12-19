@@ -104,7 +104,7 @@ function markIn(c,node){if(!node)return;if(node.nodeType===3){const p=node.paren
 const memKey=a=>{let u="";try{u=String((B()&&B().user&&B().user())||"")}catch(e){}if(B()&&B().preview)u+=":preview";return"bvl:vseen:"+a+":"+u};
 const memGet=a=>{try{return JSON.parse(localStorage.getItem(memKey(a)))||{}}catch(e){return{}}};
 function classify(c){const seen={},act=c.o.act||"",part=String(c.o.part||""),mem=memGet(act);let dirty=false;
- c.o.root.querySelectorAll(".vw").forEach(e=>{const hl=e.classList.contains("hl"),k=e.dataset.k;let f=false;
+ c.o.root.querySelectorAll(".vw").forEach(e=>{const hl=e.classList.contains("hl"),k0=e.dataset.k,k=(V.terms[+k0]&&V.terms[+k0].t.toLowerCase())||k0;let f=false;
   if(hl&&!seen[k]){if(mem[k]===undefined){mem[k]=part;dirty=true}f=(mem[k]===part)}
   e.classList.toggle("f",f);if(hl)seen[k]=1});
  if(dirty){try{localStorage.setItem(memKey(act),JSON.stringify(mem))}catch(e){}}}

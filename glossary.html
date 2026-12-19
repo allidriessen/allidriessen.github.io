@@ -65,19 +65,20 @@ var c=BVL.course&&BVL.course();document.getElementById("back").href=c?BVL.course
 if(!VOC.glossaryOpen(lv)){main.innerHTML='<div class="msg">The glossary is not open yet. Check back soon!</div>';return}
 var terms=VOC.terms.filter(VOC.usable).sort(function(a,b){return a.t.toLowerCase()<b.t.toLowerCase()?-1:1});
 var units=[];terms.forEach(function(t){if(t.unit&&units.indexOf(t.unit)<0)units.push(t.unit)});units.sort(function(a,b){return a-b});
-var unit="";
+var unit="",scope="all";
 function draw(){
- var list=terms.filter(function(t){return(!tier||t.tier===tier)&&(!unit||t.unit===unit)&&(!text||(t.t+" "+VOC.def(t,lv)).toLowerCase().indexOf(text)>=0)});
+ var list=terms.filter(function(t){return(!tier||t.tier===tier)&&(!unit||t.unit===unit)&&(!text||(scope==="term"?t.t.toLowerCase():scope==="def"?VOC.def(t,lv).toLowerCase():(t.t+" "+VOC.def(t,lv)).toLowerCase()).indexOf(text)>=0)});
  var rows=list.map(function(t){var hit=word&&t.t.toLowerCase()===word;
   return '<div class="r'+(hit?" hit":"")+'" id="w'+t.i+'"><div><span class="wd">'+esc(t.t)+'</span><button type="button" class="sp" data-i="'+t.i+'" aria-label="Hear '+esc(t.t)+'">🔊</button>'+(t.r?'<div class="rs">'+esc(t.r)+'</div>':"")+'</div><div><div class="df">'+esc(VOC.def(t,lv))+'</div><span class="tg v'+t.tier+'">'+VOC.tierName(t.tier)+'</span>'+(t.ok?"":' <span class="tg" style="background:#ece4ff;border-color:#8a4fa8">Draft: students do not see this word yet</span>')+'</div></div>'}).join("");
  document.getElementById("list").innerHTML=(rows||'<div class="msg">No words match.</div>');
  document.getElementById("cnt").textContent=list.length+" word"+(list.length===1?"":"s");
  var hh=terms.filter(function(t){return word&&t.t.toLowerCase()===word})[0],h=hh&&document.getElementById("w"+hh.i);if(h&&!draw.d){draw.d=1;h.scrollIntoView({block:"center"})}}
 var uo=units.length?'<select id="u" aria-label="Unit"><option value="">All units</option>'+units.map(function(u){return'<option value="'+esc(u)+'">Unit '+esc(u)+'</option>'}).join("")+'</select>':"";
-main.innerHTML='<div class="bar"><input type="search" id="s" placeholder="Search words" aria-label="Search words">'+uo+'</div><div class="bar"><button type="button" class="chip" data-t="0" aria-pressed="true">All</button><button type="button" class="chip" data-t="3" aria-pressed="false">Science words</button><button type="button" class="chip" data-t="2" aria-pressed="false">Academic words</button></div><p class="n" id="cnt"></p><div class="rows" id="list"></div>';
+main.innerHTML='<div class="bar"><input type="search" id="s" placeholder="Search words" aria-label="Search words">'+uo+'</div><div class="bar"><button type="button" class="chip" data-t="0" aria-pressed="true">All</button><button type="button" class="chip" data-t="3" aria-pressed="false">Science words</button><button type="button" class="chip" data-t="2" aria-pressed="false">Academic words</button></div><div class="bar" role="group" aria-label="Search in"><span class="n" style="margin:0 4px 0 0">Search in:</span><button type="button" class="chip sc" data-s="all" aria-pressed="true">Word and meaning</button><button type="button" class="chip sc" data-s="term" aria-pressed="false">Word only</button><button type="button" class="chip sc" data-s="def" aria-pressed="false">Meaning only</button></div><p class="n" id="cnt"></p><div class="rows" id="list"></div>';
 var su=document.getElementById("u");if(su)su.onchange=function(){unit=su.value;draw()};
 document.getElementById("s").oninput=function(e){text=e.target.value.toLowerCase().trim();draw()};
-main.onclick=function(e){var c=e.target.closest(".chip");if(c){tier=+c.dataset.t;[].forEach.call(main.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x===c)});draw();return}
+main.onclick=function(e){var sc=e.target.closest(".chip.sc");if(sc){scope=sc.dataset.s;[].forEach.call(main.querySelectorAll(".chip.sc"),function(x){x.setAttribute("aria-pressed",x===sc)});draw();return}
+ var c=e.target.closest(".chip");if(c){tier=+c.dataset.t;[].forEach.call(main.querySelectorAll(".chip:not(.sc)"),function(x){x.setAttribute("aria-pressed",x===c)});draw();return}
  var s=e.target.closest(".sp");if(s){var t=terms.filter(function(x){return x.i==s.dataset.i})[0];if(t)VOC.speak(t,true,lv)}};
 draw();
 })();
