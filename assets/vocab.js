@@ -55,7 +55,7 @@ const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);bord
 .vw:focus-visible{outline:3px solid #3a56a8;outline-offset:1px}
 .vw.hl.f{font-weight:700;padding:0 3px;margin:0 -1px}
 .vw.hl.f.v2{padding:0 1px;margin:0}
-.vw.hl.f.v2{background:#fff8d6;color:inherit;font-weight:inherit;border-bottom:1.5px solid #d9b44a}
+.vw.hl.f.v2{background:rgba(255,200,40,.3);color:inherit;font-weight:inherit;border-bottom:1.5px solid #d9b44a}
 .vw.hl.f.v3{background:#cde5ff;color:#1c2140;border-bottom:3px double #2a65bd}
 .vlater-none .vw.hl:not(.f){border-bottom-color:transparent}
 .vbub{position:absolute;z-index:99999;width:min(340px,calc(100vw - 16px));background:#fff;color:#1c2140;border:2px solid #3a56a8;border-radius:14px;box-shadow:0 10px 30px rgba(10,15,50,.35);padding:12px 14px;font:16px/1.45 'Open Sans',system-ui,sans-serif;text-align:left;font-weight:400}
@@ -69,10 +69,10 @@ const CSS=`.vw{cursor:pointer;border-bottom:1.5px dotted rgba(70,80,130,.5);bord
 .vtools a,.vtools button{font:700 14px 'Open Sans',system-ui,sans-serif;min-height:38px;padding:5px 12px;border-radius:999px;border:2px solid #3a56a8;background:#fff;color:#3a56a8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .vtools .vlg{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13px}
 .vtools .vlg i{color:#1c2140;font-style:normal;padding:0 5px;border-radius:3px;font-weight:700}
-.vtools .vlg i.v2{background:#fff8d6;font-weight:600;border-bottom:1.5px solid #d9b44a}.vtools .vlg i.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
+.vtools .vlg i.v2{color:inherit;background:rgba(255,200,40,.3);font-weight:600;border-bottom:1.5px solid #d9b44a}.vtools .vlg i.v3{background:#cde5ff;border-bottom:3px double #2a65bd}
 .ph .vtools{color:#fff}.vtools .vpv{font-size:12px;background:#ece4ff;color:#4b2e83;border-radius:999px;padding:2px 9px}@media (prefers-color-scheme:dark){
 .vw{border-bottom-color:rgba(200,210,245,.65)}
-.vw.hl.f.v2{background:rgba(255,210,63,.14);color:inherit;border-bottom:1.5px solid #c9a227}
+.vw.hl.f.v2{background:rgba(255,210,63,.22);color:inherit;border-bottom:1.5px solid #c9a227}
 .vw.hl.f.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
 .vtools .vlg i.v2{background:rgba(255,210,63,.14);color:inherit;font-weight:600;border-bottom:1.5px solid #c9a227}
 .vtools .vlg i.v3{background:#1b4478;color:#e8f2ff;border-bottom:3px double #8bbcff}
@@ -100,7 +100,14 @@ function markText(c,tn){const s=tn.nodeValue;if(!c.re||!/[A-Za-z]/.test(s))retur
  if(frag){if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));tn.parentNode.replaceChild(frag,tn)}}
 function markIn(c,node){if(!node)return;if(node.nodeType===3){const p=node.parentElement;if(p&&!p.closest(SKIP))markText(c,node);return}
  if(node.nodeType!==1||node.closest(SKIP))return;const tw=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest(SKIP)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),a=[];while(tw.nextNode())a.push(tw.currentNode);a.forEach(n=>markText(c,n))}
-function classify(c){const seen={};c.o.root.querySelectorAll(".vw").forEach(e=>{const hl=e.classList.contains("hl"),k=e.dataset.k;e.classList.toggle("f",hl&&!seen[k]);if(hl)seen[k]=1})}
+/* A word gets the full highlight only in the FIRST part (page) of an activity where it appears. We remember, per activity and per signed-in student, which part showed each word first, so later parts show only the subtle underline. */
+const memKey=a=>{let u="";try{u=String((B()&&B().user&&B().user())||"")}catch(e){}if(B()&&B().preview)u+=":preview";return"bvl:vseen:"+a+":"+u};
+const memGet=a=>{try{return JSON.parse(localStorage.getItem(memKey(a)))||{}}catch(e){return{}}};
+function classify(c){const seen={},act=c.o.act||"",part=String(c.o.part||""),mem=memGet(act);let dirty=false;
+ c.o.root.querySelectorAll(".vw").forEach(e=>{const hl=e.classList.contains("hl"),k=e.dataset.k;let f=false;
+  if(hl&&!seen[k]){if(mem[k]===undefined){mem[k]=part;dirty=true}f=(mem[k]===part)}
+  e.classList.toggle("f",f);if(hl)seen[k]=1});
+ if(dirty){try{localStorage.setItem(memKey(act),JSON.stringify(mem))}catch(e){}}}
 function unmark(root){root.querySelectorAll(".vw").forEach(e=>{const p=e.parentNode;p.replaceChild(document.createTextNode(e.textContent),e);p.normalize()})}
 function start(c){const root=c.o.root;if(!root)return;root.classList.toggle("vlater-none",c.st.later==="none");
  const run=()=>{markIn(c,root);classify(c)},rec=[];let tm;

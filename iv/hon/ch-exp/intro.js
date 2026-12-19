@@ -179,7 +179,7 @@ const qsEl=$("qs"),actEl=$("act");
 function q0(){qsEl.innerHTML="";const b=document.createElement("div");b.className="box";b.innerHTML=`<h3 class="sh" style="margin-top:0">Homeostasis: a quick review</h3><p class="big"><b>Homeostasis</b> is the process living things use to keep their internal conditions <b>stable</b> (temperature, pH, water, nutrients) even when conditions outside change. A cell does this too. Its <b>cell membrane</b> controls what goes in and what goes out.</p><p class="big">Your <b>gastrointestinal (GI) system</b> is a long tube that breaks food down. Nutrients that are broken down must cross the lining of the <b>small intestine</b> to reach your blood. That is where we are headed.</p><div id="hq"></div>`;qsEl.appendChild(b);const h=b.querySelector("#hq");
  L.choice(h,"intro.homeo1","Intro Q1. Which statement best describes homeostasis?",["Keeping inside conditions fairly steady when the outside changes","Making the inside of a cell exactly the same as the outside","Stopping every kind of change inside an organism","Making all of the energy that a cell needs from glucose"],0,{explain:"Stable inside, even when the outside changes."});
  L.choice(h,"intro.homeo2","Intro Q2. Which is an example of a cell helping to maintain homeostasis?",["A membrane letting needed nutrients in and keeping others out","A cell growing larger and larger without any limit","A cell becoming exactly identical to all of its neighbors","A cell losing water until it shrivels and cannot work"],0,{explain:"Controlling what enters and leaves keeps the inside stable."})}
-function homeoDone(){return D.mc["intro.homeo1"]&&D.mc["intro.homeo1"].d&&D.mc["intro.homeo2"]&&D.mc["intro.homeo2"].d}
+function homeoDone(){return CH.teach()||D.mc["intro.homeo1"]&&D.mc["intro.homeo1"].d&&D.mc["intro.homeo2"]&&D.mc["intro.homeo2"].d}
 function s0(){stage=0;setSteps();foodInit();$("ctl").hidden=false;cam.s=1;cam.cx=W/2;cam.cy=H/2;cv.className="pt";
  say("<b>Zoomed out:</b> the digestive (GI) system inside the body. Food enters the <b>mouth</b>, travels down the <b>esophagus</b>, and is broken into smaller and smaller pieces in the <b>stomach</b> and <b>small intestine</b>. The <b>large intestine</b> absorbs water, and what is left leaves through the <b>rectum</b> and <b>anus</b>. The moving dots show food on its trip (watch them change as they are digested). Most nutrients are absorbed in the <b>small intestine</b>.");
  prompt("Answer the two review questions below. Then <b>click the small intestine</b> (the long coiled tube in the middle of the belly) to zoom in.");q0();
@@ -237,7 +237,7 @@ $("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"▶ Play":"❚�
 $("spd").oninput=e=>{spd=+e.target.value;$("spv").textContent=spd+"×"};
 CH.nav(main,"intro",{nonote:true,label:"Next: Part 1, Membrane Structure →",hint:"Reach the membrane (zoom all the way in) to unlock Part 1."});
 /* Next stays locked until all four intro questions are answered (even in teacher mode) */
-{const base=CH.sync,allQ=()=>["intro.homeo1","intro.homeo2","intro.obs1","intro.obs2"].every(k=>D.mc[k]&&D.mc[k].d);
+{const base=CH.sync,allQ=()=>CH.teach()||["intro.homeo1","intro.homeo2","intro.obs1","intro.obs2"].every(k=>D.mc[k]&&D.mc[k].d);
  CH.sync=()=>{base();const b=document.getElementById("nxb");if(b&&!allQ()){b.disabled=true;document.getElementById("navfb").textContent="Answer all four questions (two now, two after you zoom into the cells) and reach the membrane to unlock Part 1."}};
  CH.sync();setInterval(CH.sync,500)}
 s0();requestAnimationFrame(frame);
