@@ -260,4 +260,7 @@ document.querySelectorAll(".stg").forEach(b=>b.onclick=()=>{T=+b.dataset.t;pause
 addEventListener("resize",fit);fit();buildScenes();glossary();newRound();refresh();$("info").textContent=SINFO.path;requestAnimationFrame(frame);
 window.__cm={set:(m,s,sc)=>{MODE=m;SUB=s;if(sc)SCENE=sc;T=0;newRound();refresh()},setT:t=>{T=t;paused=true},PR:PR,LB:LB,sc:()=>SCENE};
 })();
-</script></body></html>
+</script><script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>if(window.VOC)try{VOC.mount({act:"iv/hon/ccs-sim",root:document.querySelector(".wrap")||document.querySelector("main")||document.body,host:document.querySelector("header.ph,header")||undefined,level:"hon"})}catch(e){}</script>
+</body></html>

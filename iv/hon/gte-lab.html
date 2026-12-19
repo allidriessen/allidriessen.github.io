@@ -1302,4 +1302,7 @@ function boot() {
 try { boot(); } catch (e) { document.getElementById("app").innerHTML = '<p style="padding:20px;font:16px sans-serif">Sorry, this lab could not start (' + xesc(e.message) + "). Please reload the page.</p>"; throw e; }
 
 </script>
+<script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>if(window.VOC)try{VOC.mount({act:"iv/hon/gte-lab",root:document.querySelector(".wrap")||document.querySelector("main")||document.body,host:document.querySelector("header.ph,header")||undefined,level:"hon"})}catch(e){}</script>
 </body></html>

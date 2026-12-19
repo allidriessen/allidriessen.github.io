@@ -19,10 +19,10 @@ function start(){
       var list=C==="hon"?BVL_UNITS:(C==="con"?(window.BVL_UNITS_CON||BVL_UNITS_BIO):BVL_UNITS_BIO);
       BVL.unitHome(g,list,C)}
     try{BVL.mountSignIn($("signin"),draw)}catch(e){problem("The sign-in box had a problem: "+e.message)}
-    /* glossary link at the bottom of the class page (teacher preview until the sheet's Settings tab opens it) */
+    /* glossary banner at the bottom of the class page (teacher preview until the sheet's Settings tab opens it) */
     load("/assets/vocab-data.js",function(){load("/assets/vocab.js",function(){
-      var f=$("site-footer");if(!f||!window.VOC)return;var p=document.createElement("p");p.id="glr";p.style.cssText="margin:28px 0 0;text-align:center";f.parentNode.insertBefore(p,f);
-      var lv=VOC.level(C);function g(){VOC.mountLink(p,lv)}g();BVL.loadSchedule(g)})});
+      var f=$("site-footer");if(!f||!window.VOC)return;var p=document.createElement("div");p.id="glr";p.style.cssText="margin:0 0 8px";f.parentNode.insertBefore(p,f);
+      var lv=VOC.level(C);function g(){VOC.mountBanner(p,lv)}g();BVL.loadSchedule(g)})});
     try{draw();BVL.loadSchedule(function(){try{draw()}catch(e){}})}catch(e){problem("Teacher: the unit buttons could not be drawn ("+e.message+").")}
   },function(){problem("Teacher: the file /assets/bvl.js could not be loaded, so sign-in and the unit buttons are unavailable.")});
 }

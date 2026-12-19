@@ -21,6 +21,7 @@ CH.bench=cfg=>{
  if(window.BVL&&!BVL.user())$("notin").hidden=false;
  $("tg").onclick=()=>{if(CH.teach())return;const e=$("tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
  $("tc").onkeydown=e=>{if(e.key==="Enter"){if(e.target.value===((window.BVL_CFG&&BVL_CFG.teacherCode)||"teacher")){try{sessionStorage.setItem("bvl:preview","1")}catch(x){}BVL.preview=true;e.target.hidden=true;L.flash("Teacher mode: next buttons unlocked");CH.sync&&CH.sync()}else{e.target.value="";L.flash("Incorrect code")}}};
+ if(window.VOC)try{VOC.mount({act:location.pathname.replace(/^\//,"").replace(/\.html$/,"").replace(/\/(p\d+[ab]?|intro)$/,""),part:cfg.id,root:$("pg"),level:"hon"})}catch(e){}
  const sim=new Sim($("sim")),api={sim,cur:null,P};
  /* sizing */
  function fit(){const pane=$("simpane"),pw=pane.clientWidth-20,oth=[...$("spin").children].filter(c=>c.id!=="cvw").reduce((h,c)=>h+c.offsetHeight+6,0),ph=Math.max(pane.clientHeight-oth-30,pane.clientHeight*.56);const w=Math.max(260,Math.min(pw,ph*Sim.W/Sim.H));sim.fit(Math.min(w,pw))}

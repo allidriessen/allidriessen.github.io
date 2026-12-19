@@ -43,7 +43,7 @@ window.BVL_UNITS=[
   {key:"trans",id:"iv/hon/trans-sim",group:"sim",title:"Membrane Transport Simulator",desc:"Build your own membrane in the sandbox, then review and practice passive and active transport: diffusion, facilitated diffusion, osmosis, pumps and vesicles.",url:"/iv/hon/trans-sim.html",release:"2026-11-01"},   /* set iv/hon/trans-sim */
   {key:"comm",id:"iv/hon/ccs-sim",group:"sim",title:"Cell Communication Simulator",desc:"Follow a signal from sending cell to target cell and compare autocrine, direct, paracrine, endocrine and synaptic signaling, then practice.",url:"/iv/hon/ccs-sim.html",release:"2026-11-01"},   /* set iv/hon/ccs-sim */
   {key:"rcc",id:"iv/hon/rcc-exp",group:"lab",title:"Regulation of the Cell Cycle",desc:"How does a cell decide when to divide? Explore the cell cycle, its checkpoints, and the proteins that control them.",url:"/iv/hon/rcc-exp.html",release:"2026-11-01"},   /* in development: set the real date (or the Google Sheet row iv/hon/rcc-exp) when ready */
-  {key:"rev",id:"iv/hon/unit3-review",group:"review",title:"Unit 3 Review: Practice Tests",desc:"Build a practice test from everything in Unit 3, check your answers, and track your scores over time.",url:"/iv/hon/unit3-review.html",release:"2099-01-01"}   /* hidden until released: set the real date (or the Google Sheet row iv/hon/unit3-review) */
+  {key:"rev",id:"iv/hon/cd-review",group:"review",title:"Cellular Dynamics Review",desc:"Build a practice test from everything in Unit 3, check your answers, and track your scores over time.",url:"/iv/hon/cd-review.html",release:"2099-01-01"}   /* hidden until released: set the real date (or the Google Sheet row iv/hon/cd-review) */
  ]},
  {n:4,short:"Life's Molecular Code",title:"The Quest to Discover Life's Molecular Code",theme:"dna",release:"2027-01-11",activities:[
   {key:"gte",id:"iv/hon/gte-lab",group:"lab",title:"Griffith’s Transformation Experiment",desc:"Recreate Frederick Griffith’s 1928 experiment: heat-kill bacteria, inject mice, and use the microscope to solve the mystery of how harmless bacteria became deadly.",url:"/iv/hon/gte-lab.html",release:"2099-01-01"},   /* hidden until released: set the real date here or in the release sheet */
@@ -118,7 +118,7 @@ window.BVL_ALIAS={
  "iv/hon/trans-sim": "u3/trans",
  "iv/hon/csd-sim": "u3/csds",
  "iv/hon/ccs-sim": "u3/comm",
- "iv/hon/unit3-review": "u3/rev",
+ "iv/hon/cd-review": "u3/rev",
  "iv/bio/life-exp": "bio/u3/life",
  "iv/bio/ch-exp": "bio/u3/ch",
  "iv/bio/cc-exp": "bio/u3/cc",

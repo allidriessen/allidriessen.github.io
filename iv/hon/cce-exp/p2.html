@@ -301,4 +301,7 @@ $("hm").onclick=()=>link(HOME_URL);
 $("tg").onclick=()=>{if(TEACH)return;const e=$("tc");e.hidden=!e.hidden;if(!e.hidden)e.focus()};
 $("tc").onkeydown=e=>{if(e.key==="Enter"){if(e.target.value===TEACHER_CODE){if(window.BVL)BVL.unlockTeacher(e.target.value);TEACH=true;e.target.hidden=true;e.target.value="";teacherBar();refresh()}else{e.target.value="";flash("Incorrect code")}}};
 loadP();go(PROG.step||0,false);requestAnimationFrame(tick);
-</script></body></html>
+</script><script src="/assets/vocab-data.js"></script>
+<script src="/assets/vocab.js"></script>
+<script>if(window.VOC)try{VOC.mount({act:"iv/hon/cce-exp",part:"p2",root:document.querySelector(".wrap")||document.querySelector("main")||document.body,host:document.querySelector("header.ph,header")||undefined,level:"hon"})}catch(e){}</script>
+</body></html>

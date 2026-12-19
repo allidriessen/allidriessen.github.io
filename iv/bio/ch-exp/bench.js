@@ -20,6 +20,7 @@ CH.bench=cfg=>{
  const $=id=>document.getElementById(id);
  if(window.BVL&&!BVL.user())$("notin").hidden=false;
  CH.teacherKeys();CH.wordBtn();
+ if(window.VOC)VOC.mount({act:CH.GID,part:cfg.id,root:document.getElementById("pg"),level:"bio"});
  const sim=new Sim($("sim")),api={sim,cur:null,P};
  /* sizing */
  function fit(){const pane=$("simpane"),pw=pane.clientWidth-20,oth=[...$("spin").children].filter(c=>c.id!=="cvw").reduce((h,c)=>h+c.offsetHeight+6,0),ph=Math.max(pane.clientHeight-oth-30,pane.clientHeight*.56);const w=Math.max(260,Math.min(pw,ph*Sim.W/Sim.H));sim.fit(Math.min(w,pw))}
