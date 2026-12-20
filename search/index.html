@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search · Exploratory Biology</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--ink:#1f1b2e;--muted:#6a647a;--card:#fff;--line:#e6e0d4;--teal:#1f7a8c;--magenta:#b5338a;--shadow:0 1px 2px rgba(31,27,46,.06),0 8px 24px rgba(31,27,46,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#14111d;--ink:#f3f0fa;--muted:#a79fbd;--card:#1d1829;--line:#322b45;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 56px}
+.top{display:flex;align-items:center;gap:16px;margin:0 0 14px}.top a.h{margin-left:auto;color:var(--teal);font-weight:700}
+h1{margin:0;font-size:clamp(26px,4.4vw,38px);font-weight:800;line-height:1.1}
+input[type=search]{width:100%;font:inherit;font-size:18px;min-height:52px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=search]:focus{outline:3px solid var(--teal);outline-offset:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{font:700 15px 'Open Sans',sans-serif;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+h2{margin:26px 0 8px;font-size:20px}
+.res{display:block;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 10px;box-shadow:var(--shadow);text-decoration:none;color:inherit}
+.res:hover{border-color:var(--teal)}
+.res b{font-size:18px}.res .m{color:var(--muted);font-size:14px}.res p{margin:4px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--line);margin-right:6px}
+.msg{color:var(--muted);padding:10px 0}
+mark{background:rgba(255,200,40,.35);color:inherit;border-radius:3px}
+</style>
+<link rel="icon" type="image/png" href="/assets/favicon-96x96.png" sizes="96x96">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/logo-dark-sm.png"><img src="/assets/logo-light-sm.png" alt="Exploratory Biology home" width="48" height="55"></picture></a><h1>Search</h1><a class="h" href="/">Home</a></div>
+<input type="search" id="q" placeholder="Search activities and glossary words" aria-label="Search activities and glossary words" autofocus>
+<div class="chips" role="group" aria-label="Which class">
+<button type="button" class="chip" data-c="hon" aria-pressed="false">Honors</button>
+<button type="button" class="chip" data-c="bio" aria-pressed="false">Biology</button>
+<button type="button" class="chip" data-c="con" aria-pressed="false">Concepts</button>
+<button type="button" class="chip" data-c="open" aria-pressed="false">Open access</button>
+</div>
+<div id="err"></div>
+<div id="out" aria-live="polite"></div>
+<footer id="site-footer"></footer>
+</div>
+<script src="/assets/footer.js"></script>
+<script src="/assets/library.js"></script>
+<script>
+(function(){
+var qs=new URLSearchParams(location.search),items=[],ready=false,cls=qs.get("c")||"";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var KEY={hon:"hon",bio:"bio",con:"con",open:"pub"},NAME={hon:"Honors",bio:"Biology",con:"Concepts",open:"Open access"};
+var TT={};LIB.TOPICS.forEach(function(t){TT[t.id]=t.title});
+function hl(text,words){var h=esc(text);words.forEach(function(w){if(!w)return;h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*>)","ig"),"<mark>$1</mark>")});return h}
+function terms(q){return q.toLowerCase().split(/\s+/).filter(Boolean)}
+function allMatch(hay,ws){hay=hay.toLowerCase();return ws.every(function(w){return hay.indexOf(w)>=0})}
+function draw(){
+ var out=document.getElementById("out"),q=document.getElementById("q").value.trim(),ws=terms(q);
+ [].forEach.call(document.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed",c.dataset.c===cls)});
+ if(!ready){out.innerHTML='<p class="msg">Loading…</p>';return}
+ if(!q){out.innerHTML='<p class="msg">Type a topic, an activity name, or a science word.</p>';return}
+ var key=KEY[cls]||"pub",pv=window.BVL&&BVL.preview,html="";
+ var acts=items.filter(function(a){
+  var st=LIB.status(a.entry,key);if(!pv&&st!=="Open")return false;
+  var hay=[a.title,a.desc,TT[a.topic],TT[a.also],a.sub,a.sub2,a.type].join(" ");return allMatch(hay,ws)});
+ html+="<h2>Activities</h2>"+(acts.length?acts.map(function(a){var st=LIB.status(a.entry,key);
+  return'<a class="res" href="'+esc(a.url)+'"><b>'+hl(a.title,ws)+'</b><div class="m"><span class="tag">'+esc(a.type||"Activity")+'</span>'+esc(TT[a.topic]||a.topic)+(pv&&st?" · "+esc(st):"")+'</div>'+(a.desc?'<p>'+hl(a.desc,ws)+'</p>':"")+'</a>'}).join(""):'<p class="msg">No activities match'+(pv?"":" among the ones that are open now")+'.</p>');
+ if(window.VOC){var lv=VOC.level(cls||"open");
+  if(VOC.glossaryOpen(lv)){
+   var wd=VOC.terms.filter(VOC.usable).filter(function(t){return allMatch(t.t+" "+VOC.def(t,lv),ws)}).sort(function(a,b){var an=a.t.toLowerCase().indexOf(ws[0])===0?0:1,bn=b.t.toLowerCase().indexOf(ws[0])===0?0:1;return an-bn||(a.t.toLowerCase()<b.t.toLowerCase()?-1:1)});
+   html+="<h2>Glossary words</h2>"+(wd.length?wd.slice(0,12).map(function(t){return'<a class="res" href="/glossary.html?c='+esc(lv)+'&w='+encodeURIComponent(t.t.toLowerCase())+'"><b>'+hl(t.t,ws)+'</b>'+(t.r?' <span class="m">'+esc(t.r)+'</span>':"")+'<p>'+hl(VOC.def(t,lv),ws)+'</p></a>'}).join("")+(wd.length>12?'<p class="msg">Showing 12 of '+wd.length+'. <a href="/glossary.html?c='+esc(lv)+'">Open the full glossary</a> to see them all.</p>':""):'<p class="msg">No glossary words match.</p>')}}
+ out.innerHTML=html}
+document.getElementById("q").oninput=draw;
+document.querySelector(".chips").onclick=function(e){var c=e.target.closest(".chip");if(!c)return;cls=c.dataset.c;draw()};
+var s=document.createElement("script");s.src="/assets/vocab-data.js";s.onload=function(){var s2=document.createElement("script");s2.src="/assets/vocab.js";s2.onload=go;s2.onerror=go;document.body.appendChild(s2)};s.onerror=go;document.body.appendChild(s);
+function go(){LIB.start(function(list){items=list;if(!cls&&window.BVL){var c=BVL.course&&BVL.course();cls=c||"open"}ready=true;var q=qs.get("q");if(q)document.getElementById("q").value=q;draw();if(window.VOC&&VOC.onRefresh)VOC.onRefresh(draw)},function(f){document.getElementById("err").innerHTML='<p class="msg">Search could not load ('+esc(f)+').</p>'})}
+draw();
+})();
+</script>
+</body>
+</html>
