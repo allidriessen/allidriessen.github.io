@@ -101,7 +101,7 @@ function markText(c,tn){const s=tn.nodeValue;if(!c.re||!/[A-Za-z]/.test(s))retur
 function markIn(c,node){if(!node)return;if(node.nodeType===3){const p=node.parentElement;if(p&&!p.closest(SKIP))markText(c,node);return}
  if(node.nodeType!==1||node.closest(SKIP))return;const tw=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest(SKIP)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),a=[];while(tw.nextNode())a.push(tw.currentNode);a.forEach(n=>markText(c,n))}
 /* A word gets the full highlight only in the FIRST part (page) of an activity where it appears. We remember, per activity and per signed-in student, which part showed each word first, so later parts show only the subtle underline. */
-const memKey=a=>{let u="";try{u=String((B()&&B().user&&B().user())||"")}catch(e){}if(B()&&B().preview)u+=":preview";return"bvl:vseen:"+a+":"+u};
+const memKey=a=>{let u="";try{const cu=B()&&B().user&&B().user();u=cu?String(cu.id||cu.name||cu):""}catch(e){}if(B()&&B().preview)u+=":preview";return"bvl:vseen:"+a+":"+u};
 const memGet=a=>{try{return JSON.parse(localStorage.getItem(memKey(a)))||{}}catch(e){return{}}};
 function classify(c){const seen={},act=c.o.act||"",part=String(c.o.part||""),mem=memGet(act);let dirty=false;
  c.o.root.querySelectorAll(".vw").forEach(e=>{const hl=e.classList.contains("hl"),k0=e.dataset.k,k=(V.terms[+k0]&&V.terms[+k0].t.toLowerCase())||k0;let f=false;

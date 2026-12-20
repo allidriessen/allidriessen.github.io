@@ -583,3 +583,4 @@ var run=function(){if(!need())return;B.refreshCtx();if(B.loadSchedule)B.loadSche
 {const ph=()=>{if(document.querySelector("[data-pg]")&&!window.BVL_PG){const x=document.createElement("script");x.src=ROOT+"assets/pagehead.js";document.head.appendChild(x)}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ph);else setTimeout(ph,0)}
 })();
+;(function(){try{if(window.top!==window||/^\/(catalog|teacheraccess)\//.test(location.pathname))return;var s=document.createElement("script");s.src="/assets/report.js";s.defer=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
